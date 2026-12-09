@@ -11,10 +11,12 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 
+import java.security.SecureRandom;
 import java.util.Arrays;
 import java.util.Base64;
 import java.util.function.Function;
 import java.util.stream.Stream;
+import javax.crypto.spec.SecretKeySpec;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -46,6 +48,41 @@ class AESReversibleTokenizationStrategyTest {
                 .build()
             )
         );
+    }
+
+    @Test
+    void passwordDerivesAes256AndMatchesLegacyPath() {
+        String password = "0123456789abcdef0123456789abcdef";
+        SecretKeySpec fromPassword = AESReversibleTokenizationStrategy.aesKeyFromPassword(password, "salt");
+        SecretKeySpec fromConfigured = AESReversibleTokenizationStrategy.aesKeyFromConfiguredSecret(password, "salt");
+
+        assertEquals("AES", fromPassword.getAlgorithm());
+        assertEquals(32, fromPassword.getEncoded().length);
+        assertArrayEquals(fromPassword.getEncoded(), fromConfigured.getEncoded());
+    }
+
+    @Test
+    void rawAes256KeyIsUsedDirectly() {
+        byte[] raw = new byte[32];
+        new SecureRandom().nextBytes(raw);
+        String configured = "aes256:" + Base64.getEncoder().encodeToString(raw);
+
+        SecretKeySpec key = AESReversibleTokenizationStrategy.aesKeyFromConfiguredSecret(configured, "salt");
+
+        assertArrayEquals(raw, key.getEncoded());
+        assertFalse(Arrays.equals(raw,
+            AESReversibleTokenizationStrategy.aesKeyFromPassword(configured, "salt").getEncoded()));
+    }
+
+    @Test
+    void legacyPasswordThatStartsWithRawPrefixStaysOnPasswordPath() {
+        String password = "aes256:0123456789abcdefghijklmno";
+        assertEquals(32, password.length());
+
+        SecretKeySpec fromPassword = AESReversibleTokenizationStrategy.aesKeyFromPassword(password, "salt");
+        SecretKeySpec fromConfigured = AESReversibleTokenizationStrategy.aesKeyFromConfiguredSecret(password, "salt");
+
+        assertArrayEquals(fromPassword.getEncoded(), fromConfigured.getEncoded());
     }
 
     @MethodSource("getStrategies")

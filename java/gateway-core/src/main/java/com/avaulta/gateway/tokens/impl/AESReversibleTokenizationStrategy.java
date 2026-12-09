@@ -6,6 +6,7 @@ import java.security.InvalidKeyException;
 import java.security.spec.AlgorithmParameterSpec;
 import java.security.spec.KeySpec;
 import java.util.Arrays;
+import java.util.Base64;
 import java.util.function.Function;
 import javax.crypto.BadPaddingException;
 import javax.crypto.Cipher;
@@ -31,6 +32,8 @@ public class AESReversibleTokenizationStrategy implements ReversibleTokenization
 
     private static final int GCM_IV_LENGTH = 12;
     private static final int GCM_TAG_LENGTH = 16;
+    private static final int AES_256_KEY_BYTES = 32;
+    private static final String RAW_AES_256_PREFIX = "aes256:";
 
     public static CipherSuite GCM = GenericCipherSuite.builder()
         .cipher("AES/GCM/NoPadding")
@@ -55,12 +58,49 @@ public class AESReversibleTokenizationStrategy implements ReversibleTokenization
         Function<byte[], AlgorithmParameterSpec> getParameterSpecGenerator();
     }
 
+    /**
+     * AES-256 key from a configured secret.
+     *
+     * A value that starts with {@code aes256:} and continues with the standard Base64 encoding of
+     * exactly 32 bytes is that key, used directly. Any other value, including a legacy 32-character
+     * password, is stretched with PBKDF2-HMAC-SHA256 to 256 bits. The password path is unchanged,
+     * so ciphertext produced with a stored password still decrypts.
+     */
+    public static SecretKeySpec aesKeyFromConfiguredSecret(String configured, String salt) {
+        if (configured.startsWith(RAW_AES_256_PREFIX)) {
+            SecretKeySpec raw = tryRawAes256Key(configured.substring(RAW_AES_256_PREFIX.length()));
+            if (raw != null) {
+                return raw;
+            }
+        }
+        return aesKeyFromPassword(configured, salt);
+    }
+
+    /**
+     * 256-bit AES key from a password. PBKDF2-HMAC-SHA256, 65536 iterations, 256-bit output.
+     * The derived key has full 256-bit strength when {@code password} has at least 256 bits of entropy.
+     */
     @SneakyThrows
     public static SecretKeySpec aesKeyFromPassword(String password, String salt) {
         SecretKeyFactory factory = SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256");
         KeySpec spec = new PBEKeySpec(password.toCharArray(), salt.getBytes(), 65536, 256);
         SecretKey tmp = factory.generateSecret(spec);
         return new SecretKeySpec(tmp.getEncoded(), "AES");
+    }
+
+    /**
+     * @return the AES-256 key, or null when {@code base64Key} is not standard Base64 of 32 bytes
+     */
+    static SecretKeySpec tryRawAes256Key(String base64Key) {
+        try {
+            byte[] key = Base64.getDecoder().decode(base64Key);
+            if (key.length != AES_256_KEY_BYTES) {
+                return null;
+            }
+            return new SecretKeySpec(key, "AES");
+        } catch (IllegalArgumentException e) {
+            return null;
+        }
     }
 
 

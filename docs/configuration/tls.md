@@ -28,3 +28,5 @@ To test TLS 1.3 support, you can use something like the following command (assum
 openssl s_client -connect api.asana.com:443 -tls1_3
 ```
 
+Leave the protocol at TLS 1.3 when you can. TLS 1.2 cannot carry the hybrid group `X25519MLKEM768`. What the `java25` runtime offers, and what a deployment has to do for that, is in [Quantum readiness](../quantum-readiness.md).
+
