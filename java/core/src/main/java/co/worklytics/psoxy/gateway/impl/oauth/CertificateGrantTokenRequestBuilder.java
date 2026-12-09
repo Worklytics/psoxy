@@ -24,6 +24,11 @@ import java.util.Set;
  * - <a href="https://datatracker.ietf.org/doc/html/rfc7521">...</a>
  * - <a href="https://datatracker.ietf.org/doc/html/rfc6749#section-4.4.2">...</a>
  *
+ * <p>GitHub's certificate grant signs the bearer JWT through
+ * {@link ClientCredentialsGrantTokenRequestBuilder#buildJwtAssertion}. That path hardcodes
+ * {@code RS256} and does not check the key size. Lack of quantum readiness (RS256, whatever RSA
+ * modulus was stored, rather than RSA-3072, P-384, or ML-DSA) is part of why this strategy is
+ * non-preferred. The once-per-instance warning is logged from the shared private-key parse.
  */
 @NoArgsConstructor(onConstructor_ = @Inject)
 public class CertificateGrantTokenRequestBuilder

@@ -4,6 +4,11 @@
 support for federated credentials in ~Sept 2022. See our module `azuread-federated-credentials`
 for the preferred alternative.
 
+Lack of quantum readiness is part of why this module is deprecated. `local-cert.sh` and
+`local-cert-standalone.sh` generate an RSA-2048 key (`openssl req -newkey rsa:2048`). The proxy
+signs the OAuth client assertion as RS256 and does not check the modulus size. That is unspecified
+RSA rather than an explicit RSA-3072, P-384, or ML-DSA key.
+
 NOTE: this module is named 'azuread-*' because it uses the HashiCorp 'azuread' Terraform provider;
 the provider itself retains its original name as a convention and to avoid breaking changes for
 provider users, so we follow that convention in this module name.

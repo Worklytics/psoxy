@@ -24,9 +24,14 @@ KEY_FILE=$3_key_${RAND_ID}.pem
 KEY_FILE_PKCS8=$3_key_pkcs8_${RAND_ID}.pem
 CERT_FILE=$3_cert_${RAND_ID}.pem
 
-# build generate key
+# RSA-2048. The proxy signs this key as RS256 and does not check the modulus size.
+# That is unspecified RSA rather than RSA-3072, P-384, or ML-DSA, and is part of why
+# this deprecated script is not the path going forward.
 openssl req -x509 -newkey rsa:2048 -subj "${SUBJECT}" -keyout $KEY_FILE -out $CERT_FILE -days $TTL -nodes >/dev/null 2>&1
 openssl pkcs8 -nocrypt -in $KEY_FILE  -inform PEM -topk8 -outform PEM -out $KEY_FILE_PKCS8 >/dev/null 2>&1
+if [ -f "$CERT_FILE" ]; then
+  printf "${WARN}Generated certificate is RSA-2048. The proxy signs client assertions as RS256 and does not check the key size. Quantum-ready choices are an explicit RSA-3072, P-384, or ML-DSA key. Lack of quantum readiness is part of why this script is deprecated.${NC}\n"
+fi
 
 FINGERPRINT_RESULT_RAW=`openssl x509 -in $CERT_FILE -noout -fingerprint -sha1`
 FINGERPRINT_RESULT=`echo $FINGERPRINT_RESULT_RAW | sed 's/://g' | sed 's/SHA1 Fingerprint=//gi'`

@@ -15,6 +15,10 @@ import java.util.Date;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
+import java.util.logging.Handler;
+import java.util.logging.Level;
+import java.util.logging.LogRecord;
+import java.util.logging.Logger;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import com.fasterxml.jackson.databind.JsonNode;
@@ -31,6 +35,7 @@ import com.google.auth.oauth2.AwsCredentials;
 import com.google.auth.oauth2.ComputeEngineCredentials;
 import com.google.auth.oauth2.GoogleCredentials;
 import co.worklytics.psoxy.gateway.ConfigService;
+import co.worklytics.psoxy.gateway.QuantumReadinessWarnings;
 import co.worklytics.psoxy.gateway.impl.oauth.AuthUtils;
 import co.worklytics.test.MockModules;
 
@@ -192,6 +197,50 @@ class GcpIamSignJwtAuthStrategyTest {
 
         assertEquals(AwsWifGoogleCloudProcessIdentity.CONFIG_IDENTIFIER, identity.getConfigIdentifier());
         assertInstanceOf(AwsCredentials.class, identity.getCredentials());
+    }
+
+    @Test
+    void quantumReadinessWarning_logsOnceAcrossInstancesAndSignJwt() throws Exception {
+        QuantumReadinessWarnings.resetForTests();
+        Logger logger = Logger.getLogger(GcpIamSignJwtAuthStrategy.class.getName());
+        List<String> warnings = new ArrayList<>();
+        Handler handler = new Handler() {
+            @Override
+            public void publish(LogRecord record) {
+                if (record.getMessage() != null && record.getMessage().contains("Lack of quantum readiness")) {
+                    warnings.add(record.getMessage());
+                }
+            }
+
+            @Override
+            public void flush() {
+            }
+
+            @Override
+            public void close() {
+            }
+        };
+        handler.setLevel(Level.ALL);
+        logger.setLevel(Level.ALL);
+        logger.addHandler(handler);
+        try {
+            strategy.validateConfigValues();
+            GcpIamSignJwtAuthStrategy other = new GcpIamSignJwtAuthStrategy();
+            other.authConfig = strategy.authConfig;
+            other.processIdentities = strategy.processIdentities;
+            other.validateConfigValues();
+            strategy.refreshDelegatedAccessToken(USER);
+            strategy.refreshDelegatedAccessToken(USER);
+
+            assertEquals(1, warnings.size());
+            assertTrue(warnings.get(0).contains("signJwt"));
+            assertTrue(warnings.get(0).contains("RSA-3072"));
+            assertTrue(warnings.get(0).contains("P-384"));
+            assertTrue(warnings.get(0).contains("ML-DSA"));
+        } finally {
+            logger.removeHandler(handler);
+            QuantumReadinessWarnings.resetForTests();
+        }
     }
 
     @Test

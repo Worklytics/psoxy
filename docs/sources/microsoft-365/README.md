@@ -267,6 +267,8 @@ reasons, since Microsoft released support for
 [federated credentials](https://learn.microsoft.com/en-us/graph/api/resources/federatedidentitycredentials-overview?view=graph-rest-1.0)
 in ~Sept 2022. See our module `azuread-federated-credentials` for preferred alternative.
 
+Lack of quantum readiness is part of why this certificate path is deprecated. The local-certificate scripts generate an RSA-2048 key, and the proxy signs the OAuth client assertion as RS256 without checking the key size. That is unspecified RSA rather than an explicit RSA-3072, P-384, or ML-DSA key. Federated identity credentials remain the supported authentication mechanism.
+
 Psoxy's terraform modules create certificates on your machine, and deploy these to Azure and the
 keys to your AWS/GCP host environment. This all works via APIs.
 
