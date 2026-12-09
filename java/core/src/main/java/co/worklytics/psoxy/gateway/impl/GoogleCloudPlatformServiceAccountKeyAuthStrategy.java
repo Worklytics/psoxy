@@ -22,6 +22,7 @@ import com.google.common.cache.CacheBuilder;
 import com.google.common.cache.CacheLoader;
 import com.google.common.cache.LoadingCache;
 import co.worklytics.psoxy.gateway.ConfigService;
+import co.worklytics.psoxy.gateway.QuantumReadinessWarnings;
 import co.worklytics.psoxy.gateway.SecretStore;
 import co.worklytics.psoxy.gateway.SourceAuthStrategy;
 import lombok.Getter;
@@ -40,6 +41,14 @@ import lombok.extern.java.Log;
  * workload_identity_federation} in Terraform, which selects {@link GcpIamSignJwtAuthStrategy}
  * instead of this strategy. This class remains for the legacy {@code service_account_key} path
  * (downloaded JSON in the secret store, common on AWS Lambda).
+ *
+ * <p>The downloaded JSON key is non-preferred in part because it is not quantum-ready. The key
+ * is whatever RSA key was written into the file. This class passes that JSON to
+ * {@link ServiceAccountCredentials} and does not select or require RSA-3072, P-384, or ML-DSA.
+ * The first time this instance loads a downloaded key it logs that once, including the JCA
+ * modulus size, and keeps the warning in instance memory so later requests do not log it again.
+ * {@link GcpIamSignJwtAuthStrategy} avoids storing the JSON key and has the same gap: Google's
+ * managed key is unspecified RSA.
  *
  * @see GcpIamSignJwtAuthStrategy keyless DWD via IAM {@code signJwt}
  */
@@ -140,8 +149,14 @@ public class GoogleCloudPlatformServiceAccountKeyAuthStrategy implements SourceA
 
             if (key.isPresent()) {
                 try (ByteArrayInputStream boas = key.map(this::toStream).orElseThrow()) {
-                    provisional = ServiceAccountCredentials.fromStream(boas, httpTransportFactory);
+                    ServiceAccountCredentials serviceAccount =
+                        ServiceAccountCredentials.fromStream(boas, httpTransportFactory);
+                    provisional = serviceAccount;
                     log.info("Base credentials pulled from stream of SERVICE_ACCOUNT_KEY");
+                    // Downloaded JSON key only. Application-default credentials are a different path.
+                    QuantumReadinessWarnings.warnOnce(log,
+                        QuantumReadinessWarnings.gcpDownloadedServiceAccountKey(
+                            serviceAccount.getPrivateKey()));
                 }
             } else {
                 provisional = GoogleCredentials.getApplicationDefault();

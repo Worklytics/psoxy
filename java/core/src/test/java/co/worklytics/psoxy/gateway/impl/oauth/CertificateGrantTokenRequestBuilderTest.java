@@ -21,7 +21,15 @@ import javax.inject.Inject;
 import javax.inject.Singleton;
 import java.security.Security;
 import java.time.Clock;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
+import java.util.logging.Handler;
+import java.util.logging.Level;
+import java.util.logging.LogRecord;
+import java.util.logging.Logger;
+
+import co.worklytics.psoxy.gateway.QuantumReadinessWarnings;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.when;
@@ -122,6 +130,47 @@ class CertificateGrantTokenRequestBuilderTest {
 
         assertNotNull(httpHeaders.getAuthorization());
         assertEquals(EXPECTED_ASSERTION, httpHeaders.getAuthorization());
+    }
+
+    @Test
+    public void certificateGrant_warnsOnce() {
+        QuantumReadinessWarnings.resetForTests();
+        when(secretStore.getConfigPropertyWithMetadata(ClientCredentialsGrantTokenRequestBuilder.ConfigProperty.PRIVATE_KEY))
+            .thenReturn(Optional.of(ConfigService.ConfigValueWithMetadata.builder().value(EXAMPLE_PRIVATE_KEY).build()));
+        Logger logger = Logger.getLogger(ClientCredentialsGrantTokenRequestBuilder.class.getName());
+        List<String> warnings = new ArrayList<>();
+        Handler handler = new Handler() {
+            @Override
+            public void publish(LogRecord record) {
+                if (record.getMessage() != null && record.getMessage().contains("Lack of quantum readiness")) {
+                    warnings.add(record.getMessage());
+                }
+            }
+
+            @Override
+            public void flush() {
+            }
+
+            @Override
+            public void close() {
+            }
+        };
+        handler.setLevel(Level.ALL);
+        logger.setLevel(Level.ALL);
+        logger.addHandler(handler);
+        try {
+            HttpHeaders first = new HttpHeaders();
+            HttpHeaders second = new HttpHeaders();
+            payloadBuilder.addHeaders(first);
+            payloadBuilder.addHeaders(second);
+            assertEquals(1, warnings.size());
+            assertTrue(warnings.get(0).contains("RS256"));
+            assertNotNull(first.getAuthorization());
+            assertNotNull(second.getAuthorization());
+        } finally {
+            logger.removeHandler(handler);
+            QuantumReadinessWarnings.resetForTests();
+        }
     }
 
     @Disabled // around for integration testing; don't want it for usual CI

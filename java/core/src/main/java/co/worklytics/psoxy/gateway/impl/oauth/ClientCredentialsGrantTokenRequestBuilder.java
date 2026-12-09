@@ -41,6 +41,7 @@ import com.google.api.client.json.webtoken.JsonWebSignature;
 import com.google.api.client.json.webtoken.JsonWebToken;
 import com.google.common.annotations.VisibleForTesting;
 import co.worklytics.psoxy.gateway.ConfigService;
+import co.worklytics.psoxy.gateway.QuantumReadinessWarnings;
 import co.worklytics.psoxy.gateway.RequiresConfiguration;
 import co.worklytics.psoxy.gateway.SecretStore;
 import lombok.Getter;
@@ -55,6 +56,14 @@ import lombok.extern.java.Log;
  * see
  * - <a href="https://datatracker.ietf.org/doc/html/rfc7521">...</a>
  * - <a href="https://datatracker.ietf.org/doc/html/rfc6749#section-4.4.2">...</a>
+ *
+ * <p>The {@code jwt_assertion} flow (the default when {@code CREDENTIALS_FLOW} is unset) is
+ * non-preferred in part because it is not quantum-ready. The assertion {@code alg} is hardcoded
+ * to {@code RS256}, and the PEM parser does not check the RSA modulus size, so the key is
+ * whatever was stored rather than an explicit RSA-3072, P-384, or ML-DSA choice. The deprecated
+ * {@code azuread-local-cert} scripts still mint that key as RSA-2048. The first successful parse
+ * on an instance logs that once; later parses of the same key on that instance do not.
+ * The {@code client_secret} flow does not sign an assertion.
  */
 @Log
 @NoArgsConstructor(onConstructor_ = @Inject)
@@ -177,6 +186,8 @@ public class ClientCredentialsGrantTokenRequestBuilder
         //https://docs.microsoft.com/en-us/azure/active-directory/develop/active-directory-certificate-credentials
         JsonWebSignature.Header header = new JsonWebSignature.Header();
         header.setType("JWT");
+        // RS256 with no modulus check. Part of why this flow is non-preferred: the signature is
+        // not an explicit RSA-3072, P-384, or ML-DSA choice.
         header.setAlgorithm("RS256");
 
         setJWTCustomHeaders(header);
@@ -303,6 +314,10 @@ public class ClientCredentialsGrantTokenRequestBuilder
         for (String possibleKey : possibleKeys) {
             try {
                 PrivateKey privateKey = parsePrivateKey(possibleKey);
+                // Once per distinct message on this instance. Token refresh calls this again;
+                // the same key must not log on every request.
+                QuantumReadinessWarnings.warnOnce(log,
+                    QuantumReadinessWarnings.oauthClientAssertion(privateKey));
                 return privateKey;
             } catch (Exception pkcs1e) {
                 // suppress, but capture in case ALL fail

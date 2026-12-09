@@ -19,6 +19,9 @@ resource "time_rotating" "rotation" {
 }
 
 # done with external as Terraform docs suggest
+# local-cert.sh generates an RSA-2048 key. The proxy signs the client assertion as RS256 and does
+# not check the modulus size. Lack of quantum readiness (unspecified RSA rather than RSA-3072,
+# P-384, or ML-DSA) is part of why this module is deprecated.
 
 data "external" "certificate" {
   program = ["${path.module}/local-cert.sh", var.certificate_subject, var.cert_expiration_days]
