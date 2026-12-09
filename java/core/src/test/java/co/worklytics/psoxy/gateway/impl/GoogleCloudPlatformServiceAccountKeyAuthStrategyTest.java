@@ -7,10 +7,16 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.when;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.Base64;
+import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
+import java.util.logging.Handler;
+import java.util.logging.Level;
+import java.util.logging.LogRecord;
+import java.util.logging.Logger;
 import java.util.stream.Collectors;
 import javax.inject.Inject;
 import javax.inject.Singleton;
@@ -21,6 +27,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 import com.google.auth.Credentials;
 import com.google.auth.oauth2.ServiceAccountCredentials;
 import co.worklytics.psoxy.PsoxyModule;
+import co.worklytics.psoxy.gateway.QuantumReadinessWarnings;
 import co.worklytics.test.MockModules;
 import co.worklytics.test.TestModules;
 import dagger.Component;
@@ -129,6 +136,59 @@ class GoogleCloudPlatformServiceAccountKeyAuthStrategyTest {
         //current implementation works as expected, even w the whitespace
         assertEquals("something",
             new String(authStrategy.toStream(validBase64).readAllBytes()));
+    }
+
+    @Test
+    void downloadedKey_warnsOnceAcrossInstances() {
+        QuantumReadinessWarnings.resetForTests();
+        Logger logger = Logger.getLogger(GoogleCloudPlatformServiceAccountKeyAuthStrategy.class.getName());
+        List<String> warnings = new ArrayList<>();
+        Handler handler = new Handler() {
+            @Override
+            public void publish(LogRecord record) {
+                if (record.getMessage() != null && record.getMessage().contains("Lack of quantum readiness")) {
+                    warnings.add(record.getMessage());
+                }
+            }
+
+            @Override
+            public void flush() {
+            }
+
+            @Override
+            public void close() {
+            }
+        };
+        handler.setLevel(Level.ALL);
+        logger.setLevel(Level.ALL);
+        logger.addHandler(handler);
+        try {
+            authStrategy.authConfig = GoogleCloudPlatformServiceAccountKeyAuthConfig.builder()
+                .oauthScopes("https://www.googleapis.com/auth/drive.metadata.readonly")
+                .build();
+            when(authStrategy.secretStore.getConfigPropertyAsOptional(
+                GoogleCloudPlatformServiceAccountKeyAuthStrategy.ConfigProperty.SERVICE_ACCOUNT_KEY))
+                .thenReturn(Optional.of(KEY));
+
+            authStrategy.getBaseCredentials();
+            authStrategy.getBaseCredentials();
+
+            GoogleCloudPlatformServiceAccountKeyAuthStrategy second =
+                new GoogleCloudPlatformServiceAccountKeyAuthStrategy();
+            second.authConfig = authStrategy.authConfig;
+            second.secretStore = authStrategy.secretStore;
+            second.httpTransportFactory = authStrategy.httpTransportFactory;
+            second.objectMapper = authStrategy.objectMapper;
+            second.getBaseCredentials();
+
+            assertEquals(1, warnings.size());
+            assertTrue(warnings.get(0).contains("RSA-"));
+            assertTrue(warnings.get(0).contains("RSA-3072"));
+            assertFalse(warnings.get(0).contains("BEGIN PRIVATE KEY"));
+        } finally {
+            logger.removeHandler(handler);
+            QuantumReadinessWarnings.resetForTests();
+        }
     }
 
     @SneakyThrows
