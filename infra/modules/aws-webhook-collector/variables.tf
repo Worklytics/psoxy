@@ -206,7 +206,7 @@ variable "webhook_auth_public_keys" {
 variable "provision_auth_key" {
   type = object({
     rotation_days = optional(number, null)       # null means no rotation; if > 0, will rotate every N days
-    key_spec      = optional(string, "RSA_2048") # RSA_2048, RSA_3072, or RSA_4096; defaults to RSA_2048, which should be sufficient this use-case
+    key_spec      = optional(string, "RSA_3072") # RSA_2048, RSA_3072, or RSA_4096; new keys default to RSA_3072. Existing keys are not replaced.
   })
   description = "if provided, will module will provision a public-private key pair for authenticating webhooks and signing payloads for integrity checks. the id of the key pair will be exposed as an output, and the public-key configured as accepted auth key in the lambda"
   default     = null

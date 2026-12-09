@@ -34,3 +34,5 @@ resource "aws_kms_key" "key" {
 ## More options
 
 If you need more granular control of CMEK by resource type, review the `main.tf` and variables exposed by the `aws-host` module for some options.
+
+The key in the snippet above has no key spec, so AWS uses `SYMMETRIC_DEFAULT` (AES-256-GCM). Keep it symmetric. See [Quantum readiness](../quantum-readiness.md).

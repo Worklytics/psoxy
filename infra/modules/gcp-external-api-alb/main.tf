@@ -184,13 +184,22 @@ resource "google_compute_target_https_proxy" "api_connectors_managed" {
   certificate_map = "//certificatemanager.googleapis.com/${google_certificate_manager_certificate_map.api_proxy[0].id}"
 }
 
-# Self-signed TLS (PoC): omit domain; cert SAN includes the reserved global IP
+# Self-signed TLS (PoC): omit domain; cert SAN includes the reserved global IP.
+# New keys are RSA-3072. rsa_bits forces a new key; ignore it so an existing key is not replaced.
 
 resource "tls_private_key" "api_proxy" {
   count = local.self_signed ? 1 : 0
 
   algorithm = "RSA"
-  rsa_bits  = 2048
+  rsa_bits  = 3072
+
+  lifecycle {
+    ignore_changes = [
+      algorithm,
+      rsa_bits,
+      ecdsa_curve,
+    ]
+  }
 }
 
 resource "tls_self_signed_cert" "api_proxy" {
