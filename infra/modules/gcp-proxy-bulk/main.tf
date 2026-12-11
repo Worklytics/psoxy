@@ -236,6 +236,8 @@ resource "google_cloudfunctions2_function" "function" {
         object = var.deployment_bundle_object_name
       }
     }
+
+    automatic_update_policy {}
   }
 
   # NOTE: bulk connectors are STILL triggered through HTTPS invocations, so these have default HTTPS endpoint URls
