@@ -323,6 +323,8 @@ resource "google_cloudfunctions2_function" "function" {
         object = var.deployment_bundle_object_name
       }
     }
+
+    automatic_update_policy {}
   }
 
   service_config {
