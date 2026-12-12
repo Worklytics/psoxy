@@ -276,6 +276,12 @@ resource "aws_kms_key" "auth_key" {
   tags = local.keys_to_provision == 1 ? {} : {
     rotation_time = time_rotating.auth_key_rotation[count.index].rotation_rfc3339
   }
+
+  # Key spec is immutable. Ignore it so changing the default to RSA_3072 does not
+  # replace a key (and its versions) that was already created.
+  lifecycle {
+    ignore_changes = [customer_master_key_spec]
+  }
 }
 
 

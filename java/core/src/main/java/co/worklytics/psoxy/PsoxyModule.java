@@ -295,8 +295,8 @@ public class PsoxyModule {
         Optional<SecretKeySpec> keyFromConfig =
                 secretStore.getConfigPropertyAsOptional(ProxyConfigProperty.PSOXY_ENCRYPTION_KEY)
                         .map(passkey -> AESReversibleTokenizationStrategy
-                                .aesKeyFromPassword(passkey, salt));
-        // q: do we need to support actual fully AES keys?
+                                .aesKeyFromConfiguredSecret(passkey, salt));
+        // Password secrets are stretched to AES-256. aes256: plus Base64 of 32 bytes is the raw key.
 
         if (keyFromConfig.isEmpty()) {
             log.warning(
@@ -326,8 +326,8 @@ public class PsoxyModule {
                         secretStore.getConfigPropertyAsOptional(
                                 ProxyConfigProperty.PSOXY_ENCRYPTION_KEY))
                                         .map(passkey -> AESReversibleTokenizationStrategy
-                                                .aesKeyFromPassword(passkey, salt));
-        // q: do we need to support actual fully AES keys?
+                                                .aesKeyFromConfiguredSecret(passkey, salt));
+        // Password secrets are stretched to AES-256. aes256: plus Base64 of 32 bytes is the raw key.
 
         if (keyFromConfig.isEmpty()) {
             log.warning(
@@ -358,8 +358,8 @@ public class PsoxyModule {
                         secretStore.getConfigPropertyAsOptional(
                                 ProxyConfigProperty.PSOXY_ENCRYPTION_KEY))
                                         .map(passkey -> AESReversibleTokenizationStrategy
-                                                .aesKeyFromPassword(passkey, salt));
-        // q: do we need to support actual fully AES keys?
+                                                .aesKeyFromConfiguredSecret(passkey, salt));
+        // Password secrets are stretched to AES-256. aes256: plus Base64 of 32 bytes is the raw key.
 
         if (keyFromConfig.isEmpty()) {
             log.warning(
