@@ -4,7 +4,7 @@
   "serialNumber" : "urn:uuid:9808b28e-0240-34fc-9d98-b905e1866936",
   "version" : 1,
   "metadata" : {
-    "timestamp" : "2026-11-04T18:27:40Z",
+    "timestamp" : "2026-12-14T21:34:01Z",
     "lifecycles" : [
       {
         "phase" : "build"
@@ -92,35 +92,35 @@
       "hashes" : [
         {
           "alg" : "MD5",
-          "content" : "b4a9e520140558f44d1385f713263659"
+          "content" : "32aaabd39ad68e9bfcf1e699a6f5db4b"
         },
         {
           "alg" : "SHA-1",
-          "content" : "c01837b2fc1beb67c2a51d4c2222f0cfa2647088"
+          "content" : "cf839794bd04198e18c3e9e62bd78f8e957015b6"
         },
         {
           "alg" : "SHA-256",
-          "content" : "0de36e9a3788f5ffc4fb1c92521e74693ede0d0937d89b3ad473bd284a0e794c"
+          "content" : "15cf5ea34122e7165788c87b2477fd934228f8b1b9959bd4576cdcbcaabff4f3"
         },
         {
           "alg" : "SHA-512",
-          "content" : "ac14dbd599467e6bab0746632b773c0848213f4f2dcab8eacbf08feb67ef7b494284da18932c92827d6f494e32d6cdda1896f4b5116b61798c23a5d8ea1f12db"
+          "content" : "52c41c141fa4bd218cd909c296cbf91aaf54f2b8596a0d0b8527e7833ddbd4c4578cfb2e6a47469df0f5b4430ba26a84105f777c7fa60400550de7f0182e5d5c"
         },
         {
           "alg" : "SHA-384",
-          "content" : "2d1ddbd312072673fe9e5ef2fda0646b88c7730a7bf753e85b0ed26d3b14783e31adec664b4ec082d54999d355ef9554"
+          "content" : "2a006fb8f5cb271891d73347a87c6d0f84f6ef49b2b24e0baa09b9048adb95f2f26d24de04591b70c02e0e3382aa302a"
         },
         {
           "alg" : "SHA3-384",
-          "content" : "e93733831c3367404bb688ea9f56a463785f36d57b257f60657acb9b734a0239c8c767d91700fc245d601fe46049664a"
+          "content" : "3c3cfc955df21e1d71eb02ba22315e2c7bf0fec21e63349b43bccf8d1e2a1717c47105b1d75cf232ab89dc07591a4916"
         },
         {
           "alg" : "SHA3-256",
-          "content" : "88e0b994b8cf569f6400fdb0b2b6e18f2777e72a3c7a42b541bb7ecfebaf14ba"
+          "content" : "a17e389b60027dcbf65760f03b4ed167bb898531d14eb37853f3e61c4a3f514c"
         },
         {
           "alg" : "SHA3-512",
-          "content" : "05cb4ec2c445a4f156b55ca12a1db64380bb5491425899c839bdfb63c120d97641278307f8cb0f67b321bc609f139f0ed2026ecdf9427fc2bb1993a941507d81"
+          "content" : "073d89f82c426607f5ac41d5d79f6ced22b685d85a64a7bd39477c0d54b7f2c161e61ef42878cd8860bbaedfc6d88b649cc884acd36c760372716de96e4774aa"
         }
       ],
       "licenses" : [
@@ -143,35 +143,35 @@
       "hashes" : [
         {
           "alg" : "MD5",
-          "content" : "dba7c2cf26c5487a443303f6d9ce7a42"
+          "content" : "b86a43266f233920fa0aa2ddbb64234e"
         },
         {
           "alg" : "SHA-1",
-          "content" : "637e1836e35b8d128f0f8016d1f0fa4d96ecf9c3"
+          "content" : "e75e35e17aae17404c23289ef93e6f5ad14b342b"
         },
         {
           "alg" : "SHA-256",
-          "content" : "a93b3ae798c30721ec6483bc7964ff7f18b923fe289525ec3c4285e23c2dcad7"
+          "content" : "206b98f5d976d46091ebd5f05ea9f5a23ac472b814aee7f3c85730e8eb2cdd33"
         },
         {
           "alg" : "SHA-512",
-          "content" : "7307540e5276b3731ddfe8b06a943f7afd90ca0dd91cf21ba1900377b06f859637ba31d71ed64aa8c71c13f5541f58d77f7d0230603c3ca7fb0d1e91f808d440"
+          "content" : "95ae3f4ef9b520ff05b63a4031bb52f029c935866286076439f0370e71fd1d3d5529ccd067b4ea2d610918c911771ad5cb16d096fa685db42ca784776fa700af"
         },
         {
           "alg" : "SHA-384",
-          "content" : "6a28a076e2a8b7859eb0f8b940f99423ed731da80648220a138371b108d4fa3d0990bdfebaf80b4f6052fdaadc603d56"
+          "content" : "2a001eb174c331c87d1ccc84170c2a884723e1caa6a00f59faa61f87aab6aec58bb075ccd08fcac1b22e233d5a7f86c4"
         },
         {
           "alg" : "SHA3-384",
-          "content" : "c09fffe8623cc5cd04ab89f846d0152725022d0aecf7299631360c406ffa9febccdda1d8652835e5f9de7750f3416f76"
+          "content" : "0ff582d1dcbb5c42ab48f956b554309a054d7fd77b728368077919bdd4e9444546afe08ba49c191e1063657d9e3c86ea"
         },
         {
           "alg" : "SHA3-256",
-          "content" : "b25cfc872ad5c7d87c596e5b5f7ae153d9d38b92fb560e6ab2545639c1040f23"
+          "content" : "be1205531999229410ac4d4d4115b2ee621502e84255315c989bd7e79a956bbc"
         },
         {
           "alg" : "SHA3-512",
-          "content" : "118f5adf03b369259e729cbcca0ff5ed98effab6aac747ac19e6a8841c69965e24b160347632420dcea1c080b37e555823e824a6c6c90358f1ab80105ff725fe"
+          "content" : "04d71daf7a14ad548a1c86de2ebca04aa7fcfa6a2c44ef849a8f620d937e7044b09322900dfac943ef18bbb8786c4363832ac4b59bd3b822ccb27a65d704990f"
         }
       ],
       "licenses" : [
@@ -489,45 +489,45 @@
     },
     {
       "type" : "library",
-      "bom-ref" : "pkg:maven/tools.jackson.core/jackson-databind@3.2.3?type=jar",
+      "bom-ref" : "pkg:maven/tools.jackson.core/jackson-databind@3.2.4?type=jar",
       "publisher" : "FasterXML",
       "group" : "tools.jackson.core",
       "name" : "jackson-databind",
-      "version" : "3.2.3",
+      "version" : "3.2.4",
       "description" : "General data-binding functionality for Jackson: works on core streaming API",
       "scope" : "required",
       "hashes" : [
         {
           "alg" : "MD5",
-          "content" : "60c5fc1b2ac506e9acfde1662aa8fbaf"
+          "content" : "63eae1d7fa8d26621ef938d7267c2722"
         },
         {
           "alg" : "SHA-1",
-          "content" : "edb121f17d1a441732b15919f531e529c5cc76ec"
+          "content" : "73cd5c393378036c5b556355e5257128796b9a9a"
         },
         {
           "alg" : "SHA-256",
-          "content" : "235b72436af983857e44efa42449f4f0a2c571e69d6c5d9dd1253ae7d192dcf2"
+          "content" : "c4af37223d5024f1294a5450598b01b65f30c53d9e906f02c3955ba1fb14a67d"
         },
         {
           "alg" : "SHA-512",
-          "content" : "72f4e366e0dc6fca769070d98131946fa79a45ba8d7c15be03916d8f2bfd5541ef90896b78bfdf36ad999e2f42d06d337b296b5996bb0fc0cccc6acb69e2514e"
+          "content" : "3b879f3f270ca12ce1b89f67898655dcefe3673cc36f598fbbe91fddef6f5bed59d15902ac7de79f23ebc0f72c8d27189f0bef2b3b9c90006a27328b98a101e8"
         },
         {
           "alg" : "SHA-384",
-          "content" : "12b53583bb5680904ea191a68f32ad7190847c7de806cae78de046d8df0df9c3cb46ed0c88a4131a01062eafcedbe0e5"
+          "content" : "5dbdf4e1282de8135b5290ac71e26966921d3379af8c475baf222a0afab0daede2c0f59f0f3e314e4d9292f43547a4ac"
         },
         {
           "alg" : "SHA3-384",
-          "content" : "3ffbfcaec1f312e450e64f7dac6117de4c716c8d136fd30236dcb47e2830b55ff1bcbd06331c60d5e6df1f0ad85927dd"
+          "content" : "9c4578d09a927dbc9c81daea466521ac22342568c2e350f6ba1107451a2354e2ae80a57fb0d72019f9725caada62177a"
         },
         {
           "alg" : "SHA3-256",
-          "content" : "0f77f46f5862cb6fb7874c3bd6286dc365f3e37ac7a241762bdeb89b4cba63ac"
+          "content" : "cd14fcd2ecb0cd6bbebec5721d9c6532d5160c68f495a24eb2cc86dc9ac15b4f"
         },
         {
           "alg" : "SHA3-512",
-          "content" : "32c39b0c82a5b4994387e76b3096f8b6b75240a07ce442d2f66b74f014c47dad14e4b0b5c17ec866c450a9717a6be34dc1b3ad2201e244006a8378522468e388"
+          "content" : "441135c725515017b6493d0e36fc88000a976713506924f30a7be38d570073c7d64ff88e60cc5d0abbb6704ccfc943d39271704efd064feed91ee2ce1eb81675"
         }
       ],
       "licenses" : [
@@ -542,7 +542,7 @@
           }
         }
       ],
-      "purl" : "pkg:maven/tools.jackson.core/jackson-databind@3.2.3?type=jar",
+      "purl" : "pkg:maven/tools.jackson.core/jackson-databind@3.2.4?type=jar",
       "externalReferences" : [
         {
           "type" : "website",
@@ -564,45 +564,45 @@
     },
     {
       "type" : "library",
-      "bom-ref" : "pkg:maven/tools.jackson.core/jackson-core@3.2.3?type=jar",
+      "bom-ref" : "pkg:maven/tools.jackson.core/jackson-core@3.2.4?type=jar",
       "publisher" : "FasterXML",
       "group" : "tools.jackson.core",
       "name" : "jackson-core",
-      "version" : "3.2.3",
+      "version" : "3.2.4",
       "description" : "Core Jackson processing abstractions (aka Streaming API), implementation for JSON",
       "scope" : "required",
       "hashes" : [
         {
           "alg" : "MD5",
-          "content" : "2422ba3b4c39dc4a954620be4d6337df"
+          "content" : "024e68187ce475a2a668cb5944e71d88"
         },
         {
           "alg" : "SHA-1",
-          "content" : "94d7dab7ac8e336a4c7a5ce36b8ca206bfde18c5"
+          "content" : "025beaee139ae32025c5f189e4fb39c5b1f78653"
         },
         {
           "alg" : "SHA-256",
-          "content" : "a0c17e7e665a5e95c82f5fb45c0fec2ae3dc556c80f0016452c9c84cd23f3817"
+          "content" : "494b9f5fccf008042d5a72c5bf00629b144c0ba7362a9864cbb02234c9772651"
         },
         {
           "alg" : "SHA-512",
-          "content" : "052e1b0422e66a713c127dc47839d35c9b4b64edf230051608a3d05d4ae83f0dff84cdf845d2115d0a47f59b693abd368b3ef2be613a8545b64f80290cef8d1d"
+          "content" : "7322b44920244c1b799c4952d3472eb9dc86836a3264a517bc74be81c8f38baaff6d805e237bc52b04a51f91fc40b2222ada4cda9906e1d1b43753f8d5661841"
         },
         {
           "alg" : "SHA-384",
-          "content" : "70c2fba9a91785dc098432dd6b6aa666454f2230234308c3a6d822122026cbc85e48f94c26c3945b6bb6171f4d33be0f"
+          "content" : "91b62f9b11b7801835e5f9a41036114877f5592efb0b6ca6a5b9328efe10f9a1b3c1247ef4e13dd1785881a7b4b08250"
         },
         {
           "alg" : "SHA3-384",
-          "content" : "c7b9a2e46ee2a3d14e02325ca9a48b786fbe9b9024b66d4afa27488e8eef467fd28046795c424a70c817d1df312e5470"
+          "content" : "b59c067f42f8ac3dec34589b78290ad2ed0ca94c9cfa42d285c9f6095f707c6558a735ac75ce8b13148368bac9d049d1"
         },
         {
           "alg" : "SHA3-256",
-          "content" : "356b07d732d69d00fbd72876285cfbe4c5c0098113be3ca8151f82f32fa6dbba"
+          "content" : "7624e27628d60e029c51fe65f82ef86773af00dfed24f6785c42ef4a6c5dfb82"
         },
         {
           "alg" : "SHA3-512",
-          "content" : "c6f11c9a9da0bce87f80b47d9f9763bb222e7cd06dfbd803c8c41cc5426cc87b4fa45c88b618ed612d34897c73ec04c8b5876927f28dc2ac1e156772bfb3ace0"
+          "content" : "865947e2983856165fca5ad74077c6d66f73cc17e5ca02c65fdeaed437f4f95b1a9fba550737b343a96a7b819a813c2fecf13155366a5415794e37b7ac108086"
         }
       ],
       "licenses" : [
@@ -617,7 +617,7 @@
           }
         }
       ],
-      "purl" : "pkg:maven/tools.jackson.core/jackson-core@3.2.3?type=jar",
+      "purl" : "pkg:maven/tools.jackson.core/jackson-core@3.2.4?type=jar",
       "externalReferences" : [
         {
           "type" : "website",
@@ -1345,44 +1345,44 @@
     },
     {
       "type" : "library",
-      "bom-ref" : "pkg:maven/blue.strategic.parquet/parquet-floor@2.1?type=jar",
+      "bom-ref" : "pkg:maven/blue.strategic.parquet/parquet-floor@2.4?type=jar",
       "group" : "blue.strategic.parquet",
       "name" : "parquet-floor",
-      "version" : "2.1",
+      "version" : "2.4",
       "description" : "A lightweight Java library that facilitates reading and writing Apache Parquet files without Hadoop dependencies.",
       "scope" : "required",
       "hashes" : [
         {
           "alg" : "MD5",
-          "content" : "d4bb2c0386e6542920da9f81767868fd"
+          "content" : "f22caad7f6070ce78b9bf232ffa28a9d"
         },
         {
           "alg" : "SHA-1",
-          "content" : "0169386ba7a373f44a76bc316939261ea6bc27f0"
+          "content" : "94ee56ed95f5b03fcaeeb7c18b224534905c8f36"
         },
         {
           "alg" : "SHA-256",
-          "content" : "99eacb2c9d37bb41a0f5e51a51b2decb14b3908d56319bbb063b94531f610bca"
+          "content" : "7645a786a1f6de9f6f22945225a5dbe2db917fad3fc5fba7dc378e3e7a3806f2"
         },
         {
           "alg" : "SHA-512",
-          "content" : "a7ef7b5a5312d4421b7f1957e9ceeb4bb110d8f2df4fd0cfd0a05f869a56deaaaf821dc50aff3b88794e117a51b63a2e09ee44d7d11df136c72be6e3e8a6bdf3"
+          "content" : "7022ab30d5c33d57b943337b09cd7b7a735fe23dcf16b504c537dbe89e464cd45eb3fa64c0eb1c0fb292ec68b3a97af76ad74c1ac2d7559106878eb52e17d36d"
         },
         {
           "alg" : "SHA-384",
-          "content" : "544cbe07e9de2b1ef3859f9059f54f28e6f46ba04731e994ae164ce7305e86ef551c77a9a491a0ac8fb18a62a30f6913"
+          "content" : "1e8d2b95a0a222476427c3714ae25ed2fdbd42f16aa62b9e689e383233184c6b7ec7f719f38e043d0cd1ccf01704de44"
         },
         {
           "alg" : "SHA3-384",
-          "content" : "a3c0701c263dcd9fcf7cb95788b67a9ebe07ccc440bd61278f4ea10003721e47843b40e9a16a0d4826c9b38831f2533b"
+          "content" : "fb86f8f8533bb16a1a1580eb5c929db2271cb75f11ded8b20db3ff11387a5a55b93213cd2d968ec0d8651ca8317ff004"
         },
         {
           "alg" : "SHA3-256",
-          "content" : "8a00de9e3081044fdb14168876337fbdf24cbe6dd30465acc7ef6c4f68542120"
+          "content" : "39a429448aea539eb6af31348c93e23980423a34b25240c17e6792bfcebd570e"
         },
         {
           "alg" : "SHA3-512",
-          "content" : "b199a390a772cc0af0eb06fea1e8522d3cbb7821bb4028124be9e4b5df1845f5f1e4a78232011cc1c90bea91c46d0e2fcb19043bdbcf23ddc62a17b91c1a939b"
+          "content" : "c3827daa0c10b1e68ed6512590be06176434f1faa5d6610286d757b3dfb042f61e333b445d75d82a6867d723e6c41556007e396bbd20929c19a3ce33e28a1316"
         }
       ],
       "licenses" : [
@@ -1397,7 +1397,7 @@
           }
         }
       ],
-      "purl" : "pkg:maven/blue.strategic.parquet/parquet-floor@2.1?type=jar",
+      "purl" : "pkg:maven/blue.strategic.parquet/parquet-floor@2.4?type=jar",
       "externalReferences" : [
         {
           "type" : "website",
@@ -1411,45 +1411,45 @@
     },
     {
       "type" : "library",
-      "bom-ref" : "pkg:maven/org.apache.parquet/parquet-column@1.17.1?type=jar",
+      "bom-ref" : "pkg:maven/org.apache.parquet/parquet-column@1.18.1?type=jar",
       "publisher" : "The Apache Software Foundation",
       "group" : "org.apache.parquet",
       "name" : "parquet-column",
-      "version" : "1.17.1",
+      "version" : "1.18.1",
       "description" : "Parquet is a columnar storage format that supports nested data. This provides the java implementation.",
       "scope" : "required",
       "hashes" : [
         {
           "alg" : "MD5",
-          "content" : "f6588ef4b39ae1da4dee608dbd0d7555"
+          "content" : "057199287ecb17e6911b1b3067e8f3fc"
         },
         {
           "alg" : "SHA-1",
-          "content" : "dd42ee94f0f09083818517121bd82bf744a352a3"
+          "content" : "0320adcc8e349f66b162963a1ba81417ce60f0bb"
         },
         {
           "alg" : "SHA-256",
-          "content" : "25c4be0714581a5b33f6862ec972da30b9dd864ecb5b86698b288d0eb0d5b089"
+          "content" : "2bfc18fbf3fe8e971780a080e46f6d6cb3e69695ad3a746bd11d46ea8fd90171"
         },
         {
           "alg" : "SHA-512",
-          "content" : "1918006a35d6737adde196bf0140670f01c93e807f2ad83dcd10ccf3280e8dc41e3ab6f6a9fc5ff9d0f8f0df0646d01f5edb17d2beb3b8ad34dd6005f4b82206"
+          "content" : "26287d1f6c49471a6969dc47a33b560c313f408ed0fdec2192c62df6f47c0313ed8007b8bbdcf057d37337fa21d9981aa787d1e068ea349ad8263e215710e4e8"
         },
         {
           "alg" : "SHA-384",
-          "content" : "8db806c00a1c53bbc5bb55f3929f6e57cdecd98bb9b4ab2d0cbeb446fd6a256df8cbd15d92ffe31e9a4bdc7b22b9d921"
+          "content" : "4650f212081170add8a4cc78fb421c42b7676e50e29f5662426704682308696306a85884c978d26831f7d00421dd35df"
         },
         {
           "alg" : "SHA3-384",
-          "content" : "0bef068871c56f06137b710321d16c119b2b88d284519da83a0d306b8f51298c67cf971a2f6e39be4eae81d5a503867b"
+          "content" : "ec304d895b2b1afca5356b5f7a371911bce26d7b18ff791dcf0b486549f2fe9b3a2b6e9285aa1110809ceb9f33e591b3"
         },
         {
           "alg" : "SHA3-256",
-          "content" : "7311e807bb2c6373987dd0e6713e327456b1cb343e5d0e684882d824eb406fb7"
+          "content" : "9230b69bf8e95a189c8d1b28dfeb4aed08f4df3caab81b5a628590f0231afe0f"
         },
         {
           "alg" : "SHA3-512",
-          "content" : "1ebd57a9af1686b22a13256815a799b1c85529691a246fbb551b0d77fb2f8eb94f238db29dce3d69c4d97932241783d8a9f1906d60cecf376b87e642be6abcbe"
+          "content" : "88161e6c67ccb9982cf436a69515b1697ee3c4824ec0e693a15a5b92aa97eb33ca6fe7758ca62ae0c20540cc52ccba8b63a93ff6af4ca05b921f2f7cfe91e980"
         }
       ],
       "licenses" : [
@@ -1464,7 +1464,7 @@
           }
         }
       ],
-      "purl" : "pkg:maven/org.apache.parquet/parquet-column@1.17.1?type=jar",
+      "purl" : "pkg:maven/org.apache.parquet/parquet-column@1.18.1?type=jar",
       "externalReferences" : [
         {
           "type" : "website",
@@ -1484,51 +1484,51 @@
         },
         {
           "type" : "vcs",
-          "url" : "scm:git:git@github.com:apache/parquet-mr.git/parquet-column"
+          "url" : "scm:git:git@github.com:apache/parquet-java.git/parquet-column"
         }
       ]
     },
     {
       "type" : "library",
-      "bom-ref" : "pkg:maven/org.apache.parquet/parquet-common@1.17.1?type=jar",
+      "bom-ref" : "pkg:maven/org.apache.parquet/parquet-common@1.18.1?type=jar",
       "publisher" : "The Apache Software Foundation",
       "group" : "org.apache.parquet",
       "name" : "parquet-common",
-      "version" : "1.17.1",
+      "version" : "1.18.1",
       "description" : "Parquet is a columnar storage format that supports nested data. This provides the java implementation.",
       "scope" : "required",
       "hashes" : [
         {
           "alg" : "MD5",
-          "content" : "31c178d2ee03e8a23fc2d795ecc2ea4b"
+          "content" : "2e887173a07b7061f859e339daf052dd"
         },
         {
           "alg" : "SHA-1",
-          "content" : "076b002b8384b54f210b5f0f2df7c0288d39f255"
+          "content" : "1eea5ca8cd78b3b5ea303104d23d949b1c682a8c"
         },
         {
           "alg" : "SHA-256",
-          "content" : "844c5779c5071a95cbc410d711eff408589cbecd6e7063d75a88dd47dbc582f1"
+          "content" : "a8c710f2d0ddb4b1332e596cd91f74305b66ae1d7235c798a8b48ddbfb9d31d6"
         },
         {
           "alg" : "SHA-512",
-          "content" : "94c4fb7f160f5aa114b2d86e0ff6031be08709266fd20143c19890a9bad259c976fe7b58d149a8b1c2b5a13bcf6dbcb364f50a7f703f184462178cb2778d87e0"
+          "content" : "d85693eb65e4b7ace98e45e77c89dba04fe6d5b8095a987375e9e2262e0de794867d8f05691cbe6639ffb3645ae0ff2ecf30edfbc2379dc15669f43a09f10e38"
         },
         {
           "alg" : "SHA-384",
-          "content" : "fe62c7a43c56ea03a4eb3665a040c0c009d8eae234b5a4146745087430449011d75c10adaaf20cfe133bc74f98086ed2"
+          "content" : "4ff02d0da5bf2b35f4c23f805f985bc99c85e70cbef3218d2f8e2d8051bf8635b9f0bf615fe19c45240642e932ed529b"
         },
         {
           "alg" : "SHA3-384",
-          "content" : "bbd0bf25696a15a0fb8b8fbb2e3e853b99acc32772a88f603423dc4d30e204d8f7a1a43f7db7274b03fbe0785e3c5ff7"
+          "content" : "331eebac76f3467821a9f7a0efb32a593b455f1b768a63f9e4bec8383b2736fc16521ca9e5fc1fbbfef8421028c77242"
         },
         {
           "alg" : "SHA3-256",
-          "content" : "97623950f7c851381dc31016c9224ba2e463dc19379c1b9f9da2391264d2c7f2"
+          "content" : "635a1e40a23fc5a8385f507d01152c30f1e0b8da530c3971b62dff64434f526f"
         },
         {
           "alg" : "SHA3-512",
-          "content" : "4771e6fee394e254935e14041a419368876a9a24256724ae916b67ce0ee9784d7a0b14b06192f42e1c6f4dc227712e5a35ea5fcbbe01fc0d0f0878a7fef9100e"
+          "content" : "250ffe40d260dea24c12c97b9a223b7e2add301b49042d718bbe7cfca4db5d8ec1d61384a91ac835ad00b6d9e15eddc08d22bf63348a14d14ce7a53aabf768ec"
         }
       ],
       "licenses" : [
@@ -1543,7 +1543,7 @@
           }
         }
       ],
-      "purl" : "pkg:maven/org.apache.parquet/parquet-common@1.17.1?type=jar",
+      "purl" : "pkg:maven/org.apache.parquet/parquet-common@1.18.1?type=jar",
       "externalReferences" : [
         {
           "type" : "website",
@@ -1563,51 +1563,51 @@
         },
         {
           "type" : "vcs",
-          "url" : "scm:git:git@github.com:apache/parquet-mr.git/parquet-common"
+          "url" : "scm:git:git@github.com:apache/parquet-java.git/parquet-common"
         }
       ]
     },
     {
       "type" : "library",
-      "bom-ref" : "pkg:maven/org.apache.parquet/parquet-encoding@1.17.1?type=jar",
+      "bom-ref" : "pkg:maven/org.apache.parquet/parquet-encoding@1.18.1?type=jar",
       "publisher" : "The Apache Software Foundation",
       "group" : "org.apache.parquet",
       "name" : "parquet-encoding",
-      "version" : "1.17.1",
+      "version" : "1.18.1",
       "description" : "Parquet is a columnar storage format that supports nested data. This provides the java implementation.",
       "scope" : "required",
       "hashes" : [
         {
           "alg" : "MD5",
-          "content" : "3c45adf65f3c8cdf66dc4a6b723051d7"
+          "content" : "6fdae1b2dbbf65524a29d4be805c5024"
         },
         {
           "alg" : "SHA-1",
-          "content" : "cb58ffccc09f3db99f8a991a57f02aada86ead31"
+          "content" : "fa2a6a5b5b4deb82d6ba1ce8dbeaf8945991f4b1"
         },
         {
           "alg" : "SHA-256",
-          "content" : "afc8ca7c319c3ff21eb58f900dae067e36ef472f7c74d578ccf7a656f13f0908"
+          "content" : "a9414b00d8a4658933476aab8a7a64c51ad669fd7b752cbe5809bcd0e29e2c00"
         },
         {
           "alg" : "SHA-512",
-          "content" : "86f1b7e7aa9003b2ce4ff81e6826088439dc521202bd1fa05bbcb6c637ebf12e05876e8c4cc2204ad0db2b63cc27fb5b08b8edf4d5dbfaa5c539e3e212821f4d"
+          "content" : "d1847e7b7fc9f208516742a5c4ddd097b161fd71c697ffc84858508831b6eaa40ff212287ce47f9b569512768e0a2b6ce702967cca7ed099a57ee7a7759ccd08"
         },
         {
           "alg" : "SHA-384",
-          "content" : "78f7a75153db943861cd2b2bae5e1fb2ac4bf3035d46d4b1622925e20972ab00defb87a4f67a574dbc18c2ff7bce1041"
+          "content" : "2f4e4a77d693d96e0ed1ebd17844f73794ee5c66879df063d9fb8cff316936b948789ec3c1e32480d2ec73f577252189"
         },
         {
           "alg" : "SHA3-384",
-          "content" : "72aba3882888213426799c4cfa4c60aada72add9312b35c7dac8ebd0782565912822b5f4f046f8fb1368f87f9be611e2"
+          "content" : "617d4182983bc42b1553b2e1404febff7c65e1e2c2c274fa0b5494f77dd7fb2f9699331a862fd2f6c6d056b30de0c5ee"
         },
         {
           "alg" : "SHA3-256",
-          "content" : "ef99aac53c25db73d0e37b5660fd1d28d18370a86b37bbd20321128434b14035"
+          "content" : "1feb33d0abed0fb61505539290e42b4a01d4ae3221419014fcf607389a09eadd"
         },
         {
           "alg" : "SHA3-512",
-          "content" : "f6577c068b293959620ff2f24578e9c7d2f15dbfd7ddb201f5894ae8294cb7c8609771ed4f4a4ddf1aff912bf7dcba7c85220bfbd9ae3321b519c34d812ad0ca"
+          "content" : "1ac5d86eabe3df5ebf0b4b22eca2c8373ba7631263531a24b4777d2c1f4fbdafd0ee99744fa81becdb247d62e5bf0390a3cb1d021c351f4996bc8e5229cfb9fe"
         }
       ],
       "licenses" : [
@@ -1622,7 +1622,7 @@
           }
         }
       ],
-      "purl" : "pkg:maven/org.apache.parquet/parquet-encoding@1.17.1?type=jar",
+      "purl" : "pkg:maven/org.apache.parquet/parquet-encoding@1.18.1?type=jar",
       "externalReferences" : [
         {
           "type" : "website",
@@ -1642,7 +1642,7 @@
         },
         {
           "type" : "vcs",
-          "url" : "scm:git:git@github.com:apache/parquet-mr.git/parquet-encoding"
+          "url" : "scm:git:git@github.com:apache/parquet-java.git/parquet-encoding"
         }
       ]
     },
@@ -1728,45 +1728,45 @@
     },
     {
       "type" : "library",
-      "bom-ref" : "pkg:maven/org.apache.parquet/parquet-hadoop@1.17.1?type=jar",
+      "bom-ref" : "pkg:maven/org.apache.parquet/parquet-hadoop@1.18.1?type=jar",
       "publisher" : "The Apache Software Foundation",
       "group" : "org.apache.parquet",
       "name" : "parquet-hadoop",
-      "version" : "1.17.1",
+      "version" : "1.18.1",
       "description" : "Parquet is a columnar storage format that supports nested data. This provides the java implementation.",
       "scope" : "required",
       "hashes" : [
         {
           "alg" : "MD5",
-          "content" : "089115b4548f96b08b2ccf637b97950f"
+          "content" : "78805885ca43ce1c33f381fc0fe9a9ba"
         },
         {
           "alg" : "SHA-1",
-          "content" : "9ab4edf3f3226abc34cab103f86a11768f816de8"
+          "content" : "4a1bef6a5b9003889d02d141e0da82f885b9ddc3"
         },
         {
           "alg" : "SHA-256",
-          "content" : "2aeb5e21fb12ddc51fc8c69050906446d9c261c28b0446abf2e40d80cfc8e0a0"
+          "content" : "efbf7b0374a14f075afbad53632fb6ed76d39239ce39d970f581f3512d00ee0b"
         },
         {
           "alg" : "SHA-512",
-          "content" : "4c160a99b4be460e166805c49a41609b1f41936e6d50c37c164757c23ec65e09b80f7a7d2ff258ed3facf1c6fbb12059a87c88e21107583563d708a6bb0fafa4"
+          "content" : "41f0d0af74d66811dae2590d26155d5470ee9362874be360035e92fbb1c831b4019f7d8e02b55b5bb8e3bbed19e8b4784290819ca89c90f5000a7751dff5d588"
         },
         {
           "alg" : "SHA-384",
-          "content" : "b9567a748b63aba6dd951633b426dc0b62e76cc5bfb00e0d47a4b89f21efaa175b98cf5eb0018995e8e9634ecf65ab22"
+          "content" : "a58d4eab32631f57ccf0b48dc785f17b168dce8a5239ec5d2be4e169eb21516f449e95db979258ea4e6d50d021df3bc9"
         },
         {
           "alg" : "SHA3-384",
-          "content" : "8b72b8f7560d63447ba87bcbfef63b04d12758386f39d755182d9704b3f868b1c16e119231734c3f3b994ee9312b9660"
+          "content" : "543f51e8c825a99662c7f864139899a6b9b1ae93e1e6f12aad421801c0f16a9904f149adfcc2bb41a684479ad7e73b5c"
         },
         {
           "alg" : "SHA3-256",
-          "content" : "2662b62b4153aa55c6094c9c3fa9fcb6d5c240f2c9464db7b9a07936a1000861"
+          "content" : "f9b2cb35ad7e655f7962f7a9c874eab2b36b2c88c82e5bd3cad974abf644f82b"
         },
         {
           "alg" : "SHA3-512",
-          "content" : "d7f65e128acba469040c600651f709f8f178f7930b1c406ea2e183f445dd826160f76305779befadb405c0ebaed048ad0067d340dc5bb66ad69abacc0ad4b597"
+          "content" : "85eae710ed95eecbab56e0fc72917be3d90c1d163bef5bbdb12e8e312d35de66da5b912c7fccad7735f8b9d445227d0a35e1d07ed06ceea3e37c364e80631f46"
         }
       ],
       "licenses" : [
@@ -1781,7 +1781,7 @@
           }
         }
       ],
-      "purl" : "pkg:maven/org.apache.parquet/parquet-hadoop@1.17.1?type=jar",
+      "purl" : "pkg:maven/org.apache.parquet/parquet-hadoop@1.18.1?type=jar",
       "externalReferences" : [
         {
           "type" : "website",
@@ -1801,51 +1801,51 @@
         },
         {
           "type" : "vcs",
-          "url" : "scm:git:git@github.com:apache/parquet-mr.git/parquet-hadoop"
+          "url" : "scm:git:git@github.com:apache/parquet-java.git/parquet-hadoop"
         }
       ]
     },
     {
       "type" : "library",
-      "bom-ref" : "pkg:maven/org.apache.parquet/parquet-format-structures@1.17.1?type=jar",
+      "bom-ref" : "pkg:maven/org.apache.parquet/parquet-format-structures@1.18.1?type=jar",
       "publisher" : "The Apache Software Foundation",
       "group" : "org.apache.parquet",
       "name" : "parquet-format-structures",
-      "version" : "1.17.1",
+      "version" : "1.18.1",
       "description" : "Parquet-mr related java classes to use the parquet-format thrift structures.",
       "scope" : "required",
       "hashes" : [
         {
           "alg" : "MD5",
-          "content" : "ad576c4879a769b90956da07ea231d34"
+          "content" : "1c24323ab07d9807985f07db16016ddb"
         },
         {
           "alg" : "SHA-1",
-          "content" : "a557161be5009aebefc0f3a5aeaddba91cdcaf8c"
+          "content" : "b517993cbce0398f0b62e8da40b5336ede3176c8"
         },
         {
           "alg" : "SHA-256",
-          "content" : "8e12f3d99de417fec077d858fe6f84daa79fdbfdc0753075843801118853a29b"
+          "content" : "6613a8fd105c4f7f1578ff1f39476c30fdf485b0ac714c30444a9f70045892bb"
         },
         {
           "alg" : "SHA-512",
-          "content" : "f4ae91cb8829f3084c05096a032257613a95b534c9b1aa55967e5fe383bd4b1bda0ac3081bccb56922e145b50e9147e393e1d719db76f55d3286e3012ef41195"
+          "content" : "2a9d92bc51a9214afa84bb5ea24f7abe0b7d34591a28715ae7e728968db4bba16ab1ce9e9673d403efe8fe6e2dfd75a381669a5a9dcd3a9641f89b00bebf4cc7"
         },
         {
           "alg" : "SHA-384",
-          "content" : "df87bd502fe1cbeaa06c3fdb0d8c8f1c21ce431a5d0d252015a5e4096d6cf1e56ba672868514884e042f51675c10af77"
+          "content" : "e40e60be1ffbab944ae3c571e8d40121212c3ebf4661dd1a45280f1795bd6cbc8b680bc543e058adf61f349ea472ecf5"
         },
         {
           "alg" : "SHA3-384",
-          "content" : "eb2c68e8e6fd1b0575e70b32359aae611083e4f318d2f5051f9086e79ba3df4b05f588ab5967c8906a15a34ae6053e35"
+          "content" : "04da7d21de52776b827ce98fa7dfef43566921856186486cde80d0c857e3ec65cef9d8134b04dca38b5ae7d124fe30cb"
         },
         {
           "alg" : "SHA3-256",
-          "content" : "c94cd72bf361d05dee693c8e2d3d9499619e398a99456e9a6a74720dd6b17789"
+          "content" : "feb7026a8ac5e670e9c354c1d02937e7a2491f5fce765cad5494fb0cb116eaaf"
         },
         {
           "alg" : "SHA3-512",
-          "content" : "c05c24afb46be0dbdd336ac91c16c6af6d92ac9854c930aebb864c091b4727fc7278486831749be257f23dc9f85bcb0af74d3237d202e317e7ad59a57b22c90c"
+          "content" : "0b19d4d096d81581295980c36d6526f57d02b103f41d680984cf798c13449550298089d5f72c96c9f6b87f5810f39ec830f62b17725079c760ba42df9871a52d"
         }
       ],
       "licenses" : [
@@ -1860,7 +1860,7 @@
           }
         }
       ],
-      "purl" : "pkg:maven/org.apache.parquet/parquet-format-structures@1.17.1?type=jar",
+      "purl" : "pkg:maven/org.apache.parquet/parquet-format-structures@1.18.1?type=jar",
       "externalReferences" : [
         {
           "type" : "website",
@@ -1880,7 +1880,7 @@
         },
         {
           "type" : "vcs",
-          "url" : "scm:git:git@github.com:apache/parquet-mr.git/parquet-format-structures"
+          "url" : "scm:git:git@github.com:apache/parquet-java.git/parquet-format-structures"
         }
       ]
     },
@@ -1958,45 +1958,45 @@
     },
     {
       "type" : "library",
-      "bom-ref" : "pkg:maven/org.apache.parquet/parquet-jackson@1.17.1?type=jar",
+      "bom-ref" : "pkg:maven/org.apache.parquet/parquet-jackson@1.18.1?type=jar",
       "publisher" : "The Apache Software Foundation",
       "group" : "org.apache.parquet",
       "name" : "parquet-jackson",
-      "version" : "1.17.1",
+      "version" : "1.18.1",
       "description" : "Parquet is a columnar storage format that supports nested data. This provides the java implementation.",
       "scope" : "required",
       "hashes" : [
         {
           "alg" : "MD5",
-          "content" : "9435c5a6758f70e31f0ebbdff20b2ab4"
+          "content" : "dd6943d94b68cb8927c2eae7ef19d0c3"
         },
         {
           "alg" : "SHA-1",
-          "content" : "6218d5e4cd9cbdf5fed9abea23bb695f49012fad"
+          "content" : "4f2fb5d17948e73bce31724c41deb088df0e19ed"
         },
         {
           "alg" : "SHA-256",
-          "content" : "bc1879dd3b81200d8925e8e61ccee59a48867f6f567039b8b86f4fb36041ac5e"
+          "content" : "1914fed4ed18999ce98ad844aa5d0b09f31027be329ffd82d861d6f7c6f097c7"
         },
         {
           "alg" : "SHA-512",
-          "content" : "7dd65830b95e822978bf2cef40dac935631d6d977bff43de74a1c798eb5896f3ccf7c9061c78e90794b0f17675067b776a6c013ac1f76b792b1691f7cd860a66"
+          "content" : "b94ff74a170fba2823f55aa0fdc757420259734c6be89a5fbcc33fbfa1b66a6420709751d9dc606f18cee0f1c357bdc49d46a23fda2146aa57be699b4f36e6f0"
         },
         {
           "alg" : "SHA-384",
-          "content" : "4816739b011a20553c5c41acdc2ca72bb3fdcc1f69c2fa883bce8c84200a11a604bcb393058122f9a014f63e4c9544c4"
+          "content" : "0b8ff9779c2b1167f08c4ab081cfd49d8d9fc6f22c5661db05b58b0d9b729dbee93cfc01cbeb7029a8baed7164ee2cc3"
         },
         {
           "alg" : "SHA3-384",
-          "content" : "0e354de0bc7d78fa2dc1a968532b792f37859d92b947d0ec938e015e9fa83ade74de4939ee528b948f15a0dd1bf835c1"
+          "content" : "d06b07a756be09140723d1c313ab207b1b7e7b9bdf0743d9b999eed28a865c7a571da4c0f79cf740d496d5ff6f734e71"
         },
         {
           "alg" : "SHA3-256",
-          "content" : "b5cad189f59fb80143daed42adf8c995f6a25475af2d8be208e50c3ab54066bd"
+          "content" : "5f4372de4b612c21efaa026334ebccc2cb63c758dd86ec054ab10eaba57d7837"
         },
         {
           "alg" : "SHA3-512",
-          "content" : "7cd77f752bb2ed2df4a712da74bf8f879a5cfa3eb194d9455b68ed9b521923130196de71b14032875ee5e2d1b6156e0a42c0fb69aed63f09664114e1ef5f3bce"
+          "content" : "c268094475539235b9e8f026dc186145a0164b94d327ae3bd183dd6eb1ee2eb9894dc8e933c4d5ebe417032897c428efc3c6f101beb1e27a7fb45bf698fff3ee"
         }
       ],
       "licenses" : [
@@ -2011,7 +2011,7 @@
           }
         }
       ],
-      "purl" : "pkg:maven/org.apache.parquet/parquet-jackson@1.17.1?type=jar",
+      "purl" : "pkg:maven/org.apache.parquet/parquet-jackson@1.18.1?type=jar",
       "externalReferences" : [
         {
           "type" : "website",
@@ -2031,7 +2031,7 @@
         },
         {
           "type" : "vcs",
-          "url" : "scm:git:git@github.com:apache/parquet-mr.git/parquet-jackson"
+          "url" : "scm:git:git@github.com:apache/parquet-java.git/parquet-jackson"
         }
       ]
     },
@@ -2105,45 +2105,45 @@
     },
     {
       "type" : "library",
-      "bom-ref" : "pkg:maven/com.github.luben/zstd-jni@1.5.7-3?type=jar",
+      "bom-ref" : "pkg:maven/com.github.luben/zstd-jni@1.5.7-15?type=jar",
       "publisher" : "com.github.luben",
       "group" : "com.github.luben",
       "name" : "zstd-jni",
-      "version" : "1.5.7-3",
+      "version" : "1.5.7-15",
       "description" : "JNI bindings for Zstd native library that provides fast and high compression lossless algorithm for Java and all JVM languages.",
       "scope" : "required",
       "hashes" : [
         {
           "alg" : "MD5",
-          "content" : "3fbc3eacc330244bee10dd60828292dc"
+          "content" : "3191750939ebb3080ff0f8d006bd5641"
         },
         {
           "alg" : "SHA-1",
-          "content" : "dc55c256583fb810f9fe3ede271843b68132fb7c"
+          "content" : "7a3774ad80cf7644eb41b2981010d47b20e31bc4"
         },
         {
           "alg" : "SHA-256",
-          "content" : "a38a4a97f1b43b878c91e0dd7f1e3d17f0e70beec71d95bacaf56a2f207624a3"
+          "content" : "88af05c50951c2c8d0fe10c7b3451736204fcc389eaad01e767e7acc64e75fe2"
         },
         {
           "alg" : "SHA-512",
-          "content" : "20bf70ca9e1f25eb541bd2f79744752b18ccb77e4cd1459f1d45cdccca86b4c1033439847037f99d6dd2d60302b81ccf015432e5e4453df1133cc5454eb0f291"
+          "content" : "d98e7743c1e7da96ea7d8932fee7d817871c5798ce56c73d57eb5ac2ae13f26fb2e1d2f8cf39e9abf0a95edefe11d7225866d7839c7d8ea9be4fc56c0e70ed1c"
         },
         {
           "alg" : "SHA-384",
-          "content" : "50def63df83cad188cdc46fb40aec8b5dad45c62fb09b70a4fe5d2205cc656d008773184319fb23daadd191fd93aff77"
+          "content" : "8c5e235c6e270dfbdc8ee8c939be2b313b6e6fffd724de4521828dbd93c2967cf5c7b897d830a5a04e0ff5596a351603"
         },
         {
           "alg" : "SHA3-384",
-          "content" : "89b03b1ab9850a64ad4936258c443a33cbfe94df3508d0c4b9b9c23456ca6d89d2bd690dd3867081d02852015c9f2b28"
+          "content" : "851154a57829638df1b68addd4de154ebd253c3e3d2e32471fe3d57280e308435054c5228a0785052f1635438e1da55e"
         },
         {
           "alg" : "SHA3-256",
-          "content" : "dbcba5a5013f074f69479716d939fcf9991e549e8a315e787af2393187f126ae"
+          "content" : "aeb3d8ea05c447515d8098599f01ac6248882bca3ad947360d1d15502c7a4b5e"
         },
         {
           "alg" : "SHA3-512",
-          "content" : "ff172fbe15f308cc43f90a11e239e26ece7f014a1545b61c7480bbd4ef970c218832dd9bc4269cee08bbf2d947ffdb2468fb9af64415cf876b27848d102fab18"
+          "content" : "caec87cda02cea301159a219dfbd1ba3d98414aa6c292a9628c4ffd60013d293d7f098026be43a89a19c8c660ae92952690b96200758ac28ce77bf7e32507988"
         }
       ],
       "licenses" : [
@@ -2158,7 +2158,7 @@
           }
         }
       ],
-      "purl" : "pkg:maven/com.github.luben/zstd-jni@1.5.7-3?type=jar",
+      "purl" : "pkg:maven/com.github.luben/zstd-jni@1.5.7-15?type=jar",
       "externalReferences" : [
         {
           "type" : "website",
@@ -6014,45 +6014,45 @@
     },
     {
       "type" : "library",
-      "bom-ref" : "pkg:maven/org.apache.commons/commons-lang3@3.20.0?type=jar",
+      "bom-ref" : "pkg:maven/org.apache.commons/commons-lang3@3.21.0?type=jar",
       "publisher" : "The Apache Software Foundation",
       "group" : "org.apache.commons",
       "name" : "commons-lang3",
-      "version" : "3.20.0",
-      "description" : "Apache Commons Lang, a package of Java utility classes for the classes that are in java.lang's hierarchy, or are considered to be so standard as to justify existence in java.lang. The code is tested using the latest revision of the JDK for supported LTS releases: 8, 11, 17, 21 and 25 currently. See https://github.com/apache/commons-lang/blob/master/.github/workflows/maven.yml Please ensure your build environment is up-to-date and kindly report any build issues.",
+      "version" : "3.21.0",
+      "description" : "Apache Commons Lang is a package of Java utility classes for the Java lang packages, classes that could be considered standard to justify their existence in java.lang. The code is tested using the latest revision of the JDK for supported LTS releases: 8, 11, 17, 21, and 25. See https://github.com/apache/commons-lang/blob/master/.github/workflows/maven.yml Please ensure your build environment is up-to-date and kindly report any build issues. Starting with Commons Lang 3.9, we target Java 8 and use those features. For advice on upgrading from 2.x to 3.x, see https://commons.apache.org/lang/article3_0.html",
       "scope" : "required",
       "hashes" : [
         {
           "alg" : "MD5",
-          "content" : "4b29562ded527aa074e1d44f8646dac5"
+          "content" : "74a94a62f74cf1566767a085b3b9c758"
         },
         {
           "alg" : "SHA-1",
-          "content" : "65897b3e5731220962e659e001904af3c3cbeba9"
+          "content" : "7bad013a5acee0a078d75fc352a906baa57acb74"
         },
         {
           "alg" : "SHA-256",
-          "content" : "69e5c9fa35da7a51a5fd2099dfe56a2d8d32cf233e2f6d770e796146440263f4"
+          "content" : "a2af247ec4db6eb8947e18e23e0433e4871a7c5d0a40e1f92e46ede54ae1defe"
         },
         {
           "alg" : "SHA-512",
-          "content" : "1c72db334ea44f932c35e602b78907865f5bab43e30c871c9be67c8184eaa778f32d7bc3ab525d5921cd28619d3f9babfd483f17de54f007ee07db2e074b0307"
+          "content" : "839bd4a0e63a82334c46f7acad520dac56900c8c4ea3e663811c1e8863de416df2bb8ff334c407caf6cb6d20fb892c6c730d7f271bd59c5c973611ed2f890b37"
         },
         {
           "alg" : "SHA-384",
-          "content" : "77dd27c4d5e9372c002bd6878d2cfaaec3cf46dd57d65de63d7f2e09351344531cfa81a537b56628ac6db18adee7e484"
+          "content" : "39615b3093cf020161bcdfa6813d0d608892b6a69b6e7d413bc27a9b8c2e4500cb4d0a64f1b2ffd9d0c3b9f611687872"
         },
         {
           "alg" : "SHA3-384",
-          "content" : "3456de40eef224b3ad195d2f218dd28eacb0da07607aee7ead94bd8d54bd8311d51c28d4066db4bf8b69a2df48c415f5"
+          "content" : "54b8b1d35b30254d17751cd0ea42fd51cb8d6511c9aa761b76752396af67e14b16bce998aa8d31da9faa7846ee9cd478"
         },
         {
           "alg" : "SHA3-256",
-          "content" : "36e3f71352fa14bc580db45a05b09b063392c6d39acf9e24ffa6a67bbc07a336"
+          "content" : "d4c089ab0bf23ff52bfb24f2bb9e2cb629b66efcd43fa263fe4ae5affcbc567f"
         },
         {
           "alg" : "SHA3-512",
-          "content" : "6ecbc05bb5cd3f7537078b0cf51b0a5f7189dfa60c22e5ec0d6b9e2fd3f7fa7566770b5da87e0c9929f48769933c3e3a473fd5cc7231672fca36ab1fee1f8670"
+          "content" : "8bf09495990791415be6bbb9f72f2f3f40f4517b2b56501329e8c5ca716381c1858ea75a734b86346b37d8f5a7697f3361c204f3affe3f8fee656ee68a72480f"
         }
       ],
       "licenses" : [
@@ -6068,7 +6068,7 @@
           }
         }
       ],
-      "purl" : "pkg:maven/org.apache.commons/commons-lang3@3.20.0?type=jar",
+      "purl" : "pkg:maven/org.apache.commons/commons-lang3@3.21.0?type=jar",
       "externalReferences" : [
         {
           "type" : "website",
@@ -10559,7 +10559,7 @@
         "pkg:maven/org.projectlombok/lombok@1.18.48?type=jar",
         "pkg:maven/com.google.dagger/dagger-compiler@2.60.1?type=jar",
         "pkg:maven/com.google.dagger/dagger@2.60.1?type=jar",
-        "pkg:maven/org.apache.commons/commons-lang3@3.20.0?type=jar",
+        "pkg:maven/org.apache.commons/commons-lang3@3.21.0?type=jar",
         "pkg:maven/com.amazonaws/aws-lambda-java-core@1.4.1?type=jar",
         "pkg:maven/com.amazonaws/aws-lambda-java-events@3.16.1?type=jar",
         "pkg:maven/software.amazon.awssdk/s3@2.52.0?type=jar",
@@ -10579,12 +10579,12 @@
       "ref" : "pkg:maven/co.worklytics.psoxy/psoxy-core@0.7.3?type=jar",
       "dependsOn" : [
         "pkg:maven/com.avaulta.gateway/gateway-core@0.7.3?type=jar",
-        "pkg:maven/org.apache.commons/commons-lang3@3.20.0?type=jar",
+        "pkg:maven/org.apache.commons/commons-lang3@3.21.0?type=jar",
         "pkg:maven/org.apache.commons/commons-csv@1.14.1?type=jar",
         "pkg:maven/commons-io/commons-io@2.22.0?type=jar",
         "pkg:maven/commons-net/commons-net@3.13.0?type=jar",
         "pkg:maven/io.airlift/aircompressor@2.0.3?type=jar",
-        "pkg:maven/blue.strategic.parquet/parquet-floor@2.1?type=jar",
+        "pkg:maven/blue.strategic.parquet/parquet-floor@2.4?type=jar",
         "pkg:maven/com.google.guava/guava@33.7.2-jre?type=jar",
         "pkg:maven/javax.inject/javax.inject@1?type=jar",
         "pkg:maven/com.google.dagger/dagger@2.60.1?type=jar",
@@ -10606,7 +10606,7 @@
     {
       "ref" : "pkg:maven/com.avaulta.gateway/gateway-core@0.7.3?type=jar",
       "dependsOn" : [
-        "pkg:maven/org.apache.commons/commons-lang3@3.20.0?type=jar",
+        "pkg:maven/org.apache.commons/commons-lang3@3.21.0?type=jar",
         "pkg:maven/org.apache.commons/commons-csv@1.14.1?type=jar",
         "pkg:maven/commons-codec/commons-codec@1.23.0?type=jar",
         "pkg:maven/com.fasterxml.jackson.core/jackson-core@2.22.4?type=jar",
@@ -10621,7 +10621,7 @@
       ]
     },
     {
-      "ref" : "pkg:maven/org.apache.commons/commons-lang3@3.20.0?type=jar",
+      "ref" : "pkg:maven/org.apache.commons/commons-lang3@3.21.0?type=jar",
       "dependsOn" : [ ]
     },
     {
@@ -10678,7 +10678,7 @@
       "ref" : "pkg:maven/com.networknt/json-schema-validator@3.0.8?type=jar",
       "dependsOn" : [
         "pkg:maven/com.ethlo.time/itu@1.14.0?type=jar",
-        "pkg:maven/tools.jackson.core/jackson-databind@3.2.3?type=jar",
+        "pkg:maven/tools.jackson.core/jackson-databind@3.2.4?type=jar",
         "pkg:maven/tools.jackson.dataformat/jackson-dataformat-yaml@3.2.1?type=jar",
         "pkg:maven/org.slf4j/slf4j-api@2.0.18?type=jar"
       ]
@@ -10688,21 +10688,21 @@
       "dependsOn" : [ ]
     },
     {
-      "ref" : "pkg:maven/tools.jackson.core/jackson-databind@3.2.3?type=jar",
+      "ref" : "pkg:maven/tools.jackson.core/jackson-databind@3.2.4?type=jar",
       "dependsOn" : [
         "pkg:maven/com.fasterxml.jackson.core/jackson-annotations@2.22?type=jar",
-        "pkg:maven/tools.jackson.core/jackson-core@3.2.3?type=jar"
+        "pkg:maven/tools.jackson.core/jackson-core@3.2.4?type=jar"
       ]
     },
     {
-      "ref" : "pkg:maven/tools.jackson.core/jackson-core@3.2.3?type=jar",
+      "ref" : "pkg:maven/tools.jackson.core/jackson-core@3.2.4?type=jar",
       "dependsOn" : [ ]
     },
     {
       "ref" : "pkg:maven/tools.jackson.dataformat/jackson-dataformat-yaml@3.2.1?type=jar",
       "dependsOn" : [
-        "pkg:maven/tools.jackson.core/jackson-core@3.2.3?type=jar",
-        "pkg:maven/tools.jackson.core/jackson-databind@3.2.3?type=jar",
+        "pkg:maven/tools.jackson.core/jackson-core@3.2.4?type=jar",
+        "pkg:maven/tools.jackson.core/jackson-databind@3.2.4?type=jar",
         "pkg:maven/org.snakeyaml/snakeyaml-engine@3.0.1?type=jar"
       ]
     },
@@ -10778,30 +10778,30 @@
       "dependsOn" : [ ]
     },
     {
-      "ref" : "pkg:maven/blue.strategic.parquet/parquet-floor@2.1?type=jar",
+      "ref" : "pkg:maven/blue.strategic.parquet/parquet-floor@2.4?type=jar",
       "dependsOn" : [
-        "pkg:maven/org.apache.parquet/parquet-column@1.17.1?type=jar",
-        "pkg:maven/org.apache.parquet/parquet-hadoop@1.17.1?type=jar"
+        "pkg:maven/org.apache.parquet/parquet-column@1.18.1?type=jar",
+        "pkg:maven/org.apache.parquet/parquet-hadoop@1.18.1?type=jar"
       ]
     },
     {
-      "ref" : "pkg:maven/org.apache.parquet/parquet-column@1.17.1?type=jar",
+      "ref" : "pkg:maven/org.apache.parquet/parquet-column@1.18.1?type=jar",
       "dependsOn" : [
-        "pkg:maven/org.apache.parquet/parquet-common@1.17.1?type=jar",
-        "pkg:maven/org.apache.parquet/parquet-encoding@1.17.1?type=jar",
+        "pkg:maven/org.apache.parquet/parquet-common@1.18.1?type=jar",
+        "pkg:maven/org.apache.parquet/parquet-encoding@1.18.1?type=jar",
         "pkg:maven/org.slf4j/slf4j-api@2.0.18?type=jar",
         "pkg:maven/org.locationtech.jts/jts-core@1.20.0?type=jar"
       ]
     },
     {
-      "ref" : "pkg:maven/org.apache.parquet/parquet-common@1.17.1?type=jar",
+      "ref" : "pkg:maven/org.apache.parquet/parquet-common@1.18.1?type=jar",
       "dependsOn" : [
-        "pkg:maven/org.apache.parquet/parquet-format-structures@1.17.1?type=jar",
+        "pkg:maven/org.apache.parquet/parquet-format-structures@1.18.1?type=jar",
         "pkg:maven/org.slf4j/slf4j-api@2.0.18?type=jar"
       ]
     },
     {
-      "ref" : "pkg:maven/org.apache.parquet/parquet-format-structures@1.17.1?type=jar",
+      "ref" : "pkg:maven/org.apache.parquet/parquet-format-structures@1.18.1?type=jar",
       "dependsOn" : [
         "pkg:maven/javax.annotation/javax.annotation-api@1.3.2?type=jar"
       ]
@@ -10811,9 +10811,9 @@
       "dependsOn" : [ ]
     },
     {
-      "ref" : "pkg:maven/org.apache.parquet/parquet-encoding@1.17.1?type=jar",
+      "ref" : "pkg:maven/org.apache.parquet/parquet-encoding@1.18.1?type=jar",
       "dependsOn" : [
-        "pkg:maven/org.apache.parquet/parquet-common@1.17.1?type=jar",
+        "pkg:maven/org.apache.parquet/parquet-common@1.18.1?type=jar",
         "pkg:maven/org.slf4j/slf4j-api@2.0.18?type=jar"
       ]
     },
@@ -10822,19 +10822,19 @@
       "dependsOn" : [ ]
     },
     {
-      "ref" : "pkg:maven/org.apache.parquet/parquet-hadoop@1.17.1?type=jar",
+      "ref" : "pkg:maven/org.apache.parquet/parquet-hadoop@1.18.1?type=jar",
       "dependsOn" : [
-        "pkg:maven/org.apache.parquet/parquet-column@1.17.1?type=jar",
-        "pkg:maven/org.apache.parquet/parquet-format-structures@1.17.1?type=jar",
-        "pkg:maven/org.apache.parquet/parquet-common@1.17.1?type=jar",
-        "pkg:maven/org.apache.parquet/parquet-jackson@1.17.1?type=jar",
+        "pkg:maven/org.apache.parquet/parquet-column@1.18.1?type=jar",
+        "pkg:maven/org.apache.parquet/parquet-format-structures@1.18.1?type=jar",
+        "pkg:maven/org.apache.parquet/parquet-common@1.18.1?type=jar",
+        "pkg:maven/org.apache.parquet/parquet-jackson@1.18.1?type=jar",
         "pkg:maven/org.xerial.snappy/snappy-java@1.1.10.9?type=jar",
-        "pkg:maven/com.github.luben/zstd-jni@1.5.7-3?type=jar",
+        "pkg:maven/com.github.luben/zstd-jni@1.5.7-15?type=jar",
         "pkg:maven/org.slf4j/slf4j-api@2.0.18?type=jar"
       ]
     },
     {
-      "ref" : "pkg:maven/org.apache.parquet/parquet-jackson@1.17.1?type=jar",
+      "ref" : "pkg:maven/org.apache.parquet/parquet-jackson@1.18.1?type=jar",
       "dependsOn" : [ ]
     },
     {
@@ -10842,7 +10842,7 @@
       "dependsOn" : [ ]
     },
     {
-      "ref" : "pkg:maven/com.github.luben/zstd-jni@1.5.7-3?type=jar",
+      "ref" : "pkg:maven/com.github.luben/zstd-jni@1.5.7-15?type=jar",
       "dependsOn" : [ ]
     },
     {
