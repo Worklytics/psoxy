@@ -1,8 +1,8 @@
-# Quantum readiness
+# Quantum Readiness
 
 This note is for people deploying Psoxy. It describes which cryptographic choices are already appropriate against a cryptographically relevant quantum computer, and what a deployment must do so that new installs meet that bar. The proxy does not implement a key-encapsulation mechanism or a signature scheme. Outbound TLS uses the Java runtime. Signing keys are cloud KMS keys.
 
-## Already quantum-appropriate
+## Already Quantum-Appropriate
 
 Reversible pseudonyms are ciphertext under AES-256-CBC (`AES/CBC/PKCS5Padding`). The proxy does not encrypt identifiers with RSA, an elliptic curve, or ML-KEM. It derives the AES key with PBKDF2-HMAC-SHA256 (65,536 iterations, 256-bit output). A 256-bit AES key is the symmetric choice that still offers a 128-bit margin under Grover's algorithm, which is the usual post-quantum bar for data encryption. The SHA-256 hash used for deterministic pseudonyms is not a public-key algorithm.
 
@@ -12,9 +12,9 @@ On GCP, `PSOXY_ENCRYPTION_KEY` is a Secret Manager secret with no customer-manag
 
 When `aws_ssm_key_id` is omitted, SSM parameters are encrypted with the AWS-managed key `alias/aws/ssm`, which is also AES-256.
 
-## What a deployment must do
+## What a Deployment Must Do
 
-### Stay on the java25 runtime and TLS 1.3
+### Stay on the java25 Runtime and TLS 1.3
 
 The AWS Lambda modules and the GCP Cloud Functions modules set the runtime to `java25`. Outbound calls to data-source APIs use `SSLContext.getInstance` with the configured protocol. The default is TLS 1.3. The proxy does not set `jdk.tls.namedGroups` and does not call `SSLParameters.setNamedGroups`, so the client offers the named groups that Java build enables by default.
 
@@ -24,9 +24,9 @@ Leave `TLS_VERSION` unset, or set it to `TLSv1.3`. Setting `TLSv1.2` selects a p
 
 Inbound TLS is the platform's. API Gateway, Cloud Run, Cloud Functions, and the external load balancer do not get a named group from these modules. Their key exchange moves when the platform moves it.
 
-### New installs, without replacing keys already stored
+### New Installs, without Replacing Keys Already Stored
 
-Applying this version does not rotate a pseudonym encryption secret, replace a webhook KMS key version, or replace an existing self-signed load balancer key. Terraform ignores the attributes that would force that replacement. A plan that destroys `random_password.encryption_key`, `random_password.pseudonym_encryption_key`, `tls_private_key.api_proxy`, or a webhook `aws_kms_key` / `google_kms_crypto_key` is not what this change intends. Stop and check before you apply.
+Applying this version does not rotate a pseudonym encryption secret, replace a webhook KMS key version, or replace an existing self-signed load balancer key. Terraform ignores the attributes that would force that replacement. A plan that destroys `random_password.encryption_key`, `random_password.pseudonym_encryption_key`, `tls_private_key.api_proxy`, or a webhook `aws_kms_key` / `google_kms_crypto_key` is not what this change intends. Stop and check before you apply. To rotate the pseudonym encryption key on purpose, replace that password resource and apply again. In the shipped examples the address is `module.psoxy.module.psoxy.random_password.encryption_key` on AWS and `module.psoxy.module.psoxy.random_password.pseudonym_encryption_key` on GCP. On GCP also replace `module.psoxy.module.psoxy.google_secret_manager_secret_version.pseudonym_encryption_key_initial_version`, because that version ignores `secret_data` and will not pick up a new password on its own. `terraform apply -replace='<address>'` does this. `terraform taint <address>` and then `terraform apply` does the same. Confirm the addresses with `terraform state list`. Reversible pseudonyms already issued will not decrypt after the new key is in use.
 
 **Pseudonym encryption secret.** A fresh install stores a 44-character random secret drawn from letters, digits, and the provider's default special characters. That string has more than 256 bits of entropy. The proxy still derives an AES-256 key from it with PBKDF2-HMAC-SHA256, so the cipher stays AES. An existing secret stays at whatever length it was created with, including the older 32-character value, and still decrypts pseudonyms already issued. You can also set the secret to `aes256:` followed by the standard Base64 form of exactly 32 bytes. That value is the AES-256 key itself and is not passed through PBKDF2. A 32-character password is never read that way, because the Base64 form of 32 bytes does not fit in what remains of that password.
 
@@ -36,6 +36,6 @@ Applying this version does not rotate a pseudonym encryption secret, replace a w
 
 **Private CA sketch.** The example in the development document for a Private CA uses `EC_P384_SHA384` (P-384 with SHA-384). That block is documentation. Applying your own copy is what creates the CA. These modules do not apply it.
 
-## What not to add
+## What Not to Add
 
 Do not add a hand-rolled ML-KEM, ML-DSA, or other post-quantum primitive to the proxy or to a connector. Use the Java runtime's TLS defaults and the KMS algorithms above.
