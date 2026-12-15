@@ -31,6 +31,20 @@
       "type":"claude_file_uploaded",
       "claude_file_id":"claude_file_fgh789",
       "claude_chat_id":"claude_chat_cde345"
+    },
+    {
+      "id":"activity_ghi789",
+      "created_at":"2025-06-07T10:11:12Z",
+      "organization_id":"org_abc123",
+      "organization_uuid":"abcdef0123-4567-89ab-cdef-0123456789ab",
+      "actor":{
+        "type":"api_actor",
+        "api_key_id":"t~XqSQlUGRUcaMwqGzR9lqSRgVqrttjfTYcRw7-RCdA00",
+        "api_key_name":"t~O2BRH21L0sXxKtDtfKYx1_Nuf3HGbegud4cOfeflm4A",
+        "ip_address":"t~aqSpgTd-VA9PkDfTg8S9H5gpMHz0C_vSYDmNGA9b5Ik",
+        "user_agent":"python-requests/2.32.3"
+      },
+      "type":"compliance_api_accessed"
     }
   ],
   "has_more":true,

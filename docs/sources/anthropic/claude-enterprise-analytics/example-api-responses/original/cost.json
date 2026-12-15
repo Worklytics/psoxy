@@ -1,0 +1,77 @@
+{
+  "data": [
+    {
+      "starting_at": "2026-06-01T00:00:00Z",
+      "ending_at": "2026-06-02T00:00:00Z",
+      "group": {
+        "actor": { "type": "user_actor", "user_id": "user_abc123", "email_address": "alice@example.com", "name": "Alice Example", "deleted": false },
+        "product": "chat"
+      },
+      "cost": {
+        "amount": "245.50",
+        "currency": "USD",
+        "list_amount": "290.00",
+        "requests": 47
+      }
+    },
+    {
+      "starting_at": "2026-06-01T00:00:00Z",
+      "ending_at": "2026-06-02T00:00:00Z",
+      "group": {
+        "actor": { "type": "service_account_actor", "service_account_id": "svac_01M33NeYUQK2WV9PpYcsPHLi" },
+        "product": "claude_code"
+      },
+      "cost": {
+        "amount": "412.80",
+        "currency": "USD",
+        "list_amount": "516.00",
+        "requests": 30
+      }
+    },
+    {
+      "starting_at": "2026-06-01T00:00:00Z",
+      "ending_at": "2026-06-02T00:00:00Z",
+      "group": {
+        "actor": null,
+        "product": null
+      },
+      "cost": {
+        "amount": "1.20",
+        "currency": "USD",
+        "list_amount": "1.50",
+        "requests": 1
+      }
+    },
+    {
+      "starting_at": "2026-06-01T00:00:00Z",
+      "ending_at": "2026-06-02T00:00:00Z",
+      "group": {
+        "actor": { "type": "federated_actor", "provider": { "type": "gcp", "project_number": "123456789012" }, "subject": "user:alice@example.com" },
+        "product": "messages_api"
+      },
+      "cost": {
+        "amount": "3.50",
+        "currency": "USD",
+        "list_amount": "4.00",
+        "requests": 2
+      }
+    },
+    {
+      "starting_at": "2026-06-01T00:00:00Z",
+      "ending_at": "2026-06-02T00:00:00Z",
+      "group": {
+        "actor": { "type": "federated_actor", "provider": { "type": "aws", "account_id": "123456789012", "signed_principal": "arn:aws:sts::123456789012:assumed-role/MyRole/bob@example.com" }, "subject": "arn:aws:iam::123456789012:role/MyRole" },
+        "product": "messages_api"
+      },
+      "cost": {
+        "amount": "1.75",
+        "currency": "USD",
+        "list_amount": "2.00",
+        "requests": 1
+      }
+    }
+  ],
+  "has_more": false,
+  "next_page": null,
+  "data_refreshed_at": "2026-06-08T06:00:00Z"
+}

@@ -43,6 +43,9 @@
       "serviceAccountName":"t~XqLgwi3cJpKjPq1naVs8UOurCSEVL1xxDp9yWj07GHE",
       "cloudAgentId":"ca_abc123",
       "automationId":"7fc64f90-6d7a-4a5d-91b1-bd1f529a85dd",
+      "product":"cursor",
+      "projectId":"proj_abc123",
+      "projectName":"widgets-backend",
       "chargedCents":0,
       "userEmail":"t~I3fHxUsK2qMysD_fKva0I3q09GP06Uqw4G6RKUylNPY@company.com"
     },

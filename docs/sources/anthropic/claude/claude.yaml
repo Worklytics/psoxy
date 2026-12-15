@@ -16,7 +16,7 @@ endpoints:
   transforms:
   - !<pseudonymize>
     jsonPaths:
-    - "$.data[*].actor['email_address','user_id','unauthenticated_email_address','api_key_id','admin_api_key_id','service_account_id']"
+    - "$.data[*].actor['email_address','user_id','unauthenticated_email_address','api_key_id','admin_api_key_id','service_account_id','api_key_name']"
     - "$.data[*].invitee_email"
   - !<hashIp>
     jsonPaths:
@@ -1063,6 +1063,8 @@ definitions:
     properties:
       api_key_id:
         type: "string"
+      api_key_name:
+        type: "string"
       email_address:
         type: "string"
       ip_address:
@@ -1127,6 +1129,8 @@ definitions:
   ContentBlock:
     type: "object"
     properties:
+      added_as_context:
+        type: "boolean"
       content:
         type: "array"
         items:
@@ -1145,6 +1149,8 @@ definitions:
         type: "string"
       text:
         type: "string"
+      thinking_redacted:
+        type: "boolean"
       tool_use_id:
         type: "string"
       truncated:
@@ -1161,8 +1167,14 @@ definitions:
     properties:
       id:
         type: "string"
+      md5:
+        type: "string"
       mime_type:
         type: "string"
+      purview_sensitivity_labels:
+        $ref: "#/definitions/PurviewSensitivityLabels"
+      size_bytes:
+        type: "integer"
   Message:
     type: "object"
     properties:
@@ -1205,6 +1217,27 @@ definitions:
         type: "string"
       type:
         type: "string"
+  PurviewSensitivityLabel:
+    type: "object"
+    properties:
+      entra_tenant_id:
+        type: "string"
+      has_protection:
+        type: "boolean"
+      label_id:
+        type: "string"
+      set_at:
+        type: "string"
+        format: "date-time"
+  PurviewSensitivityLabels:
+    type: "object"
+    properties:
+      labels:
+        type: "array"
+        items:
+          $ref: "#/definitions/PurviewSensitivityLabel"
+      type:
+        type: "string"
   Session:
     type: "object"
     properties:
@@ -1220,6 +1253,8 @@ definitions:
       organization_uuid:
         type: "string"
       product_surface:
+        type: "string"
+      scheduled_task_id:
         type: "string"
       sourceId:
         type: "string"
@@ -1239,6 +1274,8 @@ definitions:
   SessionContentBlock:
     type: "object"
     properties:
+      added_as_context:
+        type: "boolean"
       content:
         type: "array"
         items:

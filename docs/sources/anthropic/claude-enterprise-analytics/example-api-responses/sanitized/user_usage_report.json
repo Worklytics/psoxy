@@ -5,7 +5,7 @@
       "actor":{
         "type":"user_actor",
         "user_id":"t~Wd2U4lmivWESn4fNgZWtjnW3j4TXciQNif50hO_QMVM",
-        "email":"t~knxWE5tapsutcz6pLWSC3wfb5t34lCrXNZsKnhwyVXk@example.com",
+        "email_address":"t~knxWE5tapsutcz6pLWSC3wfb5t34lCrXNZsKnhwyVXk@example.com",
         "deleted":false
       },
       "product":null,
@@ -30,7 +30,7 @@
       "actor":{
         "type":"user_actor",
         "user_id":"t~rUNP43joGY2IUQzpGJcOH7nY9pzIOXRLPOKi_PdHieA",
-        "email":"t~PFsxS8oxlBJ9dZkL1zNMvRIajvbO3VzZpbdT-ty6Gm0@example.com",
+        "email_address":"t~PFsxS8oxlBJ9dZkL1zNMvRIajvbO3VzZpbdT-ty6Gm0@example.com",
         "deleted":false
       },
       "product":null,

@@ -514,6 +514,168 @@ endpoints:
         type: "string"
       object:
         type: "string"
+- pathTemplate: "/v1/compliance/workspaces/{workspaceId}/gpts"
+  allowedQueryParams:
+  - "after"
+  - "limit"
+  transforms:
+  - !<pseudonymize>
+    jsonPaths:
+    - "$.data[*].owner_email"
+    - "$.data[*].owner_id"
+    - "$..email"
+    - "$.data[*].sharing.recipients[*].id"
+    - "$.data[*].latest_config[*].version_author.id"
+    encoding: "URL_SAFE_TOKEN"
+  - !<redact>
+    jsonPaths:
+    - "$.data[*].latest_config[*].name"
+    - "$.data[*].latest_config[*].description"
+  - !<textDigest>
+    jsonPaths:
+    - "$..conversation_starters[*]"
+    - "$..instructions"
+    keywords:
+    - "python"
+    - "javascript"
+    - "typescript"
+    - "java"
+    - "sql"
+    - "html"
+    - "react"
+    - "bash"
+    - "css"
+    - "docker"
+    - "ruby"
+    - "golang"
+    - "kotlin"
+    - "php"
+    - "node"
+    - "angular"
+    - "vue"
+    - "swift"
+    - "npm"
+    - "github"
+    - "git"
+    - "function"
+    - "error"
+    - "api"
+    - "debug"
+    - "implement"
+    - "bug"
+    - "deploy"
+    - "script"
+    - "class"
+    - "method"
+    - "array"
+    - "exception"
+    - "refactor"
+    - "compile"
+    - "callback"
+    - "const"
+    - "async"
+    - "await"
+    - "pull request"
+    - "code review"
+    - "unit test"
+    - "stack trace"
+    - "code"
+    - "generate image"
+    - "create image"
+    - "draw image"
+    - "make image"
+    - "design image"
+    - "picture of"
+    - "illustration of"
+    - "visual of"
+    - "render"
+    - "generate graphic"
+    - "create graphic"
+    - "dall-e"
+    - "dalle"
+    - "email"
+    - "e-mail"
+    - "mail"
+    - "summarize"
+    - "summarise"
+    - "summary"
+    - "pivot table"
+    - "bar chart"
+    - "line chart"
+    - "pie chart"
+    - "data analysis"
+    - "vlookup"
+    - "financials"
+    - "accounting"
+    - "payroll"
+    - "breakeven"
+    - "cashflow"
+    - "nps"
+    - "tableau"
+    - "snowflake"
+    - "analyze"
+    - "chart"
+    - "pivot"
+    - "write"
+    - "draft"
+    - "compose"
+    - "craft"
+    - "design"
+    - "draw"
+    - "rewrite"
+    - "proofread"
+    - "redline"
+    - "review"
+    - "translate to"
+    - "report"
+    - "proposal"
+    - "blog"
+    - "article"
+    - "presentation"
+    - "slides"
+    - "brief"
+    - "newsletter"
+    - "linkedin"
+    - "memo"
+    - "deck"
+    - "outline"
+    - "contract"
+    - "nda"
+    - "what is"
+    - "what are"
+    - "how does"
+    - "how do"
+    - "how to"
+    - "explain how"
+    - "explain why"
+    - "explain what"
+    - "why does"
+    - "why is"
+    - "difference between"
+    - "best practices"
+    - "compared to"
+    - "brainstorm"
+    - "alternatives"
+    - "versus"
+    - "tradeoffs"
+    - "explain"
+    - "compared"
+  responseSchema:
+    type: "object"
+    properties:
+      data:
+        type: "array"
+        items:
+          $ref: "#/definitions/GPT"
+      has_more:
+        type: "boolean"
+      last_end_time:
+        type: "string"
+        format: "date-time"
+      last_id:
+        type: "string"
+      object:
+        type: "string"
 - pathTemplate: "/v1/compliance/workspaces/{workspaceId}/logs"
   allowedQueryParams:
   - "event_type"
@@ -1483,6 +1645,76 @@ definitions:
       turn_id:
         type: "string"
       turn_key:
+        type: "string"
+  GPT:
+    type: "object"
+    properties:
+      builder_name:
+        type: "string"
+      created_at:
+        type: "number"
+      id:
+        type: "string"
+      latest_config:
+        type: "array"
+        items:
+          $ref: "#/definitions/GPTConfig"
+      object:
+        type: "string"
+      owner_email:
+        type: "string"
+      owner_id:
+        type: "string"
+      sharing:
+        $ref: "#/definitions/Sharing"
+  GPTConfig:
+    type: "object"
+    properties:
+      categories:
+        type: "array"
+        items:
+          type: "string"
+      conversation_starters:
+        type: "array"
+        items:
+          type: "string"
+      created_at:
+        type: "number"
+      files:
+        type: "array"
+        items:
+          $ref: "#/definitions/BaseFile"
+      id:
+        type: "string"
+      instructions:
+        type: "string"
+      object:
+        type: "string"
+      tools:
+        type: "array"
+        items:
+          $ref: "#/definitions/GPTTool"
+      version_author:
+        $ref: "#/definitions/GPTVersionAuthor"
+  GPTTool:
+    type: "object"
+    properties:
+      action_domain:
+        type: "string"
+      auth_type:
+        type: "string"
+      created_at:
+        type: "number"
+      type:
+        type: "string"
+  GPTVersionAuthor:
+    type: "object"
+    properties:
+      email:
+        type: "string"
+      id:
+        type: "string"
+      object:
         type: "string"
   LeanInvoker:
     type: "object"

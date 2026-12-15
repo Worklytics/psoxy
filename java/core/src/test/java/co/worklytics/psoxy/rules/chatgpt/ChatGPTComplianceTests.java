@@ -5,6 +5,7 @@ import co.worklytics.psoxy.rules.RESTRules;
 import lombok.Getter;
 import org.junit.jupiter.api.Test;
 
+import java.util.List;
 import java.util.stream.Stream;
 
 @Getter
@@ -51,7 +52,11 @@ public class ChatGPTComplianceTests extends JavaRulesTestBaseCase {
             InvocationExample.of("https://api.chatgpt.com/v1/compliance/workspaces/some_id/logs/some_id", "codex_security_scan_configuration_updated_log_message.json"),
             InvocationExample.of("https://api.chatgpt.com/v1/compliance/workspaces/some_id/logs/some_id", "codex_security_scan_finding_updated_log_message.json"),
             InvocationExample.of("https://api.chatgpt.com/v1/compliance/workspaces/some_id/logs/some_id", "codex_security_proposed_patch_pr_created_log_message.json"),
+            InvocationExample.of("https://api.chatgpt.com/v1/compliance/workspaces/some_id/logs/some_id", "auth_log_message.json"),
+            InvocationExample.of("https://api.chatgpt.com/v1/compliance/workspaces/some_id/logs/some_id", "app_auth_log_message.json"),
             InvocationExample.of("https://api.chatgpt.com/v1/compliance/workspaces/{workspaceId}/automations", "automations.json"),
+            InvocationExample.of("https://api.chatgpt.com/v1/compliance/workspaces/some_id/gpts", "gpts.json"),
+            InvocationExample.of("https://api.chatgpt.com/v1/compliance/workspaces/some_id/gpts?after=blabla&limit=100", "gpts.json"),
             InvocationExample.of("https://api.chatgpt.com/v1/compliance/workspaces/some_id/projects", "projects.json"),
             InvocationExample.of("https://api.chatgpt.com/v1/compliance/workspaces/some_id/projects?after=blabla&limit=100", "projects.json"),
             InvocationExample.of("https://api.chatgpt.com/v1/compliance/workspaces/some_id/users", "users.json"),
@@ -69,6 +74,27 @@ public class ChatGPTComplianceTests extends JavaRulesTestBaseCase {
         assertRedacted(sanitized,
             "Can you summarize the Q2 financial results for the EMEA region?",
             "Q2 financial results");
+    }
+
+    @Test
+    void authLogs_dropUnmodeledActionData() {
+        for (String file : List.of("auth_log_message.json", "app_auth_log_message.json")) {
+            String sanitized = sanitize("https://api.chatgpt.com/v1/compliance/workspaces/some_id/logs/some_id", asJson(file));
+
+            assertNotSanitized(sanitized, "\"action\"");
+            assertRedacted(sanitized, "203.0.113.42", "user@example.org", "user-AbCdEf1234567890");
+        }
+    }
+
+    @Test
+    void gpts_sanitizesOwnersAndConfigText() {
+        String sanitized = sanitize("https://api.chatgpt.com/v1/compliance/workspaces/some_id/gpts", asJson("gpts.json"));
+
+        assertRedacted(sanitized,
+            "owner1@example.com", "owner2@example.com", "recipient@example.com",
+            "Worklytics Migration GPT", "Migration assistant GPT for Worklytics.",
+            "Follow the migration steps.", "How do I migrate my data?",
+            "action_openapi_raw", "action_privacy_policy_url");
     }
 
 }

@@ -208,6 +208,12 @@ definitions:
         type: "string"
       prNumber:
         type: "integer"
+      product:
+        type: "string"
+      projectId:
+        type: "string"
+      projectName:
+        type: "string"
       repo:
         type: "string"
       requestsCosts:

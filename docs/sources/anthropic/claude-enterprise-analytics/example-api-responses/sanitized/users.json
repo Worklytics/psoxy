@@ -49,6 +49,41 @@
         }
       },
       "web_search_count":2,
+      "chat_cowork_unified_metrics":{
+        "chat":{
+          "distinct_conversation_count":5,
+          "message_count":42,
+          "distinct_projects_created_count":1,
+          "distinct_projects_used_count":2,
+          "distinct_files_uploaded_count":3,
+          "distinct_artifacts_created_count":0,
+          "distinct_shared_artifacts_viewed_count":1,
+          "thinking_message_count":0,
+          "distinct_skills_used_count":2,
+          "connectors_used_count":1,
+          "distinct_connectors_used_count":1,
+          "shared_conversations_viewed_count":0
+        },
+        "sessions":{
+          "distinct_session_count":3,
+          "message_count":27,
+          "action_count":14,
+          "dispatch_turn_count":2,
+          "skills_used_count":1,
+          "distinct_skills_used_count":1,
+          "connectors_used_count":2,
+          "distinct_connectors_used_count":1,
+          "plugins_used_count":1,
+          "distinct_plugins_used_count":1,
+          "artifacts_created_count":1,
+          "file_edit_count":6,
+          "sessions_with_file_edits_count":2,
+          "edit_tool_count":4,
+          "multi_edit_tool_count":1,
+          "write_tool_count":1,
+          "notebook_edit_tool_count":0
+        }
+      },
       "office_metrics":{
         "excel":{
           "distinct_session_count":2,

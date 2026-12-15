@@ -33,10 +33,11 @@ For a Psoxy connection (a proxy output bucket is set), Worklytics reads usage fr
 |---|---|---|
 | `GET /v1/compliance/workspaces/{workspaceId}/users` | Workspace user roster | `chatgpt.enterprise.compliance_export.read` |
 | `GET /v1/compliance/workspaces/{workspaceId}/projects` | Project-creation metadata (optional; see `fetchProjects` below) | `chatgpt.enterprise.compliance_export.read` |
+| `GET /v1/compliance/workspaces/{workspaceId}/gpts` | Custom GPT metadata (optional; set the connection's `fetchGPTs` option to `false` to skip) | `chatgpt.enterprise.compliance_export.read` |
 | `GET /v1/compliance/workspaces/{workspaceId}/logs` and `.../logs/{logFileId}` | Usage data — see [Compliance Logs event types](#compliance-logs-event-types) below | `chatgpt.enterprise.compliance_logs_platform.read` (broad), or `chatgpt.enterprise.compliance_export.read` |
 | `GET /v1/compliance/organizations/{organizationId}/logs` and `.../logs/{logFileId}` | Hourly cost/usage data (`event_type=COSTS`, optional, see step 5 below) | `chatgpt.enterprise.compliance_logs_platform.read` (broad), or `chatgpt.enterprise.compliance_export.read` |
 
-`chatgpt.enterprise.compliance_export.read` is the only scope `/users` and `/projects` accept — per OpenAI's OpenAPI spec there is no separate bare `compliance_export` (no `.read`) scope. That same scope also works for `/logs` — OpenAI's spec lists it as a valid alternative security scheme there, not a separate legacy-only scope. So a key granted only `compliance_export.read` covers every endpoint in this table. A key granted only `compliance_logs_platform.read` (or the fine-grained per-event-type scopes below) covers `/logs` but not `/users` or `/projects`.
+`chatgpt.enterprise.compliance_export.read` is the only scope `/users`, `/projects` and `/gpts` accept — per OpenAI's OpenAPI spec there is no separate bare `compliance_export` (no `.read`) scope. That same scope also works for `/logs` — OpenAI's spec lists it as a valid alternative security scheme there, not a separate legacy-only scope. So a key granted only `compliance_export.read` covers every endpoint in this table. A key granted only `compliance_logs_platform.read` (or the fine-grained per-event-type scopes below) covers `/logs` but not `/users`, `/projects` or `/gpts`.
 
 ### Compliance Logs event types
 
@@ -55,6 +56,8 @@ Admin keys are authorized per `event_type` requested from `/logs`. Worklytics fe
 | `AGENT_TRACES` | Agent trace events | `chatgpt.enterprise.compliance_logs_platform.agent_traces.read` |
 | `CODEX_TURN` | Codex turn-level events | `chatgpt.enterprise.compliance_logs_platform.codex_turn.read` |
 | `CODEX_SECURITY_LOG` | Codex security events | `chatgpt.enterprise.compliance_logs_platform.codex_security_log.read` |
+| `AUTH_LOG` | User sign-in events | `chatgpt.enterprise.compliance_logs_platform.auth_log.read` |
+| `APP_AUTH_LOG` | App (connector) authentication events | `chatgpt.enterprise.compliance_logs_platform.app_auth_log.read` |
 | `COSTS` | Hourly cost/usage data (organization-scoped, see step 5 below) | `chatgpt.enterprise.compliance_logs_platform.costs.read` |
 
 Shown in the Admin portal's **Create Admin API key** modal: the broad scope as **Compliance logging platform → Read**; each fine-grained scope as its own category (e.g. **Conversation messages**, **Codex logs**).

@@ -7,6 +7,12 @@
           "text":"{\"length\":39,\"word_count\":8}",
           "truncated":false,
           "type":"text"
+        },
+        {
+          "text":"{\"keywords\":{\"report\":1},\"length\":47,\"word_count\":7}",
+          "truncated":false,
+          "type":"text",
+          "added_as_context":true
         }
       ],
       "content_unavailable":false,
@@ -31,6 +37,7 @@
     "created_at":"2026-01-03T10:00:00.000000Z",
     "organization_uuid":"00000000-0000-0000-0000-000000000000",
     "product_surface":"cowork_remote",
+    "scheduled_task_id":"sched_01HqT9wXyZaBcDeFgHiJkLmN",
     "started_by_user":null,
     "status":"active",
     "updated_at":"2026-01-03T10:05:05.000000Z",
