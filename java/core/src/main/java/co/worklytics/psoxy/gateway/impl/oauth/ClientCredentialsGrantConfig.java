@@ -1,7 +1,8 @@
 package co.worklytics.psoxy.gateway.impl.oauth;
 
-import co.worklytics.psoxy.gateway.ConfigService;
+import java.security.PrivateKey;
 import java.util.Optional;
+import co.worklytics.psoxy.gateway.ConfigService;
 import lombok.Builder;
 import lombok.Value;
 
@@ -35,12 +36,15 @@ public class ClientCredentialsGrantConfig {
     }
 
     /**
-     * {@code CLIENT_ASSERTION_ALGORITHM}, or {@link ClientAssertionAlgorithm#RS256} when unset.
+     * {@code CLIENT_ASSERTION_ALGORITHM} when set. When it is unset, an EC key's curve selects
+     * {@code ES256}, {@code ES384}, or {@code ES512}. An RSA key, and any key whose curve is
+     * not one of those, stays {@link ClientAssertionAlgorithm#RS256}. The certificate signature
+     * algorithm is not read.
      */
-    public ClientAssertionAlgorithm algorithmOrDefault() {
-        if (clientAssertionAlgorithm == null) {
-            return ClientAssertionAlgorithm.RS256;
+    public ClientAssertionAlgorithm resolveAlgorithm(PrivateKey privateKey) {
+        if (clientAssertionAlgorithm != null) {
+            return clientAssertionAlgorithm;
         }
-        return clientAssertionAlgorithm;
+        return ClientAssertionAlgorithm.detectedFromKey(privateKey);
     }
 }

@@ -59,10 +59,11 @@ import lombok.extern.java.Log;
  * - <a href="https://datatracker.ietf.org/doc/html/rfc6749#section-4.4.2">...</a>
  *
  * <p>The {@code jwt_assertion} flow signs a client assertion. {@code CLIENT_ASSERTION_ALGORITHM}
- * selects the JOSE {@code alg} and defaults to {@code RS256}. {@code RS384}, {@code RS512},
- * {@code PS384}, and {@code ES384} are the quantum-ready settings. The PEM parser accepts the
- * key the customer stored. An instance logs once when that alg or key size is deprecated as
- * not quantum-ready (RSA below 3072 bits, a curve other than P-384, or {@code RS256} /
+ * selects the JOSE {@code alg} when set. When it is unset, an EC private key's curve selects
+ * {@code ES256}, {@code ES384}, or {@code ES512}. An RSA private key does not carry a hash
+ * algorithm, and the certificate signature algorithm is not read, so the alg stays
+ * {@code RS256}. An instance logs once when that alg or key size is deprecated as not
+ * quantum-ready (RSA below 3072 bits, a curve other than P-384, or {@code RS256} /
  * {@code PS256} / {@code ES256}). The {@code client_secret} flow does not sign an assertion.
  */
 @Log
@@ -188,7 +189,8 @@ public class ClientCredentialsGrantTokenRequestBuilder
     @SneakyThrows
     protected String buildJwtAssertion(String clientId, String audience) {
         //https://docs.microsoft.com/en-us/azure/active-directory/develop/active-directory-certificate-credentials
-        ClientAssertionAlgorithm algorithm = clientCredentialsGrantConfig.algorithmOrDefault();
+        PrivateKey privateKey = getPrivateKey();
+        ClientAssertionAlgorithm algorithm = clientCredentialsGrantConfig.resolveAlgorithm(privateKey);
         algorithmConstraintError(algorithm).ifPresent(message -> {
             throw new IllegalArgumentException(message);
         });
@@ -200,7 +202,6 @@ public class ClientCredentialsGrantTokenRequestBuilder
         setJWTCustomHeaders(header);
 
         JsonWebToken.Payload payload = buildPayload(clientId, audience);
-        PrivateKey privateKey = getPrivateKey();
         String keyMismatch = algorithm.keyMismatch(privateKey);
         if (keyMismatch != null) {
             throw new IllegalArgumentException(keyMismatch);
@@ -397,13 +398,12 @@ public class ClientCredentialsGrantTokenRequestBuilder
             if (StringUtils.isBlank(secretStore.getConfigPropertyOrError(ConfigProperty.PRIVATE_KEY))) {
                 errors.add("Blank PRIVATE_KEY in secret store");
             }
-            algorithmConstraintError(clientCredentialsGrantConfig.algorithmOrDefault())
-                .ifPresent(errors::add);
-
             // parse the private key to ensure it is valid
             try {
                 PrivateKey privateKey = getPrivateKey();
-                String keyMismatch = clientCredentialsGrantConfig.algorithmOrDefault().keyMismatch(privateKey);
+                ClientAssertionAlgorithm algorithm = clientCredentialsGrantConfig.resolveAlgorithm(privateKey);
+                algorithmConstraintError(algorithm).ifPresent(errors::add);
+                String keyMismatch = algorithm.keyMismatch(privateKey);
                 if (keyMismatch != null) {
                     errors.add(keyMismatch);
                 }
@@ -422,7 +422,7 @@ public class ClientCredentialsGrantTokenRequestBuilder
     }
 
     private void warnIfDeprecated(PrivateKey privateKey) {
-        ClientAssertionAlgorithm algorithm = clientCredentialsGrantConfig.algorithmOrDefault();
+        ClientAssertionAlgorithm algorithm = clientCredentialsGrantConfig.resolveAlgorithm(privateKey);
         QuantumReadinessWarnings.clientAssertion(algorithm.getJoseName(), privateKey, peerRequiresRs256())
             .ifPresent(message -> oncePerInstanceLogger.warning(log, message));
     }

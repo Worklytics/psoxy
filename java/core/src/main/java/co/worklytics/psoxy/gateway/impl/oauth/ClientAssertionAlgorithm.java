@@ -20,10 +20,13 @@ import co.worklytics.psoxy.gateway.QuantumReadinessWarnings;
  * JOSE {@code alg} for an OAuth client assertion.
  *
  * <p>{@code RS256} is the default so existing Microsoft certificate credentials and GitHub App
- * keys keep working. {@code RS384}, {@code RS512}, {@code PS384}, and {@code ES384} are the
- * configurable quantum-ready alternatives. Signing uses
- * {@link JsonWebSignature#signUsingRsaSha256} for {@code RS256} and Java {@link Signature} for
- * the others. This enum does not implement RSA or ECDSA itself.
+ * keys keep working. {@code CLIENT_ASSERTION_ALGORITHM} overrides that. When the env var is
+ * unset, {@link #detectedFromKey(PrivateKey)} reads an EC key's curve (P-256, P-384, P-521).
+ * An RSA private key's algorithm identifier is {@code rsaEncryption} and does not name a hash
+ * or padding, and this code does not read a certificate signature algorithm, so an RSA key
+ * stays {@code RS256}. Signing uses {@link JsonWebSignature#signUsingRsaSha256} for
+ * {@code RS256} and Java {@link Signature} for the others. This enum does not implement RSA
+ * or ECDSA itself.
  */
 public enum ClientAssertionAlgorithm {
     RS256("RS256", "SHA256withRSA", KeyType.RSA, null),
@@ -31,7 +34,9 @@ public enum ClientAssertionAlgorithm {
     RS512("RS512", "SHA512withRSA", KeyType.RSA, null),
     PS384("PS384", "RSASSA-PSS", KeyType.RSA, new PSSParameterSpec(
         "SHA-384", "MGF1", MGF1ParameterSpec.SHA384, 48, PSSParameterSpec.TRAILER_FIELD_BC)),
-    ES384("ES384", "SHA384withECDSA", KeyType.EC, null);
+    ES256("ES256", "SHA256withECDSA", KeyType.EC, null),
+    ES384("ES384", "SHA384withECDSA", KeyType.EC, null),
+    ES512("ES512", "SHA512withECDSA", KeyType.EC, null);
 
     private final String joseName;
     private final String jcaName;
@@ -63,6 +68,27 @@ public enum ClientAssertionAlgorithm {
         }
         throw new IllegalArgumentException(
             "Unknown CLIENT_ASSERTION_ALGORITHM: " + raw + ". Allowed values: " + allowedValues() + ".");
+    }
+
+    /**
+     * JOSE {@code alg} carried by {@code privateKey} when {@code CLIENT_ASSERTION_ALGORITHM} is
+     * unset. P-256, P-384, and P-521 select {@code ES256}, {@code ES384}, and {@code ES512}.
+     * Every other key, including RSA, stays {@link #RS256}.
+     */
+    public static ClientAssertionAlgorithm detectedFromKey(PrivateKey privateKey) {
+        if (privateKey instanceof ECPrivateKey ecPrivateKey) {
+            int fieldSize = ecPrivateKey.getParams().getCurve().getField().getFieldSize();
+            if (fieldSize == 256) {
+                return ES256;
+            }
+            if (fieldSize == 384) {
+                return ES384;
+            }
+            if (fieldSize == 521) {
+                return ES512;
+            }
+        }
+        return RS256;
     }
 
     /**
@@ -100,7 +126,7 @@ public enum ClientAssertionAlgorithm {
     }
 
     private static String allowedValues() {
-        return "RS256, RS384, RS512, PS384, ES384";
+        return "RS256, RS384, RS512, PS384, ES256, ES384, ES512";
     }
 
     private enum KeyType {
