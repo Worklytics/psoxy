@@ -133,7 +133,7 @@ class CertificateGrantTokenRequestBuilderTest {
     }
 
     @Test
-    public void certificateGrant_warnsOnce() {
+    public void certificateGrant_doesNotWarn() {
         OncePerInstanceLogger.resetForTests();
         when(secretStore.getConfigPropertyWithMetadata(ClientCredentialsGrantTokenRequestBuilder.ConfigProperty.PRIVATE_KEY))
             .thenReturn(Optional.of(ConfigService.ConfigValueWithMetadata.builder().value(EXAMPLE_PRIVATE_KEY).build()));
@@ -163,8 +163,7 @@ class CertificateGrantTokenRequestBuilderTest {
             HttpHeaders second = new HttpHeaders();
             payloadBuilder.addHeaders(first);
             payloadBuilder.addHeaders(second);
-            assertEquals(1, warnings.size());
-            assertTrue(warnings.get(0).contains("RS256"));
+            assertEquals(0, warnings.size());
             assertNotNull(first.getAuthorization());
             assertNotNull(second.getAuthorization());
         } finally {

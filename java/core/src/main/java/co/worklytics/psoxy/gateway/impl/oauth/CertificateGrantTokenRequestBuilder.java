@@ -27,9 +27,7 @@ import java.util.Set;
  * <p>GitHub's certificate grant signs the bearer JWT through
  * {@link ClientCredentialsGrantTokenRequestBuilder#buildJwtAssertion}. GitHub requires
  * {@code RS256} and generates the App private key, so {@code CLIENT_ASSERTION_ALGORITHM} must
- * stay unset. This connector is not deprecated. An RSA modulus below 3072 bits logs once from
- * the shared private-key parse. Customers replace {@code PRIVATE_KEY} when GitHub offers a
- * stronger App key.
+ * stay unset. That is the only option for a GitHub App, so this connector does not warn.
  */
 @NoArgsConstructor(onConstructor_ = @Inject)
 public class CertificateGrantTokenRequestBuilder

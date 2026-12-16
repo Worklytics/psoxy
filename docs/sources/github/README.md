@@ -26,7 +26,7 @@ There are THREE components to auth:
   - `CLIENT_ID` --> filled by you directly in your host's secret/parameter store,
   - `github_copilot_installation_id` / `github_installation_id` --> fill in your `connector_settings` in your `terraform.tfvars` file with the installation id of your GitHub App, which is used to generate the `REFRESH_URL` env var on the lambda/cloud function.
 
-GitHub App authentication is not deprecated. GitHub requires the App JWT to use RS256 and GitHub generates the private key, so customers cannot switch this connector to P-384 or ML-DSA. GitHub has not published a stronger App key. An RSA key below 3072 bits logs once on the instance. Generate a new private key in the GitHub App settings and replace `PRIVATE_KEY` when GitHub offers an RSA-3072 or stronger key. Leave `CLIENT_ASSERTION_ALGORITHM` unset; any other value is rejected because GitHub rejects it. See [Quantum-ready authentication](../../development/quantum-ready-authentication.md).
+GitHub requires the App JWT to use RS256, and GitHub generates the private key. That is the only authentication option for this connector. Leave `CLIENT_ASSERTION_ALGORITHM` unset. When GitHub offers an RSA-3072 or stronger App key, generate a new private key in the GitHub App settings and replace `PRIVATE_KEY`.
 
 Common pitfalls:
   - creating a OAuth App instead of a GitHub App ; these are NOT the same thing; we use GitHub app as it acts independently of the user. Check this [link](https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/differences-between-github-apps-and-oauth-apps) with more information about its differences.

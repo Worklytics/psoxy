@@ -25,22 +25,14 @@ public final class QuantumReadinessWarnings {
     /**
      * Warning for an OAuth client assertion, or empty when the alg and key are quantum-ready.
      *
-     * <p>When {@code peerRequiresRs256} is true (GitHub App JWTs), {@code RS256} itself does not
-     * warn once the key is already RSA-3072, P-384, or ML-DSA. GitHub rejects every other alg.
+     * <p>When {@code peerRequiresRs256} is true (GitHub App JWTs), this returns empty. RS256 is
+     * the only algorithm GitHub accepts, and GitHub generates the App private key, so the
+     * connector is not deprecated and does not warn yet.
      */
     public static Optional<String> clientAssertion(String joseAlg, PrivateKey privateKey,
                                                    boolean peerRequiresRs256) {
         if (peerRequiresRs256) {
-            if (isQuantumReadyKey(privateKey)) {
-                return Optional.empty();
-            }
-            return Optional.of(
-                "GitHub App client assertion uses RS256 with private key "
-                    + describePrivateKey(privateKey)
-                    + ". GitHub requires RS256 and generates the App private key, so this connector is not deprecated and CLIENT_ASSERTION_ALGORITHM must stay unset. "
-                    + "RSA moduli below " + RSA_QUANTUM_READY_BITS
-                    + " bits, and curves other than P-384, are not quantum-ready. "
-                    + "Generate a new GitHub App private key and replace PRIVATE_KEY when GitHub offers an RSA-3072 or stronger key.");
+            return Optional.empty();
         }
         if (isQuantumReadyKey(privateKey) && isQuantumReadyAlgorithm(joseAlg)) {
             return Optional.empty();

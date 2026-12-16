@@ -68,13 +68,8 @@ class QuantumReadinessWarningsTest {
     }
 
     @Test
-    void clientAssertion_githubRs256WarnsOnlyForTheKeySize() {
-        Optional<String> small = QuantumReadinessWarnings.clientAssertion("RS256", rsa2048, true);
-        assertTrue(small.isPresent());
-        assertTrue(small.get().contains("GitHub"));
-        assertTrue(small.get().contains("not deprecated"));
-        assertFalse(small.get().contains("Set CLIENT_ASSERTION_ALGORITHM"));
-
+    void clientAssertion_githubDoesNotWarn() {
+        assertTrue(QuantumReadinessWarnings.clientAssertion("RS256", rsa2048, true).isEmpty());
         assertTrue(QuantumReadinessWarnings.clientAssertion("RS256", rsa3072, true).isEmpty());
     }
 
