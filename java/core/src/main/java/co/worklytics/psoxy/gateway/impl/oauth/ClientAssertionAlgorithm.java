@@ -148,6 +148,11 @@ public enum ClientAssertionAlgorithm {
      */
     private boolean matchesCurve(ECPrivateKey privateKey) {
         ECParameterSpec actual = privateKey.getParams();
+        if (actual == null || actual.getCurve() == null || actual.getCurve().getField() == null
+            || actual.getCurve().getA() == null || actual.getCurve().getB() == null
+            || actual.getGenerator() == null || actual.getOrder() == null) {
+            return false;
+        }
         ECParameterSpec expected = namedCurve(namedCurve);
         return actual.getCurve().getField().getFieldSize() == expected.getCurve().getField().getFieldSize()
             && actual.getCurve().getA().equals(expected.getCurve().getA())

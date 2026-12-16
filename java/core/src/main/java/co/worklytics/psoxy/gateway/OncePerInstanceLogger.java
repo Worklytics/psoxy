@@ -14,7 +14,8 @@ import lombok.NoArgsConstructor;
  * shares it. A new Lambda or Cloud Function instance logs again after a cold start. The same
  * message is not logged again on this instance, including across later requests.
  * {@link ConcurrentHashMap#newKeySet()} makes the check thread-safe when concurrent requests
- * log together.
+ * log together. {@code java.util.logging} has no once-per-message level or property. A
+ * {@link java.util.logging.Filter} on the class logger would also drop unrelated warnings.
  */
 @NoArgsConstructor(onConstructor_ = @Inject)
 public class OncePerInstanceLogger {

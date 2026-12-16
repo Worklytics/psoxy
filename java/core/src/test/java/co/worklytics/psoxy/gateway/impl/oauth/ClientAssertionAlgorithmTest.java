@@ -1,15 +1,20 @@
 package co.worklytics.psoxy.gateway.impl.oauth;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 import java.nio.charset.StandardCharsets;
 import java.security.KeyPair;
 import java.security.KeyPairGenerator;
 import java.security.PrivateKey;
 import java.security.Security;
 import java.security.Signature;
+import java.security.interfaces.ECPrivateKey;
 import java.security.spec.ECGenParameterSpec;
+import java.security.spec.ECParameterSpec;
 import com.google.api.client.json.gson.GsonFactory;
 import com.google.api.client.json.webtoken.JsonWebSignature;
 import com.google.api.client.json.webtoken.JsonWebToken;
@@ -66,6 +71,24 @@ class ClientAssertionAlgorithmTest {
         assertNull(ClientAssertionAlgorithm.ES384.keyMismatch(p384.getPrivate()));
         assertTrue(ClientAssertionAlgorithm.ES256.keyMismatch(p384.getPrivate()).contains("P-256"));
         assertTrue(ClientAssertionAlgorithm.ES384.keyMismatch(secp256k1).contains("P-384"));
+    }
+
+    @Test
+    void keyMismatch_missingCurveDoesNotThrow() {
+        ECPrivateKey missingParams = mock(ECPrivateKey.class);
+        when(missingParams.getParams()).thenReturn(null);
+        when(missingParams.getAlgorithm()).thenReturn("EC");
+
+        ECPrivateKey missingCurve = mock(ECPrivateKey.class);
+        ECParameterSpec params = mock(ECParameterSpec.class);
+        when(missingCurve.getParams()).thenReturn(params);
+        when(params.getCurve()).thenReturn(null);
+        when(missingCurve.getAlgorithm()).thenReturn("EC");
+
+        assertEquals(ClientAssertionAlgorithm.RS256, ClientAssertionAlgorithm.detectedFromKey(missingParams));
+        assertEquals(ClientAssertionAlgorithm.RS256, ClientAssertionAlgorithm.detectedFromKey(missingCurve));
+        assertNotNull(ClientAssertionAlgorithm.ES384.keyMismatch(missingParams));
+        assertNotNull(ClientAssertionAlgorithm.ES384.keyMismatch(missingCurve));
     }
 
     @Test

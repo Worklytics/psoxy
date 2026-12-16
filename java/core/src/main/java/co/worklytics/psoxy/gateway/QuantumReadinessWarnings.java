@@ -69,7 +69,10 @@ public final class QuantumReadinessWarnings {
             return "RSA-" + rsaPrivateKey.getModulus().bitLength();
         }
         if (privateKey instanceof ECPrivateKey ecPrivateKey) {
-            int fieldSize = ecPrivateKey.getParams().getCurve().getField().getFieldSize();
+            Integer fieldSize = ecFieldSize(ecPrivateKey);
+            if (fieldSize == null) {
+                return "EC";
+            }
             return "EC-" + fieldSize;
         }
         if (privateKey == null || privateKey.getAlgorithm() == null) {
@@ -83,14 +86,22 @@ public final class QuantumReadinessWarnings {
             return rsaPrivateKey.getModulus().bitLength() >= RSA_QUANTUM_READY_BITS;
         }
         if (privateKey instanceof ECPrivateKey ecPrivateKey) {
-            return ecPrivateKey.getParams().getCurve().getField().getFieldSize()
-                == EC_QUANTUM_READY_FIELD_BITS;
+            Integer fieldSize = ecFieldSize(ecPrivateKey);
+            return fieldSize != null && fieldSize == EC_QUANTUM_READY_FIELD_BITS;
         }
         if (privateKey == null || privateKey.getAlgorithm() == null) {
             return false;
         }
         String algorithm = privateKey.getAlgorithm().toUpperCase(Locale.ROOT).replace("-", "");
         return algorithm.contains("MLDSA");
+    }
+
+    private static Integer ecFieldSize(ECPrivateKey privateKey) {
+        if (privateKey.getParams() == null || privateKey.getParams().getCurve() == null
+            || privateKey.getParams().getCurve().getField() == null) {
+            return null;
+        }
+        return privateKey.getParams().getCurve().getField().getFieldSize();
     }
 
     static boolean isQuantumReadyAlgorithm(String joseAlg) {
