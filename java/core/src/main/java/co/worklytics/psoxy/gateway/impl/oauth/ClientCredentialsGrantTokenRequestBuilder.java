@@ -41,6 +41,7 @@ import com.google.api.client.json.webtoken.JsonWebSignature;
 import com.google.api.client.json.webtoken.JsonWebToken;
 import com.google.common.annotations.VisibleForTesting;
 import co.worklytics.psoxy.gateway.ConfigService;
+import co.worklytics.psoxy.gateway.OncePerInstanceLogger;
 import co.worklytics.psoxy.gateway.QuantumReadinessWarnings;
 import co.worklytics.psoxy.gateway.RequiresConfiguration;
 import co.worklytics.psoxy.gateway.SecretStore;
@@ -57,13 +58,12 @@ import lombok.extern.java.Log;
  * - <a href="https://datatracker.ietf.org/doc/html/rfc7521">...</a>
  * - <a href="https://datatracker.ietf.org/doc/html/rfc6749#section-4.4.2">...</a>
  *
- * <p>The {@code jwt_assertion} flow (the default when {@code CREDENTIALS_FLOW} is unset) is
- * non-preferred in part because it is not quantum-ready. The assertion {@code alg} is hardcoded
- * to {@code RS256}, and the PEM parser does not check the RSA modulus size, so the key is
- * whatever was stored rather than an explicit RSA-3072, P-384, or ML-DSA choice. The deprecated
- * {@code azuread-local-cert} scripts still mint that key as RSA-2048. The first successful parse
- * on an instance logs that once; later parses of the same key on that instance do not.
- * The {@code client_secret} flow does not sign an assertion.
+ * <p>The {@code jwt_assertion} flow signs a client assertion. {@code CLIENT_ASSERTION_ALGORITHM}
+ * selects the JOSE {@code alg} and defaults to {@code RS256}. {@code RS384}, {@code RS512},
+ * {@code PS384}, and {@code ES384} are the quantum-ready settings. The PEM parser accepts the
+ * key the customer stored. An instance logs once when that alg or key size is deprecated as
+ * not quantum-ready (RSA below 3072 bits, a curve other than P-384, or {@code RS256} /
+ * {@code PS256} / {@code ES256}). The {@code client_secret} flow does not sign an assertion.
  */
 @Log
 @NoArgsConstructor(onConstructor_ = @Inject)
@@ -79,7 +79,9 @@ public class ClientCredentialsGrantTokenRequestBuilder
         //NOTE: you should configure this as a secret in Secret Manager
         CLIENT_SECRET,
         // Define how the client credentials are set; by default is based on certificate to ensure compatibility with previous versions
-        CREDENTIALS_FLOW
+        CREDENTIALS_FLOW,
+        // JOSE alg for the jwt_assertion flow. Unset means RS256.
+        CLIENT_ASSERTION_ALGORITHM
     }
 
     enum CredentialFlowType {
@@ -136,6 +138,8 @@ public class ClientCredentialsGrantTokenRequestBuilder
     Clock clock;
     @Inject
     Provider<UUID> uuidGenerator;
+    @Inject
+    OncePerInstanceLogger oncePerInstanceLogger;
 
     @Override
     public Set<ConfigService.ConfigProperty> getRequiredConfigProperties() {
@@ -184,17 +188,39 @@ public class ClientCredentialsGrantTokenRequestBuilder
     @SneakyThrows
     protected String buildJwtAssertion(String clientId, String audience) {
         //https://docs.microsoft.com/en-us/azure/active-directory/develop/active-directory-certificate-credentials
+        ClientAssertionAlgorithm algorithm = clientCredentialsGrantConfig.algorithmOrDefault();
+        algorithmConstraintError(algorithm).ifPresent(message -> {
+            throw new IllegalArgumentException(message);
+        });
+
         JsonWebSignature.Header header = new JsonWebSignature.Header();
         header.setType("JWT");
-        // RS256 with no modulus check. Part of why this flow is non-preferred: the signature is
-        // not an explicit RSA-3072, P-384, or ML-DSA choice.
-        header.setAlgorithm("RS256");
+        header.setAlgorithm(algorithm.getJoseName());
 
         setJWTCustomHeaders(header);
 
         JsonWebToken.Payload payload = buildPayload(clientId, audience);
+        PrivateKey privateKey = getPrivateKey();
+        String keyMismatch = algorithm.keyMismatch(privateKey);
+        if (keyMismatch != null) {
+            throw new IllegalArgumentException(keyMismatch);
+        }
 
-        return JsonWebSignature.signUsingRsaSha256(getPrivateKey(), jsonFactory, header, payload);
+        return algorithm.sign(privateKey, jsonFactory, header, payload);
+    }
+
+    /**
+     * GitHub's certificate grant overrides this. Microsoft accepts the configured alg.
+     */
+    protected Optional<String> algorithmConstraintError(ClientAssertionAlgorithm algorithm) {
+        return Optional.empty();
+    }
+
+    /**
+     * True when the token endpoint requires {@code RS256} and rejects a stronger alg.
+     */
+    protected boolean peerRequiresRs256() {
+        return false;
     }
 
     @VisibleForTesting
@@ -316,8 +342,7 @@ public class ClientCredentialsGrantTokenRequestBuilder
                 PrivateKey privateKey = parsePrivateKey(possibleKey);
                 // Once per distinct message on this instance. Token refresh calls this again;
                 // the same key must not log on every request.
-                QuantumReadinessWarnings.warnOnce(log,
-                    QuantumReadinessWarnings.oauthClientAssertion(privateKey));
+                warnIfDeprecated(privateKey);
                 return privateKey;
             } catch (Exception pkcs1e) {
                 // suppress, but capture in case ALL fail
@@ -372,10 +397,16 @@ public class ClientCredentialsGrantTokenRequestBuilder
             if (StringUtils.isBlank(secretStore.getConfigPropertyOrError(ConfigProperty.PRIVATE_KEY))) {
                 errors.add("Blank PRIVATE_KEY in secret store");
             }
+            algorithmConstraintError(clientCredentialsGrantConfig.algorithmOrDefault())
+                .ifPresent(errors::add);
 
             // parse the private key to ensure it is valid
             try {
-                getPrivateKey();
+                PrivateKey privateKey = getPrivateKey();
+                String keyMismatch = clientCredentialsGrantConfig.algorithmOrDefault().keyMismatch(privateKey);
+                if (keyMismatch != null) {
+                    errors.add(keyMismatch);
+                }
             } catch (IOException e) {
                 errors.add("Invalid PRIVATE_KEY in secret store: " + e.getMessage());
             }
@@ -388,6 +419,12 @@ public class ClientCredentialsGrantTokenRequestBuilder
     private CredentialFlowType getCredentialsType() {
         return clientCredentialsGrantConfig.getCredentialsFlow()
             .orElse(CredentialFlowType.JWT_ASSERTION);
+    }
+
+    private void warnIfDeprecated(PrivateKey privateKey) {
+        ClientAssertionAlgorithm algorithm = clientCredentialsGrantConfig.algorithmOrDefault();
+        QuantumReadinessWarnings.clientAssertion(algorithm.getJoseName(), privateKey, peerRequiresRs256())
+            .ifPresent(message -> oncePerInstanceLogger.warning(log, message));
     }
 
     private String getClientId() {

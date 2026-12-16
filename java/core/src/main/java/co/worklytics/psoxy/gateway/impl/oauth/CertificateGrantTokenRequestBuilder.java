@@ -25,10 +25,11 @@ import java.util.Set;
  * - <a href="https://datatracker.ietf.org/doc/html/rfc6749#section-4.4.2">...</a>
  *
  * <p>GitHub's certificate grant signs the bearer JWT through
- * {@link ClientCredentialsGrantTokenRequestBuilder#buildJwtAssertion}. That path hardcodes
- * {@code RS256} and does not check the key size. Lack of quantum readiness (RS256, whatever RSA
- * modulus was stored, rather than RSA-3072, P-384, or ML-DSA) is part of why this strategy is
- * non-preferred. The once-per-instance warning is logged from the shared private-key parse.
+ * {@link ClientCredentialsGrantTokenRequestBuilder#buildJwtAssertion}. GitHub requires
+ * {@code RS256} and generates the App private key, so {@code CLIENT_ASSERTION_ALGORITHM} must
+ * stay unset. This connector is not deprecated. An RSA modulus below 3072 bits logs once from
+ * the shared private-key parse. Customers replace {@code PRIVATE_KEY} when GitHub offers a
+ * stronger App key.
  */
 @NoArgsConstructor(onConstructor_ = @Inject)
 public class CertificateGrantTokenRequestBuilder
@@ -86,5 +87,19 @@ public class CertificateGrantTokenRequestBuilder
     @Override
     protected void setJWTCustomHeaders(JsonWebSignature.Header header) {
         // do nothing
+    }
+
+    @Override
+    protected Optional<String> algorithmConstraintError(ClientAssertionAlgorithm algorithm) {
+        if (algorithm != ClientAssertionAlgorithm.RS256) {
+            return Optional.of(
+                "GitHub App client assertions must use RS256. GitHub rejects any other algorithm. Unset CLIENT_ASSERTION_ALGORITHM.");
+        }
+        return Optional.empty();
+    }
+
+    @Override
+    protected boolean peerRequiresRs256() {
+        return true;
     }
 }

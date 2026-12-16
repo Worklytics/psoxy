@@ -41,7 +41,6 @@ import com.google.common.cache.CacheBuilder;
 import com.google.common.cache.CacheLoader;
 import com.google.common.cache.LoadingCache;
 import co.worklytics.psoxy.gateway.ConfigService;
-import co.worklytics.psoxy.gateway.QuantumReadinessWarnings;
 import co.worklytics.psoxy.gateway.SourceAuthStrategy;
 import co.worklytics.psoxy.gateway.impl.oauth.AuthUtils;
 import co.worklytics.psoxy.gateway.impl.oauth.CanonicalOAuthAccessTokenResponseDto;
@@ -75,11 +74,10 @@ import lombok.extern.java.Log;
  *   <li>{@code aws_wif} — AWS IAM role → GCP WIF, then {@code signJwt}</li>
  * </ul>
  *
- * <p>This strategy is non-preferred in part because it is not quantum-ready. {@code signJwt}
- * uses the service account's Google-managed key. This class does not set an algorithm or a key
- * size, so the signature is unspecified RSA (historically RS256) rather than an explicit
- * RSA-3072, P-384, or ML-DSA choice. The first health check, or the first {@code signJwt} call
- * if that runs first, logs that once. Later calls on the same instance do not log it again.
+ * <p>{@code signJwt} does not accept an algorithm or a key size. Google signs with the service
+ * account's managed key. This class leaves that choice to Google and expects Google to move the
+ * managed key to RSA-3072, P-384, or ML-DSA. It does not log a quantum-readiness warning: customers
+ * cannot select the key from this strategy, and it is the supported way to avoid a downloaded key.
  *
  * @see GoogleCloudPlatformServiceAccountKeyAuthStrategy key-based DWD (createDelegated)
  * @see <a href="https://knowledge.workspace.google.com/admin/apps/domain-wide-delegation-best-practices">Workspace DWD best practices</a>
@@ -222,8 +220,6 @@ public class GcpIamSignJwtAuthStrategy implements SourceAuthStrategy {
 
     @Override
     public List<String> validateConfigValues() {
-        // Health check calls this on the selected strategy. Once per instance, not per check.
-        QuantumReadinessWarnings.warnOnce(log, QuantumReadinessWarnings.GCP_IAM_SIGN_JWT);
         try {
             getProcessIdentity();
             return Collections.emptyList();
@@ -277,8 +273,6 @@ public class GcpIamSignJwtAuthStrategy implements SourceAuthStrategy {
     }
 
     String signJwt(String serviceAccountEmail, String jwtPayload) throws IOException {
-        // Same message as validateConfigValues, so a token refresh does not log it again.
-        QuantumReadinessWarnings.warnOnce(log, QuantumReadinessWarnings.GCP_IAM_SIGN_JWT);
         Map<String, String> body = Map.of("payload", jwtPayload);
         ByteArrayContent content = new ByteArrayContent(ContentType.APPLICATION_JSON.getMimeType(),
             writeJson(body).getBytes(StandardCharsets.UTF_8));

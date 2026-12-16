@@ -27,7 +27,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 import com.google.auth.Credentials;
 import com.google.auth.oauth2.ServiceAccountCredentials;
 import co.worklytics.psoxy.PsoxyModule;
-import co.worklytics.psoxy.gateway.QuantumReadinessWarnings;
+import co.worklytics.psoxy.gateway.OncePerInstanceLogger;
 import co.worklytics.test.MockModules;
 import co.worklytics.test.TestModules;
 import dagger.Component;
@@ -140,13 +140,13 @@ class GoogleCloudPlatformServiceAccountKeyAuthStrategyTest {
 
     @Test
     void downloadedKey_warnsOnceAcrossInstances() {
-        QuantumReadinessWarnings.resetForTests();
+        OncePerInstanceLogger.resetForTests();
         Logger logger = Logger.getLogger(GoogleCloudPlatformServiceAccountKeyAuthStrategy.class.getName());
         List<String> warnings = new ArrayList<>();
         Handler handler = new Handler() {
             @Override
             public void publish(LogRecord record) {
-                if (record.getMessage() != null && record.getMessage().contains("Lack of quantum readiness")) {
+                if (record.getMessage() != null && record.getMessage().contains("not quantum-ready")) {
                     warnings.add(record.getMessage());
                 }
             }
@@ -179,6 +179,7 @@ class GoogleCloudPlatformServiceAccountKeyAuthStrategyTest {
             second.secretStore = authStrategy.secretStore;
             second.httpTransportFactory = authStrategy.httpTransportFactory;
             second.objectMapper = authStrategy.objectMapper;
+            second.oncePerInstanceLogger = authStrategy.oncePerInstanceLogger;
             second.getBaseCredentials();
 
             assertEquals(1, warnings.size());
@@ -187,7 +188,7 @@ class GoogleCloudPlatformServiceAccountKeyAuthStrategyTest {
             assertFalse(warnings.get(0).contains("BEGIN PRIVATE KEY"));
         } finally {
             logger.removeHandler(handler);
-            QuantumReadinessWarnings.resetForTests();
+            OncePerInstanceLogger.resetForTests();
         }
     }
 

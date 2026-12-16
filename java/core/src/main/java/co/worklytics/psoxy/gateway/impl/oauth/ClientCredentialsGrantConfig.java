@@ -16,11 +16,15 @@ public class ClientCredentialsGrantConfig {
         configService.getConfigPropertyAsOptional(ClientCredentialsGrantTokenRequestBuilder.ConfigProperty.CREDENTIALS_FLOW)
             .flatMap(ClientCredentialsGrantTokenRequestBuilder.CredentialFlowType::parse)
             .ifPresent(builder::credentialsFlow);
+        configService.getConfigPropertyAsOptional(ClientCredentialsGrantTokenRequestBuilder.ConfigProperty.CLIENT_ASSERTION_ALGORITHM)
+            .map(ClientAssertionAlgorithm::parse)
+            .ifPresent(builder::clientAssertionAlgorithm);
         return builder.build();
     }
 
     String tokenScope;
     ClientCredentialsGrantTokenRequestBuilder.CredentialFlowType credentialsFlow;
+    ClientAssertionAlgorithm clientAssertionAlgorithm;
 
     public Optional<String> getTokenScope() {
         return Optional.ofNullable(tokenScope);
@@ -28,5 +32,15 @@ public class ClientCredentialsGrantConfig {
 
     public Optional<ClientCredentialsGrantTokenRequestBuilder.CredentialFlowType> getCredentialsFlow() {
         return Optional.ofNullable(credentialsFlow);
+    }
+
+    /**
+     * {@code CLIENT_ASSERTION_ALGORITHM}, or {@link ClientAssertionAlgorithm#RS256} when unset.
+     */
+    public ClientAssertionAlgorithm algorithmOrDefault() {
+        if (clientAssertionAlgorithm == null) {
+            return ClientAssertionAlgorithm.RS256;
+        }
+        return clientAssertionAlgorithm;
     }
 }

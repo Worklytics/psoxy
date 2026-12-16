@@ -35,7 +35,6 @@ import com.google.auth.oauth2.AwsCredentials;
 import com.google.auth.oauth2.ComputeEngineCredentials;
 import com.google.auth.oauth2.GoogleCredentials;
 import co.worklytics.psoxy.gateway.ConfigService;
-import co.worklytics.psoxy.gateway.QuantumReadinessWarnings;
 import co.worklytics.psoxy.gateway.impl.oauth.AuthUtils;
 import co.worklytics.test.MockModules;
 
@@ -200,14 +199,13 @@ class GcpIamSignJwtAuthStrategyTest {
     }
 
     @Test
-    void quantumReadinessWarning_logsOnceAcrossInstancesAndSignJwt() throws Exception {
-        QuantumReadinessWarnings.resetForTests();
+    void signJwt_doesNotLogQuantumReadinessWarning() throws Exception {
         Logger logger = Logger.getLogger(GcpIamSignJwtAuthStrategy.class.getName());
         List<String> warnings = new ArrayList<>();
         Handler handler = new Handler() {
             @Override
             public void publish(LogRecord record) {
-                if (record.getMessage() != null && record.getMessage().contains("Lack of quantum readiness")) {
+                if (record.getMessage() != null && record.getMessage().contains("not quantum-ready")) {
                     warnings.add(record.getMessage());
                 }
             }
@@ -232,14 +230,9 @@ class GcpIamSignJwtAuthStrategyTest {
             strategy.refreshDelegatedAccessToken(USER);
             strategy.refreshDelegatedAccessToken(USER);
 
-            assertEquals(1, warnings.size());
-            assertTrue(warnings.get(0).contains("signJwt"));
-            assertTrue(warnings.get(0).contains("RSA-3072"));
-            assertTrue(warnings.get(0).contains("P-384"));
-            assertTrue(warnings.get(0).contains("ML-DSA"));
+            assertEquals(List.of(), warnings);
         } finally {
             logger.removeHandler(handler);
-            QuantumReadinessWarnings.resetForTests();
         }
     }
 

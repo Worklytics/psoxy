@@ -3,67 +3,70 @@ package co.worklytics.psoxy.gateway;
 import java.security.PrivateKey;
 import java.security.interfaces.ECPrivateKey;
 import java.security.interfaces.RSAPrivateKey;
-import java.util.Set;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.logging.Logger;
-import com.google.common.annotations.VisibleForTesting;
+import java.util.Locale;
+import java.util.Optional;
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
 
 /**
- * Once-per-instance warnings for authentication strategies that are not quantum-ready.
+ * Decides which key sizes and signature algorithms are deprecated as not quantum-ready.
  *
- * <p>The set of messages already logged lives in this process only. A new Lambda or Cloud
- * Function instance logs again after a cold start. The same message is not logged again on
- * this instance, including across later requests. {@link ConcurrentHashMap#newKeySet()} makes
- * the check thread-safe when concurrent requests hit the strategy together.
- *
- * <p>Key size is read from the {@link PrivateKey} the caller already holds. This class does
+ * <p>RSA-3072 or larger, NIST P-384, and ML-DSA are quantum-ready. RSA moduli below 3072 bits,
+ * any other curve, and the JOSE algorithms {@code RS256}, {@code PS256}, and {@code ES256} are
+ * not. This class reads the size from a {@link PrivateKey} the caller already holds. It does
  * not parse PEM, generate keys, or sign.
  */
+@NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class QuantumReadinessWarnings {
 
-    /**
-     * IAM {@code signJwt} uses Google's managed service-account key and does not set an
-     * algorithm or size.
-     */
-    public static final String GCP_IAM_SIGN_JWT =
-        "GCP IAM signJwt authentication uses the service account's Google-managed key. "
-            + "This code does not set the algorithm or key size, so the key stays unspecified RSA "
-            + "rather than RSA-3072, P-384, or ML-DSA. "
-            + "Lack of quantum readiness is part of why this authentication strategy is non-preferred.";
-
-    private static final Set<String> LOGGED = ConcurrentHashMap.newKeySet();
-
-    private QuantumReadinessWarnings() {
-    }
+    static final int RSA_QUANTUM_READY_BITS = 3072;
+    static final int EC_QUANTUM_READY_FIELD_BITS = 384;
 
     /**
-     * Logs {@code message} at warning the first time this process sees it.
+     * Warning for an OAuth client assertion, or empty when the alg and key are quantum-ready.
+     *
+     * <p>When {@code peerRequiresRs256} is true (GitHub App JWTs), {@code RS256} itself does not
+     * warn once the key is already RSA-3072, P-384, or ML-DSA. GitHub rejects every other alg.
      */
-    public static void warnOnce(Logger log, String message) {
-        if (LOGGED.add(message)) {
-            log.warning(message);
+    public static Optional<String> clientAssertion(String joseAlg, PrivateKey privateKey,
+                                                   boolean peerRequiresRs256) {
+        if (peerRequiresRs256) {
+            if (isQuantumReadyKey(privateKey)) {
+                return Optional.empty();
+            }
+            return Optional.of(
+                "GitHub App client assertion uses RS256 with private key "
+                    + describePrivateKey(privateKey)
+                    + ". GitHub requires RS256 and generates the App private key, so this connector is not deprecated and CLIENT_ASSERTION_ALGORITHM must stay unset. "
+                    + "RSA moduli below " + RSA_QUANTUM_READY_BITS
+                    + " bits, and curves other than P-384, are not quantum-ready. "
+                    + "Generate a new GitHub App private key and replace PRIVATE_KEY when GitHub offers an RSA-3072 or stronger key.");
         }
+        if (isQuantumReadyKey(privateKey) && isQuantumReadyAlgorithm(joseAlg)) {
+            return Optional.empty();
+        }
+        return Optional.of(
+            "OAuth client assertion uses " + joseAlg + " with private key "
+                + describePrivateKey(privateKey)
+                + ". RSA moduli below " + RSA_QUANTUM_READY_BITS
+                + " bits, curves other than P-384, and algorithms RS256, PS256, and ES256 are not quantum-ready. "
+                + "Set CLIENT_ASSERTION_ALGORITHM to PS384 or RS384 with an RSA-3072 key, or to ES384 with a P-384 key.");
     }
 
     /**
-     * RS256 client assertion (Microsoft certificate credentials and the GitHub certificate grant).
-     * The modulus below is whatever PEM was stored; this code does not require a size.
+     * Warning for a downloaded GCP service-account JSON key, or empty when that key is already
+     * RSA-3072 or larger, P-384, or ML-DSA.
      */
-    public static String oauthClientAssertion(PrivateKey privateKey) {
-        return "OAuth client assertion signed as RS256 without a key-size check. "
-            + "This code does not select or require RSA-3072, P-384, or ML-DSA. "
-            + "Observed private key: " + describePrivateKey(privateKey) + ". "
-            + "Lack of quantum readiness is part of why this authentication strategy is non-preferred.";
-    }
-
-    /**
-     * Downloaded GCP service-account JSON key. The algorithm is whatever Google wrote into the file.
-     */
-    public static String gcpDownloadedServiceAccountKey(PrivateKey privateKey) {
-        return "Downloaded GCP service-account JSON key authentication leaves the signing algorithm unspecified. "
-            + "This code does not select or require RSA-3072, P-384, or ML-DSA. "
-            + "Observed private key: " + describePrivateKey(privateKey) + ". "
-            + "Lack of quantum readiness is part of why this authentication strategy is non-preferred.";
+    public static Optional<String> gcpDownloadedServiceAccountKey(PrivateKey privateKey) {
+        if (isQuantumReadyKey(privateKey)) {
+            return Optional.empty();
+        }
+        return Optional.of(
+            "Downloaded GCP service-account key is " + describePrivateKey(privateKey)
+                + ", which is not quantum-ready. RSA moduli below " + RSA_QUANTUM_READY_BITS
+                + " bits and curves other than P-384 cause this warning. "
+                + "Use workload_identity_federation (IAM signJwt) instead of SERVICE_ACCOUNT_KEY. "
+                + "signJwt does not take an algorithm; Google signs with the service account's managed key, and we expect Google to move that key to RSA-3072, P-384, or ML-DSA.");
     }
 
     /**
@@ -83,8 +86,25 @@ public final class QuantumReadinessWarnings {
         return privateKey.getAlgorithm();
     }
 
-    @VisibleForTesting
-    public static void resetForTests() {
-        LOGGED.clear();
+    static boolean isQuantumReadyKey(PrivateKey privateKey) {
+        if (privateKey instanceof RSAPrivateKey rsaPrivateKey) {
+            return rsaPrivateKey.getModulus().bitLength() >= RSA_QUANTUM_READY_BITS;
+        }
+        if (privateKey instanceof ECPrivateKey ecPrivateKey) {
+            return ecPrivateKey.getParams().getCurve().getField().getFieldSize()
+                == EC_QUANTUM_READY_FIELD_BITS;
+        }
+        if (privateKey == null || privateKey.getAlgorithm() == null) {
+            return false;
+        }
+        String algorithm = privateKey.getAlgorithm().toUpperCase(Locale.ROOT).replace("-", "");
+        return algorithm.contains("MLDSA");
+    }
+
+    static boolean isQuantumReadyAlgorithm(String joseAlg) {
+        return switch (joseAlg) {
+            case "RS384", "RS512", "PS384", "PS512", "ES384" -> true;
+            default -> false;
+        };
     }
 }

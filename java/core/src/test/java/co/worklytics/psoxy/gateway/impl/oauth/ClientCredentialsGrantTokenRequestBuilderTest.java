@@ -35,7 +35,7 @@ import java.util.logging.Level;
 import java.util.logging.LogRecord;
 import java.util.logging.Logger;
 
-import co.worklytics.psoxy.gateway.QuantumReadinessWarnings;
+import co.worklytics.psoxy.gateway.OncePerInstanceLogger;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
@@ -362,7 +362,7 @@ class ClientCredentialsGrantTokenRequestBuilderTest {
     @SneakyThrows
     @Test
     public void jwtAssertion_warnsOnce_clientSecretDoesNot() {
-        QuantumReadinessWarnings.resetForTests();
+        OncePerInstanceLogger.resetForTests();
         Logger logger = Logger.getLogger(ClientCredentialsGrantTokenRequestBuilder.class.getName());
         List<String> warnings = new ArrayList<>();
         Handler handler = quantumWarningHandler(warnings);
@@ -392,10 +392,30 @@ class ClientCredentialsGrantTokenRequestBuilderTest {
             assertTrue(warnings.get(0).contains("RS256"));
             assertTrue(warnings.get(0).contains("RSA-"));
             assertFalse(warnings.get(0).contains("BEGIN PRIVATE KEY"));
+
+            OncePerInstanceLogger.resetForTests();
+            warnings.clear();
+            when(configService.getConfigPropertyAsOptional(
+                ClientCredentialsGrantTokenRequestBuilder.ConfigProperty.CLIENT_ASSERTION_ALGORITHM))
+                .thenReturn(Optional.of("PS384"));
+            refreshConfigPojos();
+            HttpContent signed = payloadBuilder.buildPayload();
+            ByteArrayOutputStream signedOut = new ByteArrayOutputStream();
+            signed.writeTo(signedOut);
+            String assertion = signedOut.toString(StandardCharsets.UTF_8);
+            int assertionStart = assertion.indexOf("client_assertion=") + "client_assertion=".length();
+            String jwt = java.net.URLDecoder.decode(
+                assertion.substring(assertionStart, assertion.indexOf('&', assertionStart)),
+                StandardCharsets.UTF_8);
+            String headerJson = new String(java.util.Base64.getUrlDecoder().decode(jwt.split("\\.")[0]),
+                StandardCharsets.UTF_8);
+            assertTrue(headerJson.contains("\"alg\":\"PS384\"") || headerJson.contains("\"alg\": \"PS384\""));
+            assertEquals(1, warnings.size());
+            assertTrue(warnings.get(0).contains("PS384"));
         } finally {
             logger.removeHandler(handler);
             logger.setLevel(previous);
-            QuantumReadinessWarnings.resetForTests();
+            OncePerInstanceLogger.resetForTests();
         }
     }
 
@@ -405,7 +425,7 @@ class ClientCredentialsGrantTokenRequestBuilderTest {
             public void publish(LogRecord record) {
                 if (record.getLevel().intValue() >= Level.WARNING.intValue()
                     && record.getMessage() != null
-                    && record.getMessage().contains("Lack of quantum readiness")) {
+                    && record.getMessage().contains("not quantum-ready")) {
                     warnings.add(record.getMessage());
                 }
             }

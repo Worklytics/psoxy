@@ -29,7 +29,7 @@ import java.util.logging.Level;
 import java.util.logging.LogRecord;
 import java.util.logging.Logger;
 
-import co.worklytics.psoxy.gateway.QuantumReadinessWarnings;
+import co.worklytics.psoxy.gateway.OncePerInstanceLogger;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.when;
@@ -134,7 +134,7 @@ class CertificateGrantTokenRequestBuilderTest {
 
     @Test
     public void certificateGrant_warnsOnce() {
-        QuantumReadinessWarnings.resetForTests();
+        OncePerInstanceLogger.resetForTests();
         when(secretStore.getConfigPropertyWithMetadata(ClientCredentialsGrantTokenRequestBuilder.ConfigProperty.PRIVATE_KEY))
             .thenReturn(Optional.of(ConfigService.ConfigValueWithMetadata.builder().value(EXAMPLE_PRIVATE_KEY).build()));
         Logger logger = Logger.getLogger(ClientCredentialsGrantTokenRequestBuilder.class.getName());
@@ -142,7 +142,7 @@ class CertificateGrantTokenRequestBuilderTest {
         Handler handler = new Handler() {
             @Override
             public void publish(LogRecord record) {
-                if (record.getMessage() != null && record.getMessage().contains("Lack of quantum readiness")) {
+                if (record.getMessage() != null && record.getMessage().contains("not quantum-ready")) {
                     warnings.add(record.getMessage());
                 }
             }
@@ -169,7 +169,7 @@ class CertificateGrantTokenRequestBuilderTest {
             assertNotNull(second.getAuthorization());
         } finally {
             logger.removeHandler(handler);
-            QuantumReadinessWarnings.resetForTests();
+            OncePerInstanceLogger.resetForTests();
         }
     }
 

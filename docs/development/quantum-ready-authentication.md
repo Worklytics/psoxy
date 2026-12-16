@@ -1,0 +1,36 @@
+# Quantum-ready authentication
+
+A signature is quantum-ready when its key size and algorithm are, not because of which authentication strategy produced it. A strategy is deprecated only when this repository already marks it deprecated.
+
+RSA-3072 or larger, NIST P-384, and ML-DSA are the quantum-ready choices. RSA moduli below 3072 bits, every other curve, and the JOSE algorithms `RS256`, `PS256`, and `ES256` are deprecated as not quantum-ready. The proxy logs one warning the first time an instance signs with one of those. `OncePerInstanceLogger` keeps the message in process memory (`ConcurrentHashMap.newKeySet()`), so a later request on that Lambda or Cloud Function instance does not log it again. A new instance logs once after a cold start. The message names the JOSE algorithm and, when the private key is already in hand, the JCA modulus or field size. It does not include key bytes.
+
+## What logs a warning
+
+| Observed key or algorithm | Warning |
+| --- | --- |
+| RSA modulus below 3072 bits | yes |
+| RSA-3072 or larger with `PS384`, `PS512`, `RS384`, or `RS512` | no |
+| NIST P-384 with `ES384` | no |
+| P-256, P-521, or any other curve | yes |
+| `RS256`, `PS256`, or `ES256` | yes, except a peer that requires `RS256` and a key that is already RSA-3072, P-384, or ML-DSA |
+| ML-DSA | no. This proxy does not sign ML-DSA yet. Microsoft, GitHub, and Google do not accept it on these assertions. |
+
+## OAuth client assertions
+
+`CLIENT_ASSERTION_ALGORITHM` selects the JWT `alg` on the `jwt_assertion` flow. Leave it unset to keep `RS256`, which existing Microsoft certificate credentials and GitHub App keys already use. Set it to `PS384` or `RS384` for an RSA key of 3072 bits or more, or to `ES384` for a P-384 key. `RS512` is also accepted for an RSA key. Signing calls `JsonWebSignature.signUsingRsaSha256` for `RS256` and Java `Signature` (`SHA384withRSA`, `SHA512withRSA`, `RSASSA-PSS`, or `SHA384withECDSA`) for the others. This code does not implement its own RSA or ECDSA.
+
+Microsoft Entra accepts those algorithms on a client assertion. The supported Entra path is still federated credentials (`WorkloadIdentityFederationGrantTokenRequestBuilder`, module `azuread-federated-credentials`). The certificate module `azuread-local-cert` stays deprecated for that reason. `local-cert.sh` and `local-cert-standalone.sh` now generate the certificate with `openssl req -newkey rsa:3072`. Microsoft's `x5t` header remains the certificate SHA-1 thumbprint Microsoft requires.
+
+The `client_secret` flow does not sign an assertion and does not warn.
+
+## GitHub App private keys
+
+GitHub App authentication is not deprecated. [GitHub requires the App JWT to use RS256](https://docs.github.com/en/apps/creating-github-apps/authenticating-with-a-github-app/generating-a-json-web-token-jwt-for-a-github-app), and GitHub generates the private key from the App settings page. Customers cannot upload a P-384 or ML-DSA key. Setting `CLIENT_ASSERTION_ALGORITHM` to anything other than `RS256` makes this proxy refuse the assertion, because GitHub rejects it.
+
+GitHub has not published an App JWT algorithm other than RS256, or a P-384 or ML-DSA App key. The keys customers hold today are RSA and are below 3072 bits, so the instance logs that once. Generate a new private key in the GitHub App settings and replace `PRIVATE_KEY` when GitHub offers an RSA-3072 or stronger key. Until then there is no stronger algorithm this proxy can send, and customers should keep this connector.
+
+## Google Workspace
+
+`workload_identity_federation` (`GcpIamSignJwtAuthStrategy`, Terraform `api_client_auth_method = workload_identity_federation`) is how a deployment avoids a downloaded key. IAM `signJwt` does not accept an algorithm or a key size. Google signs with the service account's managed key. We expect Google to move that managed key to RSA-3072, P-384, or ML-DSA. This proxy does not warn on `signJwt`, because customers cannot select the key here.
+
+`service_account_key` (`GoogleCloudPlatformServiceAccountKeyAuthStrategy`) signs with the RSA key inside a downloaded JSON file. Google Cloud chooses that key's size. The instance logs once when `SERVICE_ACCOUNT_KEY` is set and the modulus is below 3072 bits or the curve is not P-384. A key that is already RSA-3072 or larger, or P-384, does not warn. Application-default credentials, used when that secret is unset, do not warn. The migration path off a downloaded key is `workload_identity_federation`, not a different `alg` on the JSON key.
