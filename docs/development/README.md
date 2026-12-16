@@ -11,7 +11,6 @@ This directory contains documentation for developers working on or with Psoxy.
 - [IntelliJ Setup](intellij.md) - IDE configuration
 - [Private Fork](private-fork.md) - Creating a private fork
 - [Security Scanning](security-scanning.md) - Security scanning tools and processes
-- [Quantum-ready authentication](quantum-ready-authentication.md) - which key sizes and signature algorithms are deprecated as not quantum-ready, and the migration path for each
 - [Webhook Collectors](webhook-collectors.md) - Webhook collector development
 - [Compression](compression.md) - Data compression handling
 - [GCP Parameter Manager](gcp-parameter-manager.md) - Why GCP Parameter Manager is not used for configuration

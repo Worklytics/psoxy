@@ -57,7 +57,6 @@
   * [Create a private fork](development/private-fork.md)
   * [HTTP Compression](development/compression.md)
   * [Java Annotation Proccessing](development/intellij.md)
-  * [Quantum-ready authentication](development/quantum-ready-authentication.md)
   * [Releases](development/releases.md)
   * [GCP External Application Load Balancer (ALB) + Cloud Armor](development/gcp-external-alb.md)
   * [Alpha Features](development/alpha-features/README.md)
