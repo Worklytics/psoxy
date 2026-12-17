@@ -523,6 +523,7 @@ endpoints:
     jsonPaths:
     - "$.data[*].owner_email"
     - "$.data[*].owner_id"
+    - "$.data[*].builder_name"
     - "$..email"
     - "$.data[*].sharing.recipients[*].id"
     - "$.data[*].latest_config[*].version_author.id"

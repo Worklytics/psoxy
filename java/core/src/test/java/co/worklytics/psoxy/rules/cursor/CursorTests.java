@@ -3,6 +3,7 @@ package co.worklytics.psoxy.rules.cursor;
 import co.worklytics.psoxy.rules.JavaRulesTestBaseCase;
 import co.worklytics.psoxy.rules.RESTRules;
 import lombok.Getter;
+import org.junit.jupiter.api.Test;
 
 import java.util.stream.Stream;
 
@@ -31,6 +32,14 @@ public class CursorTests extends JavaRulesTestBaseCase {
             // Team Members endpoint (GET)
             InvocationExample.of("https://api.cursor.com/teams/members", "team-members.json")
         );
+    }
+
+    @Test
+    public void filteredUsageEvents_pseudonymizesProjectName() {
+        String sanitized = sanitize("POST", "https://api.cursor.com/teams/filtered-usage-events", asJson("filtered-usage-events.json"));
+
+        assertPseudonymized(sanitized, "widgets-backend");
+        assertNotSanitized(sanitized, "proj_abc123");
     }
 }
 

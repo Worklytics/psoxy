@@ -95,6 +95,8 @@ public class ChatGPTComplianceTests extends JavaRulesTestBaseCase {
             "Worklytics Migration GPT", "Migration assistant GPT for Worklytics.",
             "Follow the migration steps.", "How do I migrate my data?",
             "action_openapi_raw", "action_privacy_policy_url");
+
+        assertPseudonymized(sanitized, "Worklytics Builder", "EU Builder");
     }
 
 }
