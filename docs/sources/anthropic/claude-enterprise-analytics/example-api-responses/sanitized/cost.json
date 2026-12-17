@@ -25,7 +25,7 @@
       "group":{
         "actor":{
           "type":"service_account_actor",
-          "service_account_id":"svac_01M33NeYUQK2WV9PpYcsPHLi"
+          "service_account_id":"t~CULiiaXRt4ld5i-7i4LYe3ysvGqNFPaFSIw1WtLaU5Q"
         },
         "product":"claude_code"
       },
@@ -34,6 +34,23 @@
         "currency":"USD",
         "list_amount":"516.00",
         "requests":30
+      }
+    },
+    {
+      "starting_at":"2026-06-01T00:00:00Z",
+      "ending_at":"2026-06-02T00:00:00Z",
+      "group":{
+        "actor":{
+          "type":"api_actor",
+          "api_key_id":"t~XqSQlUGRUcaMwqGzR9lqSRgVqrttjfTYcRw7-RCdA00"
+        },
+        "product":"messages_api"
+      },
+      "cost":{
+        "amount":"18.40",
+        "currency":"USD",
+        "list_amount":"23.00",
+        "requests":12
       }
     },
     {

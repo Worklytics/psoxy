@@ -3,6 +3,7 @@ package co.worklytics.psoxy.rules.anthropic;
 import co.worklytics.psoxy.rules.JavaRulesTestBaseCase;
 import co.worklytics.psoxy.rules.RESTRules;
 import lombok.Getter;
+import org.junit.jupiter.api.Test;
 
 import java.util.stream.Stream;
 
@@ -78,5 +79,15 @@ public class ClaudeEnterpriseAnalyticsTests extends JavaRulesTestBaseCase {
             // /spend_limit_increase_requests — page 2+ (cursor pagination; no next_page in example so null)
             InvocationExample.of("https://api.anthropic.com/v1/organizations/spend_limit_increase_requests?limit=50&page=cursor_page_2", "spend_limit_increase_requests.json")
         );
+    }
+
+    @Test
+    public void usageAndCost_pseudonymizeNonUserActorIds() {
+        for (String endpoint : new String[]{"usage", "cost"}) {
+            String sanitized = sanitize("https://api.anthropic.com/v1/organizations/analytics/" + endpoint,
+                asJson(endpoint + ".json"));
+
+            assertPseudonymized(sanitized, "svac_01M33NeYUQK2WV9PpYcsPHLi", "apikey_01Rj2N8SVvo6BePZj99NhmiT");
+        }
     }
 }

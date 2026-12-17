@@ -36,7 +36,7 @@ endpoints:
     transforms:
       - !<pseudonymize>
         jsonPaths:
-          - "$.data[*].group.actor['user_id','email_address']"
+          - "$.data[*].group.actor['user_id','email_address','api_key_id','service_account_id']"
       - !<pseudonymizeRegexMatches>
         jsonPaths:
           - "$.data[*].group.actor.subject"
@@ -76,7 +76,7 @@ endpoints:
     transforms:
       - !<pseudonymize>
         jsonPaths:
-          - "$.data[*].group.actor['user_id','email_address']"
+          - "$.data[*].group.actor['user_id','email_address','api_key_id','service_account_id']"
       - !<pseudonymizeRegexMatches>
         jsonPaths:
           - "$.data[*].group.actor.subject"

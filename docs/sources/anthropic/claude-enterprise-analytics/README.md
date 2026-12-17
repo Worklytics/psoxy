@@ -29,7 +29,7 @@ Only `GET` endpoints are allow-listed. Setting/clearing a spend limit override a
 
 ### Privacy
 
-User identifiers (`user_id`, `id`, `email_address`, `claude_tag_user_id`, `scoped_api_key_id`, and the federated-identity `subject` on `/usage` and `/cost`) are pseudonymized before data leaves your infrastructure. Actor display names and federated `signed_principal` values are redacted. No message content is collected.
+User identifiers (`user_id`, `id`, `email_address`, `claude_tag_user_id`, `scoped_api_key_id`, and the `api_key_id`, `service_account_id` and federated-identity `subject` on `/usage` and `/cost`) are pseudonymized before data leaves your infrastructure. Actor display names and federated `signed_principal` values are redacted. No message content is collected.
 
 ### Data Freshness
 
