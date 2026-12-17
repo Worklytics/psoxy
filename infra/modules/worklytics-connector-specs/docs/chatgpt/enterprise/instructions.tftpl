@@ -21,7 +21,7 @@ See [Managing Admin keys in Admin Console](https://help.openai.com/en/articles/2
 |---|---|---|
 | `GET /v1/compliance/workspaces/{workspaceId}/users` | Workspace user roster | `chatgpt.enterprise.compliance_export.read` |
 | `GET /v1/compliance/workspaces/{workspaceId}/projects` | Project-creation metadata (optional; see `fetchProjects` below) | `chatgpt.enterprise.compliance_export.read` |
-| `GET /v1/compliance/workspaces/{workspaceId}/gpts` | Custom GPT metadata (optional; set the connection's `fetchGPTs` option to `false` to skip) | `chatgpt.enterprise.compliance_export.read` |
+| `GET /v1/compliance/workspaces/{workspaceId}/gpts` | Custom GPT metadata | `chatgpt.enterprise.compliance_export.read` |
 | `GET /v1/compliance/workspaces/{workspaceId}/logs` and `.../logs/{logFileId}` | Usage data — see event types below | `chatgpt.enterprise.compliance_logs_platform.read` (broad), or `chatgpt.enterprise.compliance_export.read` |
 | `GET /v1/compliance/organizations/{organizationId}/logs` and `.../logs/{logFileId}` | Hourly cost/usage data (`event_type=COSTS`, optional, see step 5 above) | `chatgpt.enterprise.compliance_logs_platform.read` (broad), or `chatgpt.enterprise.compliance_export.read` |
 

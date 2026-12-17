@@ -33,7 +33,7 @@ For a Psoxy connection (a proxy output bucket is set), Worklytics reads usage fr
 |---|---|---|
 | `GET /v1/compliance/workspaces/{workspaceId}/users` | Workspace user roster | `chatgpt.enterprise.compliance_export.read` |
 | `GET /v1/compliance/workspaces/{workspaceId}/projects` | Project-creation metadata (optional; see `fetchProjects` below) | `chatgpt.enterprise.compliance_export.read` |
-| `GET /v1/compliance/workspaces/{workspaceId}/gpts` | Custom GPT metadata (optional; set the connection's `fetchGPTs` option to `false` to skip) | `chatgpt.enterprise.compliance_export.read` |
+| `GET /v1/compliance/workspaces/{workspaceId}/gpts` | Custom GPT metadata | `chatgpt.enterprise.compliance_export.read` |
 | `GET /v1/compliance/workspaces/{workspaceId}/logs` and `.../logs/{logFileId}` | Usage data — see [Compliance Logs event types](#compliance-logs-event-types) below | `chatgpt.enterprise.compliance_logs_platform.read` (broad), or `chatgpt.enterprise.compliance_export.read` |
 | `GET /v1/compliance/organizations/{organizationId}/logs` and `.../logs/{logFileId}` | Hourly cost/usage data (`event_type=COSTS`, optional, see step 5 below) | `chatgpt.enterprise.compliance_logs_platform.read` (broad), or `chatgpt.enterprise.compliance_export.read` |
 
