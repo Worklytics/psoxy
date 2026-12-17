@@ -430,8 +430,6 @@ definitions:
         $ref: "#/definitions/History"
       id:
         type: "string"
-      sourceId:
-        type: "string"
       status:
         type: "string"
       title:
@@ -569,8 +567,6 @@ definitions:
       key:
         type: "string"
       name:
-        type: "string"
-      sourceId:
         type: "string"
       spaceOwnerId:
         type: "string"

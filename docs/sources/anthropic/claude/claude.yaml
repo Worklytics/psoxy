@@ -516,8 +516,6 @@ endpoints:
         type: "string"
       project_id:
         type: "string"
-      sourceId:
-        type: "string"
       updated_at:
         type: "string"
         format: "date-time"
@@ -1119,8 +1117,6 @@ definitions:
         type: "string"
       project_id:
         type: "string"
-      sourceId:
-        type: "string"
       updated_at:
         type: "string"
         format: "date-time"
@@ -1255,8 +1251,6 @@ definitions:
       product_surface:
         type: "string"
       scheduled_task_id:
-        type: "string"
-      sourceId:
         type: "string"
       started_by_user:
         $ref: "#/definitions/User"

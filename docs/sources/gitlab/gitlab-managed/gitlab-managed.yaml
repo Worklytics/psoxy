@@ -77,8 +77,6 @@ endpoints:
           type: "integer"
         severity:
           type: "string"
-        sourceId:
-          type: "string"
         state:
           type: "string"
         task_completion_status:
@@ -179,8 +177,6 @@ endpoints:
           type: "string"
         should_remove_source_branch:
           type: "boolean"
-        sourceId:
-          type: "string"
         source_branch:
           type: "string"
         source_project_id:
@@ -384,8 +380,6 @@ endpoints:
             type: "string"
         short_id:
           type: "string"
-        sourceId:
-          type: "string"
         stats:
           $ref: "#/definitions/Stats"
         status:
@@ -513,8 +507,6 @@ definitions:
         type: "string"
       protected:
         type: "boolean"
-      sourceId:
-        type: "string"
   Commit:
     type: "object"
     properties:
@@ -540,8 +532,6 @@ definitions:
         items:
           type: "string"
       short_id:
-        type: "string"
-      sourceId:
         type: "string"
       stats:
         $ref: "#/definitions/Stats"
@@ -665,8 +655,6 @@ definitions:
         type: "integer"
       severity:
         type: "string"
-      sourceId:
-        type: "string"
       state:
         type: "string"
       task_completion_status:
@@ -750,8 +738,6 @@ definitions:
         type: "string"
       should_remove_source_branch:
         type: "boolean"
-      sourceId:
-        type: "string"
       source_branch:
         type: "string"
       source_project_id:
@@ -887,8 +873,6 @@ definitions:
       path:
         type: "string"
       path_with_namespace:
-        type: "string"
-      sourceId:
         type: "string"
       star_count:
         type: "integer"
