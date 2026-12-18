@@ -38,7 +38,7 @@
       {
         "id":"file-abc123def456",
         "object":"compliance.workspace.conversation.message.file",
-        "created_at":1.716203229501218E9
+        "created_at":1716203229.501218
       }
     ],
     "annotations":[

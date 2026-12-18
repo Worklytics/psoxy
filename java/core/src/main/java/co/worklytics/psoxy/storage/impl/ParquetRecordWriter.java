@@ -3,6 +3,7 @@ package co.worklytics.psoxy.storage.impl;
 import java.io.File;
 import java.io.IOException;
 import java.io.OutputStream;
+import java.math.BigDecimal;
 import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -99,7 +100,8 @@ public class ParquetRecordWriter implements RecordWriter {
             } else if (val instanceof Long) {
                 type = PrimitiveType.PrimitiveTypeName.INT64;
                 logicalType = null;
-            } else if (val instanceof Double) {
+            } else if (val instanceof Double || val instanceof BigDecimal) {
+                // BigDecimal: JSON floats, as parsed by JsonPath provider (see PsoxyModule)
                 type = PrimitiveType.PrimitiveTypeName.DOUBLE;
                 logicalType = null;
             } else if (val instanceof Boolean) {
@@ -132,7 +134,7 @@ public class ParquetRecordWriter implements RecordWriter {
                             valueWriter.write(key, (Long) val);
                             break;
                         case DOUBLE:
-                            valueWriter.write(key, (Double) val);
+                            valueWriter.write(key, Double.valueOf(((Number) val).doubleValue()));
                             break;
                         case BOOLEAN:
                             valueWriter.write(key, (Boolean) val);

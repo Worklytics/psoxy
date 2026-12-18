@@ -3,6 +3,7 @@ package co.worklytics.test;
 import com.avaulta.gateway.tokens.impl.AESReversibleTokenizationStrategy;
 import com.fasterxml.jackson.core.util.DefaultIndenter;
 import com.fasterxml.jackson.core.util.DefaultPrettyPrinter;
+import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.SneakyThrows;
 import org.apache.commons.lang3.StringUtils;
@@ -23,7 +24,10 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 public class TestUtils {
 
-    static ObjectMapper jsonMapper = new ObjectMapper();
+    // BigDecimal for floats, consistent w/ proxy's JsonPath mapper (see PsoxyModule), so floats in
+    // expected/actual JSON keep the format the proxy actually emits
+    static ObjectMapper jsonMapper = new ObjectMapper()
+        .enable(DeserializationFeature.USE_BIG_DECIMAL_FOR_FLOATS);
 
 
     /**

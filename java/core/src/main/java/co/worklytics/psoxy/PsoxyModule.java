@@ -20,6 +20,7 @@ import com.avaulta.gateway.tokens.DeterministicTokenizationStrategy;
 import com.avaulta.gateway.tokens.ReversibleTokenizationStrategy;
 import com.avaulta.gateway.tokens.impl.AESReversibleTokenizationStrategy;
 import com.avaulta.gateway.tokens.impl.Sha256DeterministicTokenizationStrategy;
+import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.dataformat.yaml.YAMLFactory;
@@ -122,15 +123,36 @@ public class PsoxyModule {
                 .build();
     }
 
+    /**
+     * ObjectMapper backing JsonPath, used to parse/re-serialize the JSON documents the proxy
+     * sanitizes.
+     *
+     * Floating-point numbers are parsed as {@link java.math.BigDecimal} rather than
+     * {@link Double}, so they're written back in (essentially) the form in which they were
+     * received: {@code 1692158096.299021} stays {@code 1692158096.299021} rather than becoming
+     * {@code 1.692158096299021E9}, and no precision is lost. Exponent notation in input remains
+     * exponent notation in output (normalized, eg {@code 1.5e9} becomes {@code 1.5E+9}).
+     *
+     * Copy of the shared mapper, so as not to change numeric types for other consumers (config
+     * parsing, auth token responses, etc). Thread-safe once configured.
+     */
     @Provides
     @Singleton
-    JacksonJsonProvider jacksonJsonProvider(ObjectMapper objectMapper) {
+    @Named("ForJsonPath")
+    ObjectMapper providesJsonPathObjectMapper(ObjectMapper objectMapper) {
+        return objectMapper.copy()
+                .enable(DeserializationFeature.USE_BIG_DECIMAL_FOR_FLOATS);
+    }
+
+    @Provides
+    @Singleton
+    JacksonJsonProvider jacksonJsonProvider(@Named("ForJsonPath") ObjectMapper objectMapper) {
         return new JacksonJsonProvider(objectMapper);
     }
 
     @Provides
     @Singleton
-    JacksonMappingProvider jacksonMappingProvider(ObjectMapper objectMapper) {
+    JacksonMappingProvider jacksonMappingProvider(@Named("ForJsonPath") ObjectMapper objectMapper) {
         return new JacksonMappingProvider(objectMapper);
     }
 

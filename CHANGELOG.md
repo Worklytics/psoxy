@@ -5,6 +5,10 @@ in each release's notes.
 
 Changes to be including in future/planned release notes will be added here.
 
+## [0.7.5]
+
+- JSON sanitization: floating-point numbers keep the form in which the source API sent them. Previously the proxy re-wrote large floats in scientific notation (eg, a timestamp `1692158096.299021` came out as `1.692158096299021E9`). Plain decimals now stay plain, without loss of precision; numbers sent in scientific notation stay in scientific notation (with an explicit exponent sign, eg `1.39E8` becomes `1.39E+8`).
+
 ## [0.7.4]
 
 - `chatgpt-enterprise`: Compliance Logs Platform rules now cover four more event types - `AUDIT_LOG` (Agent Channel Audit, Slack/Microsoft Teams default-agent invocations), `AGENT_TRACES` (OTLP span telemetry), `CODEX_TURN` (per-turn Codex usage/cost/classification), and `CODEX_SECURITY_LOG` (Codex security scan configuration/finding/patch events) - plus `version_id` on Codex Site deployment events (independent of `version_number`) and `!<redact>` on citation URLs (`message.content.annotations[*].urls`), replacing the prior reversible `!<tokenize>`. See [docs/sources/chatgpt-enterprise/README.md](docs/sources/chatgpt-enterprise/README.md) for the updated per-event-type scope table.
