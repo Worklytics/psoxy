@@ -1,0 +1,30 @@
+{
+  "kind":"drive#file",
+  "id":"1DWuYM3ot_sAyEQqOz0xWJ9bVMSYzOmRNeBqbgtSwuK8",
+  "mimeType":"application/vnd.google-apps.document",
+  "parents":[
+    "0BfolderParentIdxyz"
+  ],
+  "createdTime":"2021-09-01T15:00:00.000Z",
+  "modifiedTime":"2021-10-12T15:46:45.286Z",
+  "owners":[
+    {
+      "kind":"drive#user",
+      "me":false,
+      "permissionId":"14742294422631908292",
+      "emailAddress":"p~UFdK0TvVTvZ23c6QslyCy0o2MSq2DRtDjEXfTPJyyMnKYUk8FJevl3wvFyZY0eF-@acme.com"
+    }
+  ],
+  "lastModifyingUser":{
+    "kind":"drive#user",
+    "me":false,
+    "permissionId":"14742294422631908292",
+    "emailAddress":"p~UFdK0TvVTvZ23c6QslyCy0o2MSq2DRtDjEXfTPJyyMnKYUk8FJevl3wvFyZY0eF-@acme.com"
+  },
+  "shared":true,
+  "trashed":false,
+  "ownedByMe":false,
+  "driveId":"0ANsharedDriveId",
+  "size":"12345",
+  "version":42
+}

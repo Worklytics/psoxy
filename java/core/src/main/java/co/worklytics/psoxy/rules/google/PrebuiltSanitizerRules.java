@@ -1,5 +1,6 @@
 package co.worklytics.psoxy.rules.google;
 
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import com.avaulta.gateway.pseudonyms.PseudonymEncoder;
@@ -372,13 +373,21 @@ public class PrebuiltSanitizerRules {
             .endpoint(Endpoint.builder()
                 .pathTemplate("/admin/reports/v1/activity/users/all/applications/drive")
                     .transform(Transform.Pseudonymize.builder()
-                            .jsonPath("$..email")
-                            .jsonPath("$..userEmail")
                             .jsonPath("$..groupEmail")
                             .jsonPath("$.items[*].actor.profileId")
                             .jsonPath("$..userIdentity.id")
                             .jsonPath("$..groupIdentity.id")
-                            .jsonPath("$.items[*].events[*].parameters[?(@.name in ['owner','target_user','new_owner','delegating_principal'])].value")
+                            .jsonPath("$.items[*].events[*].parameters[?(@.name in ['target_user','delegating_principal'])].value")
+                            .build())
+                    // accessor emails (actor, file owners) are reversible, so that Worklytics can
+                    // impersonate them when snapshotting file / folder / shared drive metadata
+                    // via the Drive endpoints below
+                    .transform(Transform.Pseudonymize.builder()
+                            .jsonPath("$..email")
+                            .jsonPath("$..userEmail")
+                            .jsonPath("$.items[*].events[*].parameters[?(@.name in ['owner','new_owner'])].value")
+                            .includeEncrypted(true)
+                            .encoding(PseudonymEncoder.Implementations.URL_SAFE_TOKEN)
                             .build())
                     .transform(HashIp.builder()
                             // Drive audit events include the actor's client IP, which is often a
@@ -398,6 +407,41 @@ public class PrebuiltSanitizerRules {
                             .jsonPath("$.items[*].resourceDetails[*]..displayName")
                             .jsonPath("$.items[*].resourceDetails[*].appliedLabels")
                             .jsonPath("$.items[*].events[*].sensitiveParameters")
+                            .build())
+                    .build())
+            // file / folder metadata snapshots (files.get) for files referenced by the audit log;
+            // requires drive.metadata.readonly
+            .endpoint(Endpoint.builder()
+                    .pathTemplate("/drive/v3/files/{fileId}")
+                    .allowedMethods(ImmutableSet.of("GET"))
+                    .allowedQueryParams(List.of("fields", "supportsAllDrives", "supportsTeamDrives"))
+                    .transform(Transform.Pseudonymize.builder()
+                            .jsonPath("$..emailAddress")
+                            .includeEncrypted(true)
+                            .encoding(PseudonymEncoder.Implementations.URL_SAFE_TOKEN)
+                            .build())
+                    .transform(Transform.Redact.builder()
+                            .jsonPath("$..name")
+                            .jsonPath("$..title")
+                            .jsonPath("$..description")
+                            .jsonPath("$..originalFilename")
+                            .jsonPath("$..displayName")
+                            .jsonPath("$..photoLink")
+                            .jsonPath("$..picture")
+                            .jsonPath("$..lastModifyingUserName")
+                            .jsonPath("$..ownerNames")
+                            .jsonPath("$..permissions")
+                            .build())
+                    .build())
+            // shared drive snapshots (drives.get); requires drive.metadata.readonly
+            .endpoint(Endpoint.builder()
+                    .pathTemplate("/drive/v3/drives/{driveId}")
+                    .allowedMethods(ImmutableSet.of("GET"))
+                    .allowedQueryParams(List.of("fields"))
+                    .transform(Transform.Redact.builder()
+                            .jsonPath("$..name")
+                            .jsonPath("$..backgroundImageLink")
+                            .jsonPath("$..backgroundImageFile")
                             .build())
                     .build())
             .build();

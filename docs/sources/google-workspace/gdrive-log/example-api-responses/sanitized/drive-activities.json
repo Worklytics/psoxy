@@ -14,7 +14,7 @@
       "etag":"\"g2-KWSBhdhEV1DJNuuX35hICepPpOEDe4lPvnwuxvf4/driveLogItem1\"",
       "actor":{
         "callerType":"USER",
-        "email":"t~UFdK0TvVTvZ23c6QslyCy0o2MSq2DRtDjEXfTPJyyMk@acme.com",
+        "email":"p~UFdK0TvVTvZ23c6QslyCy0o2MSq2DRtDjEXfTPJyyMnKYUk8FJevl3wvFyZY0eF-@acme.com",
         "profileId":"t~dLlBuooHsoN1ZnXxOYv6PdJmitc2mWf-DeJqMrFB7Mk"
       },
       "ipAddress":"t~Er9_PKwcICEJbZIoWA1MAFfK0m969qrBTGE43AYnpLQ",
@@ -65,7 +65,7 @@
             },
             {
               "name":"owner",
-              "value":"t~neVdqCo999p24Dylf5pUBt7MSjk3X8_rPWmdyhlspWU@acme.com"
+              "value":"p~neVdqCo999p24Dylf5pUBt7MSjk3X8_rPWmdyhlspWXRkksk1tRoO4IcGoCdPp2u@acme.com"
             },
             {
               "name":"visibility",
@@ -89,7 +89,7 @@
               {
                 "userIdentity":{
                   "id":"t~n7GHUTbQ8LdzNWOoX8Tn1skYBvwlh98SymQFBcejSi4",
-                  "userEmail":"t~Do-T3xcuUa7QxSL1V4Qb5V_qsNZRzd_eGGUB1n8AsBI@acme.com"
+                  "userEmail":"p~Do-T3xcuUa7QxSL1V4Qb5V_qsNZRzd_eGGUB1n8AsBLVHqcqXf6u_qEnhqzL26tN@acme.com"
                 }
               }
             ]
@@ -108,7 +108,7 @@
       "etag":"\"g2-KWSBhdhEV1DJNuuX35hICepPpOEDe4lPvnwuxvf4/driveLogItem2\"",
       "actor":{
         "callerType":"USER",
-        "email":"t~UFdK0TvVTvZ23c6QslyCy0o2MSq2DRtDjEXfTPJyyMk@acme.com",
+        "email":"p~UFdK0TvVTvZ23c6QslyCy0o2MSq2DRtDjEXfTPJyyMnKYUk8FJevl3wvFyZY0eF-@acme.com",
         "profileId":"t~dLlBuooHsoN1ZnXxOYv6PdJmitc2mWf-DeJqMrFB7Mk"
       },
       "ipAddress":"t~Er9_PKwcICEJbZIoWA1MAFfK0m969qrBTGE43AYnpLQ",
@@ -132,7 +132,7 @@
             },
             {
               "name":"owner",
-              "value":"t~neVdqCo999p24Dylf5pUBt7MSjk3X8_rPWmdyhlspWU@acme.com"
+              "value":"p~neVdqCo999p24Dylf5pUBt7MSjk3X8_rPWmdyhlspWXRkksk1tRoO4IcGoCdPp2u@acme.com"
             },
             {
               "name":"target_user",
@@ -169,7 +169,7 @@
       "etag":"\"g2-KWSBhdhEV1DJNuuX35hICepPpOEDe4lPvnwuxvf4/driveLogItem3\"",
       "actor":{
         "callerType":"USER",
-        "email":"t~-U7WKf4bQgfCSqtg28kpp672BXIc8kZN6Gmtg2iKn14@acme.com",
+        "email":"p~-U7WKf4bQgfCSqtg28kpp672BXIc8kZN6Gmtg2iKn15G7DFX6AwvFyZ9VqU3_dCJ@acme.com",
         "profileId":"t~Pq0XEudurqLkZ7XwDgv2Zjv_NiYXahSq-VyNp8X1DeI"
       },
       "events":[
@@ -195,7 +195,7 @@
             },
             {
               "name":"owner",
-              "value":"t~neVdqCo999p24Dylf5pUBt7MSjk3X8_rPWmdyhlspWU@acme.com"
+              "value":"p~neVdqCo999p24Dylf5pUBt7MSjk3X8_rPWmdyhlspWXRkksk1tRoO4IcGoCdPp2u@acme.com"
             },
             {
               "name":"doc_type",
@@ -216,7 +216,7 @@
       "etag":"\"g2-KWSBhdhEV1DJNuuX35hICepPpOEDe4lPvnwuxvf4/driveLogItem4\"",
       "actor":{
         "callerType":"USER",
-        "email":"t~-U7WKf4bQgfCSqtg28kpp672BXIc8kZN6Gmtg2iKn14@acme.com",
+        "email":"p~-U7WKf4bQgfCSqtg28kpp672BXIc8kZN6Gmtg2iKn15G7DFX6AwvFyZ9VqU3_dCJ@acme.com",
         "profileId":"t~Pq0XEudurqLkZ7XwDgv2Zjv_NiYXahSq-VyNp8X1DeI"
       },
       "ipAddress":"t~9_kzwBSbXL8kOgCv-QEkYPmhRok6Nx9TsDODoH6-_PI",
@@ -240,7 +240,7 @@
             },
             {
               "name":"owner",
-              "value":"t~UFdK0TvVTvZ23c6QslyCy0o2MSq2DRtDjEXfTPJyyMk@acme.com"
+              "value":"p~UFdK0TvVTvZ23c6QslyCy0o2MSq2DRtDjEXfTPJyyMnKYUk8FJevl3wvFyZY0eF-@acme.com"
             },
             {
               "name":"visibility",
@@ -261,7 +261,7 @@
       "etag":"\"g2-KWSBhdhEV1DJNuuX35hICepPpOEDe4lPvnwuxvf4/driveLogItem5\"",
       "actor":{
         "callerType":"USER",
-        "email":"t~UFdK0TvVTvZ23c6QslyCy0o2MSq2DRtDjEXfTPJyyMk@acme.com",
+        "email":"p~UFdK0TvVTvZ23c6QslyCy0o2MSq2DRtDjEXfTPJyyMnKYUk8FJevl3wvFyZY0eF-@acme.com",
         "profileId":"t~dLlBuooHsoN1ZnXxOYv6PdJmitc2mWf-DeJqMrFB7Mk"
       },
       "ipAddress":"t~Er9_PKwcICEJbZIoWA1MAFfK0m969qrBTGE43AYnpLQ",
@@ -285,7 +285,7 @@
             },
             {
               "name":"owner",
-              "value":"t~neVdqCo999p24Dylf5pUBt7MSjk3X8_rPWmdyhlspWU@acme.com"
+              "value":"p~neVdqCo999p24Dylf5pUBt7MSjk3X8_rPWmdyhlspWXRkksk1tRoO4IcGoCdPp2u@acme.com"
             },
             {
               "name":"visibility",
@@ -306,7 +306,7 @@
       "etag":"\"g2-KWSBhdhEV1DJNuuX35hICepPpOEDe4lPvnwuxvf4/driveLogItem6\"",
       "actor":{
         "callerType":"USER",
-        "email":"t~neVdqCo999p24Dylf5pUBt7MSjk3X8_rPWmdyhlspWU@acme.com",
+        "email":"p~neVdqCo999p24Dylf5pUBt7MSjk3X8_rPWmdyhlspWXRkksk1tRoO4IcGoCdPp2u@acme.com",
         "profileId":"t~oYjJvsg7AC2eBCGZZD_G90WsaVFxIYSS_wE2pXM1mIM"
       },
       "ownerDomain":"acme.com",
@@ -329,7 +329,7 @@
             },
             {
               "name":"owner",
-              "value":"t~neVdqCo999p24Dylf5pUBt7MSjk3X8_rPWmdyhlspWU@acme.com"
+              "value":"p~neVdqCo999p24Dylf5pUBt7MSjk3X8_rPWmdyhlspWXRkksk1tRoO4IcGoCdPp2u@acme.com"
             },
             {
               "name":"visibility",
@@ -350,7 +350,7 @@
       "etag":"\"g2-KWSBhdhEV1DJNuuX35hICepPpOEDe4lPvnwuxvf4/driveLogItem7\"",
       "actor":{
         "callerType":"USER",
-        "email":"t~-U7WKf4bQgfCSqtg28kpp672BXIc8kZN6Gmtg2iKn14@acme.com",
+        "email":"p~-U7WKf4bQgfCSqtg28kpp672BXIc8kZN6Gmtg2iKn15G7DFX6AwvFyZ9VqU3_dCJ@acme.com",
         "profileId":"t~Pq0XEudurqLkZ7XwDgv2Zjv_NiYXahSq-VyNp8X1DeI"
       },
       "ipAddress":"t~9_kzwBSbXL8kOgCv-QEkYPmhRok6Nx9TsDODoH6-_PI",
@@ -374,7 +374,7 @@
             },
             {
               "name":"owner",
-              "value":"t~neVdqCo999p24Dylf5pUBt7MSjk3X8_rPWmdyhlspWU@acme.com"
+              "value":"p~neVdqCo999p24Dylf5pUBt7MSjk3X8_rPWmdyhlspWXRkksk1tRoO4IcGoCdPp2u@acme.com"
             },
             {
               "name":"target_user",
@@ -395,7 +395,7 @@
       "etag":"\"g2-KWSBhdhEV1DJNuuX35hICepPpOEDe4lPvnwuxvf4/driveLogItem8\"",
       "actor":{
         "callerType":"USER",
-        "email":"t~UFdK0TvVTvZ23c6QslyCy0o2MSq2DRtDjEXfTPJyyMk@acme.com",
+        "email":"p~UFdK0TvVTvZ23c6QslyCy0o2MSq2DRtDjEXfTPJyyMnKYUk8FJevl3wvFyZY0eF-@acme.com",
         "profileId":"t~dLlBuooHsoN1ZnXxOYv6PdJmitc2mWf-DeJqMrFB7Mk"
       },
       "ownerDomain":"acme.com",
@@ -422,7 +422,7 @@
             },
             {
               "name":"owner",
-              "value":"t~UFdK0TvVTvZ23c6QslyCy0o2MSq2DRtDjEXfTPJyyMk@acme.com"
+              "value":"p~UFdK0TvVTvZ23c6QslyCy0o2MSq2DRtDjEXfTPJyyMnKYUk8FJevl3wvFyZY0eF-@acme.com"
             },
             {
               "name":"destination_folder_id",
@@ -443,7 +443,7 @@
       "etag":"\"g2-KWSBhdhEV1DJNuuX35hICepPpOEDe4lPvnwuxvf4/driveLogItem9\"",
       "actor":{
         "callerType":"USER",
-        "email":"t~UFdK0TvVTvZ23c6QslyCy0o2MSq2DRtDjEXfTPJyyMk@acme.com",
+        "email":"p~UFdK0TvVTvZ23c6QslyCy0o2MSq2DRtDjEXfTPJyyMnKYUk8FJevl3wvFyZY0eF-@acme.com",
         "profileId":"t~dLlBuooHsoN1ZnXxOYv6PdJmitc2mWf-DeJqMrFB7Mk"
       },
       "ipAddress":"t~Er9_PKwcICEJbZIoWA1MAFfK0m969qrBTGE43AYnpLQ",
@@ -472,7 +472,7 @@
       "etag":"\"g2-KWSBhdhEV1DJNuuX35hICepPpOEDe4lPvnwuxvf4/driveLogItem10\"",
       "actor":{
         "callerType":"USER",
-        "email":"t~neVdqCo999p24Dylf5pUBt7MSjk3X8_rPWmdyhlspWU@acme.com",
+        "email":"p~neVdqCo999p24Dylf5pUBt7MSjk3X8_rPWmdyhlspWXRkksk1tRoO4IcGoCdPp2u@acme.com",
         "profileId":"t~oYjJvsg7AC2eBCGZZD_G90WsaVFxIYSS_wE2pXM1mIM"
       },
       "ownerDomain":"acme.com",
@@ -495,11 +495,11 @@
             },
             {
               "name":"owner",
-              "value":"t~neVdqCo999p24Dylf5pUBt7MSjk3X8_rPWmdyhlspWU@acme.com"
+              "value":"p~neVdqCo999p24Dylf5pUBt7MSjk3X8_rPWmdyhlspWXRkksk1tRoO4IcGoCdPp2u@acme.com"
             },
             {
               "name":"new_owner",
-              "value":"t~UFdK0TvVTvZ23c6QslyCy0o2MSq2DRtDjEXfTPJyyMk@acme.com"
+              "value":"p~UFdK0TvVTvZ23c6QslyCy0o2MSq2DRtDjEXfTPJyyMnKYUk8FJevl3wvFyZY0eF-@acme.com"
             },
             {
               "name":"new_owner_is_shared_drive",

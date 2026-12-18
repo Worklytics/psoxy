@@ -86,9 +86,53 @@ class GDriveLogTests extends JavaRulesTestBaseCase {
         assertUrlBlocked("https://www.googleapis.com/drive/v3/files");
     }
 
+    @SneakyThrows
+    @Test
+    void file() {
+        String endpoint = "https://www.googleapis.com/drive/v3/files/1DWuYM3ot_sAyEQqOz0xWJ9bVMSYzOmRNeBqbgtSwuK8";
+        String jsonString = asJson("file.json");
+
+        assertNotSanitized(jsonString, "alice@acme.com");
+        assertNotSanitized(jsonString, "Q3 Planning Doc", "internal planning notes", "Alice Example", "anyoneWithLink");
+
+        String sanitized = sanitizer.sanitize("GET", new URL(endpoint), jsonString);
+
+        assertPseudonymized(sanitized, "alice@acme.com");
+        assertRedacted(sanitized, "Q3 Planning Doc", "internal planning notes", "Alice Example", "anyoneWithLink");
+        // containment needed to build file -> folder -> shared drive hierarchy
+        assertNotSanitized(sanitized, "0BfolderParentIdxyz", "0ANsharedDriveId", "application/vnd.google-apps.document");
+
+        assertUrlAllowed(endpoint + "?supportsAllDrives=true&fields=id,mimeType,parents,driveId,owners");
+        assertUrlWithQueryParamsBlocked(endpoint);
+        assertUrlBlocked("https://www.googleapis.com/drive/v3/files/1DWuYM3ot_sAyEQqOz0xWJ9bVMSYzOmRNeBqbgtSwuK8/revisions");
+        assertUrlBlocked("https://www.googleapis.com/drive/v3/files/1DWuYM3ot_sAyEQqOz0xWJ9bVMSYzOmRNeBqbgtSwuK8/permissions");
+        assertUrlBlocked("https://www.googleapis.com/drive/v3/files/1DWuYM3ot_sAyEQqOz0xWJ9bVMSYzOmRNeBqbgtSwuK8/comments");
+    }
+
+    @SneakyThrows
+    @Test
+    void drive() {
+        String endpoint = "https://www.googleapis.com/drive/v3/drives/0ANsharedDriveId";
+        String jsonString = asJson("drive.json");
+
+        assertNotSanitized(jsonString, "Engineering Shared Drive");
+
+        String sanitized = sanitizer.sanitize("GET", new URL(endpoint), jsonString);
+
+        assertRedacted(sanitized, "Engineering Shared Drive");
+        assertNotSanitized(sanitized, "0ANsharedDriveId");
+
+        assertUrlAllowed(endpoint + "?fields=id,name");
+        assertUrlWithQueryParamsBlocked(endpoint);
+        assertUrlBlocked("https://www.googleapis.com/drive/v3/drives");
+    }
+
     public Stream<InvocationExample> getExamples() {
         return Stream.of(
-            InvocationExample.of("https://admin.googleapis.com/admin/reports/v1/activity/users/all/applications/drive", "drive-activities.json")
+            InvocationExample.of("https://admin.googleapis.com/admin/reports/v1/activity/users/all/applications/drive", "drive-activities.json"),
+            InvocationExample.of("https://www.googleapis.com/drive/v3/files/1DWuYM3ot_sAyEQqOz0xWJ9bVMSYzOmRNeBqbgtSwuK8", "file.json"),
+            InvocationExample.of("https://www.googleapis.com/drive/v3/files/0BfolderParentIdxyz", "folder.json"),
+            InvocationExample.of("https://www.googleapis.com/drive/v3/drives/0ANsharedDriveId", "drive.json")
         );
     }
 }
