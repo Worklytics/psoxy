@@ -2,6 +2,7 @@ package co.worklytics.psoxy.rules.google;
 
 import co.worklytics.psoxy.rules.JavaRulesTestBaseCase;
 import co.worklytics.psoxy.rules.RESTRules;
+import co.worklytics.psoxy.rules.Rules2;
 import com.avaulta.gateway.rules.transforms.HashIp;
 import lombok.Getter;
 import lombok.SneakyThrows;
@@ -14,8 +15,13 @@ import java.util.stream.Stream;
 
 class GDriveLogTests extends JavaRulesTestBaseCase {
 
-    @Getter
-    final RESTRules rulesUnderTest = PrebuiltSanitizerRules.GDRIVE_LOG;
+    @SneakyThrows
+    public RESTRules getRulesUnderTest() {
+        return yamlMapper.readValue(
+            this.getClass().getClassLoader().getResourceAsStream("sources/google-workspace/gdrive-log/gdrive-log.yaml"),
+            Rules2.class
+        );
+    }
 
     @Getter
     final RulesTestSpec rulesTestSpec = RulesTestSpec.builder()
@@ -84,6 +90,23 @@ class GDriveLogTests extends JavaRulesTestBaseCase {
         assertUrlBlocked("https://admin.googleapis.com/admin/reports/v1/activity/users/all/applications/meet");
         assertUrlBlocked("https://admin.googleapis.com/admin/reports/v1/activity/users/all/applications/chat");
         assertUrlBlocked("https://www.googleapis.com/drive/v3/files");
+    }
+
+    @SneakyThrows
+    @Test
+    void parameterAllowListIsAnchored() {
+        String endpoint = "https://admin.googleapis.com/admin/reports/v1/activity/users/all/applications/drive";
+        // names that merely contain an allowed parameter name (doc_id, target_user, ...) must still be redacted
+        String jsonString = "{\"items\":[{\"events\":[{\"name\":\"view\",\"parameters\":["
+            + "{\"name\":\"doc_id\",\"value\":\"allowed-doc-id\"},"
+            + "{\"name\":\"doc_id_label\",\"value\":\"secret-label\"},"
+            + "{\"name\":\"target_user_name\",\"value\":\"secret-name\"}"
+            + "]}]}]}";
+
+        String sanitized = sanitizer.sanitize("GET", new URL(endpoint), jsonString);
+
+        assertNotSanitized(sanitized, "allowed-doc-id");
+        assertRedacted(sanitized, "secret-label", "secret-name");
     }
 
     @SneakyThrows

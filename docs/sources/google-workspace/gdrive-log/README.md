@@ -61,4 +61,4 @@ Enable the following APIs in the GCP project where you provision the OAuth clien
 
 ---
 Google Workspace&trade; and related marks are trademarks of Google LLC.
-Worklytics&trade; is a trademark of Worklytics, Corp.
+Worklytics&trade; is a trademark of Worklytics, Co.
