@@ -56,7 +56,7 @@ If apply runs in CI and cannot take `-replace`, taint the same address and let t
 terraform taint 'module.psoxy.module.psoxy.random_password.encryption_key'
 ```
 
-**Pseudonym encryption secret.** A fresh install stores a 44-character random secret drawn from letters, digits, and the provider's default special characters. That string has more than 256 bits of entropy. The proxy still derives an AES-256 key from it with PBKDF2-HMAC-SHA256, so the cipher stays AES. An existing secret stays at whatever length it was created with, including the older 32-character value, and still decrypts pseudonyms already issued. You can also set the secret to `aes256:` followed by the standard Base64 form of exactly 32 bytes. That value is the AES-256 key itself and is not passed through PBKDF2. A 32-character password is never read that way, because the Base64 form of 32 bytes does not fit in what remains of that password.
+**Pseudonym encryption secret.** A fresh install stores a 44-character random secret drawn from letters, digits, and the provider's default special characters. That string has more than 256 bits of entropy. The proxy still derives an AES-256 key from it with PBKDF2-HMAC-SHA256, the same way it derives a key from the older 32-character secret. An existing secret stays at whatever length it was created with and still decrypts pseudonyms already issued.
 
 **External API load balancer, self-signed certificate.** When no domain is set, a new install generates an RSA-3072 key. An existing key is left at the size it was created with. A deployment that sets a domain uses a Google-managed Certificate Manager certificate. Certificate Manager chooses that leaf key. These modules do not record its algorithm.
 
