@@ -43,10 +43,11 @@ import lombok.extern.java.Log;
  * instead of this strategy. This class remains for the legacy {@code service_account_key} path
  * (downloaded JSON in the secret store, common on AWS Lambda).
  *
- * <p>A downloaded JSON key logs once when its size is not quantum-ready (RSA below 3072 bits, or
- * a curve other than P-384). The migration path is {@link GcpIamSignJwtAuthStrategy}: IAM
- * {@code signJwt} does not take an algorithm, and we expect Google to move the managed key to
- * RSA-3072, P-384, or ML-DSA. Application-default credentials, used when
+ * <p>A downloaded JSON key logs once when it is a smaller classical size (RSA below 3072 bits,
+ * or a curve other than P-384). RSA and ECDSA are not quantum-resistant at any size. The
+ * migration path is {@link GcpIamSignJwtAuthStrategy}: IAM {@code signJwt} does not take an
+ * algorithm, so there is no stronger choice on that API today. Application-default credentials,
+ * used when
  * {@link ConfigProperty#SERVICE_ACCOUNT_KEY} is unset, do not log this warning.
  *
  * @see GcpIamSignJwtAuthStrategy keyless DWD via IAM {@code signJwt}

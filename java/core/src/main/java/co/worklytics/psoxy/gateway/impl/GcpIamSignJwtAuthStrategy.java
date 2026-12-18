@@ -75,9 +75,9 @@ import lombok.extern.java.Log;
  * </ul>
  *
  * <p>{@code signJwt} does not accept an algorithm or a key size. Google signs with the service
- * account's managed key. This class leaves that choice to Google and expects Google to move the
- * managed key to RSA-3072, P-384, or ML-DSA. It does not log a quantum-readiness warning: customers
- * cannot select the key from this strategy, and it is the supported way to avoid a downloaded key.
+ * account's managed key. RSA and ECDSA are not quantum-resistant at any size. This class does
+ * not warn, because customers cannot select the key here and there is no stronger choice on
+ * this API today. It is the supported way to avoid a downloaded key.
  *
  * @see GoogleCloudPlatformServiceAccountKeyAuthStrategy key-based DWD (createDelegated)
  * @see <a href="https://knowledge.workspace.google.com/admin/apps/domain-wide-delegation-best-practices">Workspace DWD best practices</a>

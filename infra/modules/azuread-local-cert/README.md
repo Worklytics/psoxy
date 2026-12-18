@@ -6,8 +6,10 @@ for the preferred alternative.
 
 `local-cert.sh` and `local-cert-standalone.sh` generate an RSA-3072 key
 (`openssl req -newkey rsa:3072`). The proxy signs the client assertion as RS256 unless
-`CLIENT_ASSERTION_ALGORITHM` is set to `PS384` or `RS384`. RS256 still logs once per instance as
-not quantum-ready. This module stays deprecated in favor of `azuread-federated-credentials`.
+`CLIENT_ASSERTION_ALGORITHM` is set to `PS384` or `RS384`. RSA and ECDSA are not
+quantum-resistant at any size. RS256 is the smaller classical algorithm and still logs once
+per instance. RSA-3072 with `PS384` or `RS384` is a larger classical signature, not a
+quantum-resistant one. This module stays deprecated in favor of `azuread-federated-credentials`.
 
 NOTE: this module is named 'azuread-*' because it uses the HashiCorp 'azuread' Terraform provider;
 the provider itself retains its original name as a convention and to avoid breaking changes for

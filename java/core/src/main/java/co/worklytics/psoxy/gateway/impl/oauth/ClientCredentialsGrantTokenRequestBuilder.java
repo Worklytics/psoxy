@@ -62,9 +62,10 @@ import lombok.extern.java.Log;
  * selects the JOSE {@code alg} when set. When it is unset, an EC private key's curve selects
  * {@code ES256}, {@code ES384}, or {@code ES512}. An RSA private key does not carry a hash
  * algorithm, and the certificate signature algorithm is not read, so the alg stays
- * {@code RS256}. An instance logs once when that alg or key size is deprecated as not
- * quantum-ready (RSA below 3072 bits, a curve other than P-384, or {@code RS256} /
- * {@code PS256} / {@code ES256}). The {@code client_secret} flow does not sign an assertion.
+ * {@code RS256}. An instance logs once for a smaller classical size (RSA below 3072 bits, a
+ * curve other than P-384, or {@code RS256} / {@code PS256} / {@code ES256}). RSA and ECDSA
+ * are not quantum-resistant at any size. The {@code client_secret} flow does not sign an
+ * assertion.
  */
 @Log
 @NoArgsConstructor(onConstructor_ = @Inject)

@@ -25,11 +25,12 @@ KEY_FILE_PKCS8=$3_key_pkcs8_${RAND_ID}.pem
 CERT_FILE=$3_cert_${RAND_ID}.pem
 
 # RSA-3072. The proxy signs client assertions as RS256 unless CLIENT_ASSERTION_ALGORITHM
-# is PS384 or RS384. This script stays deprecated in favor of azuread-federated-credentials.
+# is PS384 or RS384. RSA and ECDSA are not quantum-resistant at any size. This script stays
+# deprecated in favor of azuread-federated-credentials.
 openssl req -x509 -newkey rsa:3072 -subj "${SUBJECT}" -keyout $KEY_FILE -out $CERT_FILE -days $TTL -nodes >/dev/null 2>&1
 openssl pkcs8 -nocrypt -in $KEY_FILE  -inform PEM -topk8 -outform PEM -out $KEY_FILE_PKCS8 >/dev/null 2>&1
 if [ -f "$CERT_FILE" ]; then
-  printf "${WARN}Generated certificate is RSA-3072. The proxy signs client assertions as RS256 unless CLIENT_ASSERTION_ALGORITHM is PS384 or RS384. RS256 is not quantum-ready. This script stays deprecated; use azuread-federated-credentials.${NC}\n"
+  printf "${WARN}Generated certificate is RSA-3072. The proxy signs client assertions as RS256 unless CLIENT_ASSERTION_ALGORITHM is PS384 or RS384. RSA and ECDSA are not quantum-resistant at any size. RS256 is the smaller classical algorithm. RSA-3072 with PS384 or RS384 is a larger classical signature, not a quantum-resistant one. This script stays deprecated; use azuread-federated-credentials.${NC}\n"
 fi
 
 FINGERPRINT_RESULT_RAW=`openssl x509 -in $CERT_FILE -noout -fingerprint -sha1`

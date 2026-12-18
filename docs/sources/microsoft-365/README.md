@@ -267,7 +267,7 @@ reasons, since Microsoft released support for
 [federated credentials](https://learn.microsoft.com/en-us/graph/api/resources/federatedidentitycredentials-overview?view=graph-rest-1.0)
 in ~Sept 2022. See our module `azuread-federated-credentials` for preferred alternative.
 
-This certificate path is deprecated because Microsoft Entra federated credentials replaced it. The scripts now generate an RSA-3072 key (`openssl req -newkey rsa:3072`). The proxy still signs the client assertion as RS256 unless `CLIENT_ASSERTION_ALGORITHM` is `PS384` or `RS384` (or `ES384` for a P-384 key you supply). RS256, and any RSA modulus below 3072 bits, logs once per instance as not quantum-ready. Federated identity credentials remain the supported authentication mechanism.
+This certificate path is deprecated because Microsoft Entra federated credentials replaced it. The scripts now generate an RSA-3072 key (`openssl req -newkey rsa:3072`). The proxy still signs the client assertion as RS256 unless `CLIENT_ASSERTION_ALGORITHM` is `PS384` or `RS384` (or `ES384` for a P-384 key you supply). RSA and ECDSA are not quantum-resistant at any size. RS256, and any RSA modulus below 3072 bits, logs once per instance as the smaller classical choice. `PS384` or `RS384` with RSA-3072 is a larger classical signature, not a quantum-resistant one. These token endpoints do not accept ML-DSA today. Federated identity credentials remain the supported authentication mechanism.
 
 Psoxy's terraform modules create certificates on your machine, and deploy these to Azure and the
 keys to your AWS/GCP host environment. This all works via APIs.

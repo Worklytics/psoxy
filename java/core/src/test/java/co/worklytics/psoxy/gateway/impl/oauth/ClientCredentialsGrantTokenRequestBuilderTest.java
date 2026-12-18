@@ -425,7 +425,7 @@ class ClientCredentialsGrantTokenRequestBuilderTest {
             public void publish(LogRecord record) {
                 if (record.getLevel().intValue() >= Level.WARNING.intValue()
                     && record.getMessage() != null
-                    && record.getMessage().contains("not quantum-ready")) {
+                    && record.getMessage().contains("not quantum-resistant")) {
                     warnings.add(record.getMessage());
                 }
             }

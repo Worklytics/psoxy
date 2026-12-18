@@ -9,56 +9,70 @@ import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 
 /**
- * Decides which key sizes and signature algorithms are deprecated as not quantum-ready.
+ * Decides when a signature size or algorithm should log.
  *
- * <p>RSA-3072 or larger, NIST P-384, and ML-DSA are quantum-ready. RSA moduli below 3072 bits,
- * any other curve, and the JOSE algorithms {@code RS256}, {@code PS256}, and {@code ES256} are
- * not. This class reads the size from a {@link PrivateKey} the caller already holds. It does
- * not parse PEM, generate keys, or sign.
+ * <p>RSA and ECDSA are not quantum-resistant at any size. Shor's algorithm breaks them.
+ * ML-DSA is a post-quantum signature. This proxy cannot sign it yet, and these token
+ * endpoints do not accept it, so there is no quantum-resistant alternative on these paths
+ * today. RSA-3072 or larger and NIST P-384 are larger classical sizes. {@code RS384},
+ * {@code RS512}, {@code PS384}, {@code PS512}, and {@code ES384} are larger classical
+ * hashes. None of those is quantum-resistant. This class reads the size from a
+ * {@link PrivateKey} the caller already holds. It does not parse PEM, generate keys, or sign.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class QuantumReadinessWarnings {
 
-    static final int RSA_QUANTUM_READY_BITS = 3072;
-    static final int EC_QUANTUM_READY_FIELD_BITS = 384;
+    static final int RSA_CLASSICAL_BAR_BITS = 3072;
+    static final int EC_CLASSICAL_BAR_FIELD_BITS = 384;
+
+    private static final String NOT_QUANTUM_RESISTANT =
+        "RSA and ECDSA are not quantum-resistant at any size. "
+            + "ML-DSA is a post-quantum signature, and these peers do not accept it today, "
+            + "so there is no quantum-resistant alternative on this path. ";
 
     /**
-     * Warning for an OAuth client assertion, or empty when the alg and key are quantum-ready.
+     * Warning for an OAuth client assertion, or empty when the key and hash are already at the
+     * larger classical size. That empty result is not a quantum-resistance claim.
      *
      * <p>When {@code peerRequiresRs256} is true (GitHub App JWTs), this returns empty. RS256 is
-     * the only algorithm GitHub accepts, and GitHub generates the App private key, so the
-     * connector is not deprecated and does not warn yet.
+     * the only algorithm GitHub accepts, and GitHub generates the App private key, so there is
+     * no stronger alternative today and the connector does not warn.
      */
     public static Optional<String> clientAssertion(String joseAlg, PrivateKey privateKey,
                                                    boolean peerRequiresRs256) {
         if (peerRequiresRs256) {
             return Optional.empty();
         }
-        if (isQuantumReadyKey(privateKey) && isQuantumReadyAlgorithm(joseAlg)) {
+        if (meetsClassicalBar(privateKey) && usesLargerClassicalHash(joseAlg)) {
             return Optional.empty();
         }
         return Optional.of(
             "OAuth client assertion uses " + joseAlg + " with private key "
                 + describePrivateKey(privateKey)
-                + ". RSA moduli below " + RSA_QUANTUM_READY_BITS
-                + " bits, curves other than P-384, and algorithms RS256, PS256, and ES256 are not quantum-ready. "
-                + "Set CLIENT_ASSERTION_ALGORITHM to PS384 or RS384 with an RSA-3072 key, or to ES384 with a P-384 key.");
+                + ". " + NOT_QUANTUM_RESISTANT
+                + "RSA moduli below " + RSA_CLASSICAL_BAR_BITS
+                + " bits, curves other than P-384, and algorithms RS256, PS256, and ES256 are the smaller classical choices. "
+                + "PS384 or RS384 with an RSA-3072 key, or ES384 with a P-384 key, is a larger classical signature, not a quantum-resistant one. "
+                + "Set CLIENT_ASSERTION_ALGORITHM when the peer accepts that larger classical signature.");
     }
 
     /**
      * Warning for a downloaded GCP service-account JSON key, or empty when that key is already
-     * RSA-3072 or larger, P-384, or ML-DSA.
+     * RSA-3072 or larger, P-384, or ML-DSA. An empty result for RSA-3072 or P-384 is a larger
+     * classical key, not a quantum-resistant one.
      */
     public static Optional<String> gcpDownloadedServiceAccountKey(PrivateKey privateKey) {
-        if (isQuantumReadyKey(privateKey)) {
+        if (meetsClassicalBar(privateKey)) {
             return Optional.empty();
         }
         return Optional.of(
             "Downloaded GCP service-account key is " + describePrivateKey(privateKey)
-                + ", which is not quantum-ready. RSA moduli below " + RSA_QUANTUM_READY_BITS
-                + " bits and curves other than P-384 cause this warning. "
+                + ". " + NOT_QUANTUM_RESISTANT
+                + "RSA moduli below " + RSA_CLASSICAL_BAR_BITS
+                + " bits and curves other than P-384 are the smaller classical sizes that cause this warning. "
+                + "RSA-3072 and P-384 are larger classical keys, not quantum-resistant ones. "
                 + "Use workload_identity_federation (IAM signJwt) instead of SERVICE_ACCOUNT_KEY. "
-                + "signJwt does not take an algorithm; Google signs with the service account's managed key, and we expect Google to move that key to RSA-3072, P-384, or ML-DSA.");
+                + "signJwt does not take an algorithm. Google signs with the service account's managed key, and there is no stronger choice on that API today.");
     }
 
     /**
@@ -81,13 +95,18 @@ public final class QuantumReadinessWarnings {
         return privateKey.getAlgorithm();
     }
 
-    static boolean isQuantumReadyKey(PrivateKey privateKey) {
+    /**
+     * RSA-3072 or larger, P-384, or a key whose algorithm name contains ML-DSA. True for an
+     * RSA or EC key means a larger classical size, not a quantum-resistant key. RSA and ECDSA
+     * are not quantum-resistant at any size. ML-DSA is a post-quantum signature.
+     */
+    static boolean meetsClassicalBar(PrivateKey privateKey) {
         if (privateKey instanceof RSAPrivateKey rsaPrivateKey) {
-            return rsaPrivateKey.getModulus().bitLength() >= RSA_QUANTUM_READY_BITS;
+            return rsaPrivateKey.getModulus().bitLength() >= RSA_CLASSICAL_BAR_BITS;
         }
         if (privateKey instanceof ECPrivateKey ecPrivateKey) {
             Integer fieldSize = ecFieldSize(ecPrivateKey);
-            return fieldSize != null && fieldSize == EC_QUANTUM_READY_FIELD_BITS;
+            return fieldSize != null && fieldSize == EC_CLASSICAL_BAR_FIELD_BITS;
         }
         if (privateKey == null || privateKey.getAlgorithm() == null) {
             return false;
@@ -104,7 +123,10 @@ public final class QuantumReadinessWarnings {
         return privateKey.getParams().getCurve().getField().getFieldSize();
     }
 
-    static boolean isQuantumReadyAlgorithm(String joseAlg) {
+    /**
+     * Larger classical hash. True does not mean the algorithm is quantum-resistant.
+     */
+    static boolean usesLargerClassicalHash(String joseAlg) {
         return switch (joseAlg) {
             case "RS384", "RS512", "PS384", "PS512", "ES384" -> true;
             default -> false;

@@ -205,7 +205,7 @@ class GcpIamSignJwtAuthStrategyTest {
         Handler handler = new Handler() {
             @Override
             public void publish(LogRecord record) {
-                if (record.getMessage() != null && record.getMessage().contains("not quantum-ready")) {
+                if (record.getMessage() != null && record.getMessage().contains("not quantum-resistant")) {
                     warnings.add(record.getMessage());
                 }
             }

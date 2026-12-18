@@ -47,7 +47,7 @@ class QuantumReadinessWarningsTest {
         assertTrue(message.isPresent());
         assertTrue(message.get().contains("RS256"));
         assertTrue(message.get().contains("RSA-2048"));
-        assertTrue(message.get().contains("not quantum-ready"));
+        assertTrue(message.get().contains("not quantum-resistant"));
         assertTrue(message.get().contains("CLIENT_ASSERTION_ALGORITHM"));
         assertFalse(message.get().contains("BEGIN"));
     }
@@ -79,7 +79,7 @@ class QuantumReadinessWarningsTest {
         assertTrue(small.isPresent());
         assertTrue(small.get().contains("RSA-2048"));
         assertTrue(small.get().contains("workload_identity_federation"));
-        assertTrue(small.get().contains("not quantum-ready"));
+        assertTrue(small.get().contains("not quantum-resistant"));
 
         assertTrue(QuantumReadinessWarnings.gcpDownloadedServiceAccountKey(p256).isPresent());
         assertTrue(QuantumReadinessWarnings.gcpDownloadedServiceAccountKey(rsa3072).isEmpty());

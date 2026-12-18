@@ -27,7 +27,8 @@ import java.util.Set;
  * <p>GitHub's certificate grant signs the bearer JWT through
  * {@link ClientCredentialsGrantTokenRequestBuilder#buildJwtAssertion}. GitHub requires
  * {@code RS256} and generates the App private key, so {@code CLIENT_ASSERTION_ALGORITHM} must
- * stay unset. That is the only option for a GitHub App, so this connector does not warn.
+ * stay unset. RSA and ECDSA are not quantum-resistant at any size. RS256 is the only algorithm
+ * GitHub accepts, so there is no stronger alternative today and this connector does not warn.
  */
 @NoArgsConstructor(onConstructor_ = @Inject)
 public class CertificateGrantTokenRequestBuilder
