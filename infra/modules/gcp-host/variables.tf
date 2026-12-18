@@ -257,7 +257,7 @@ variable "bulk_connectors" {
     input_bucket_name     = optional(string) # allow override of default bucket name
     sanitized_bucket_name = optional(string) # allow override of default bucket name
     rules = optional(object({
-      pseudonymFormat                = optional(string)
+      pseudonymFormat                = optional(string, "URL_SAFE_TOKEN") # match aws-proxy-bulk default; otherwise proxy falls back to legacy JSON
       columnsToRedact                = optional(list(string), [])
       columnsToInclude               = optional(list(string), null)
       columnsToPseudonymize          = optional(list(string), [])

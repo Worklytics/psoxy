@@ -5,6 +5,10 @@ in each release's notes.
 
 Changes to be including in future/planned release notes will be added here.
 
+## [0.7.5]
+
+- `gcp` bulk connectors: `rules.pseudonymFormat` now defaults to `URL_SAFE_TOKEN`, as on AWS. Previously, built-in bulk connectors defined by `rules` (eg, `hris`, `survey`, `badge`) on GCP left it unset, so the proxy fell back to legacy `JSON` pseudonyms (`{"hash":"..."}`), while the same connectors on AWS emitted `URL_SAFE_TOKEN` (`t~...`). Treated as a bug fix. GCP deployments of these connectors will emit `URL_SAFE_TOKEN` pseudonyms after upgrade; the hash is unchanged, only its encoding. To keep the legacy format, set `pseudonymFormat = "JSON"` explicitly in the connector's rules.
+
 ## [0.7.4]
 
 - bulk (`RecordRules`): optional `PARALLEL_PROCESSING_THREADS` (positive integer, max `128`) for ordered parallel sanitization within a single file; Terraform bulk connectors accept `parallel_processing_threads` and set `BULK_PROCESSING_TIMEOUT_SECONDS` from the connector execution timeout (deprecated env aliases `PARALLEL_RECORD_PROCESSING_THREADS` / `PARALLEL_RECORD_PROCESSING=true`). Logs a warning when set but matched rules are not `RecordRules`. Parallel workers share one genMetadata token scope for object metadata.
