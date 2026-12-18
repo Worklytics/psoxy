@@ -31,6 +31,7 @@ endpoints:
           - "$.usageEvents[*].serviceAccountId"
           - "$.usageEvents[*].serviceAccountName"
           - "$.usageEvents[*].prAuthor"
+          - "$.usageEvents[*].projectName"
     responseSchema:
       type: "object"
       properties:
@@ -208,6 +209,12 @@ definitions:
         type: "string"
       prNumber:
         type: "integer"
+      product:
+        type: "string"
+      projectId:
+        type: "string"
+      projectName:
+        type: "string"
       repo:
         type: "string"
       requestsCosts:

@@ -32,6 +32,20 @@
       "filename": "quarterly_report.pdf",
       "claude_file_id": "claude_file_fgh789",
       "claude_chat_id": "claude_chat_cde345"
+    },
+    {
+      "id": "activity_ghi789",
+      "created_at": "2025-06-07T10:11:12Z",
+      "organization_id": "org_abc123",
+      "organization_uuid": "abcdef0123-4567-89ab-cdef-0123456789ab",
+      "actor": {
+        "type": "api_actor",
+        "api_key_id": "apikey_01Rj2N8SVvo6BePZj99NhmiT",
+        "api_key_name": "alice-compliance-export",
+        "ip_address": "192.0.2.35",
+        "user_agent": "python-requests/2.32.3"
+      },
+      "type": "compliance_api_accessed"
     }
   ],
   "has_more": true,

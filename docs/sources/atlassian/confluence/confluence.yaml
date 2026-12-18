@@ -1,392 +1,382 @@
 ---
 endpoints:
-  - pathTemplate: "/ex/confluence/{cloudId}/wiki/api/{version}/attachments/{pageId}/versions"
-    allowedQueryParams:
-      - "limit"
-      - "cursor"
-      - "sort"
-    transforms:
-      - !<pseudonymize>
-        jsonPaths:
-          - "$.results[*].authorId"
-        encoding: "URL_SAFE_TOKEN"
-      - !<redact>
-        jsonPaths:
-          - "$.results[*]..body"
-      - !<textDigest>
-        jsonPaths:
-          - "$.results[*].message"
-          - "$.results[*].title"
-    responseSchema:
-      type: "object"
-      properties:
-        _links:
-          $ref: "#/definitions/Links"
-        limit:
-          type: "integer"
-        results:
-          type: "array"
-          items:
-            $ref: "#/definitions/Version"
-        size:
-          type: "integer"
-        start:
-          type: "integer"
-  - pathTemplate: "/ex/confluence/{cloudId}/wiki/api/{version}/blogposts/{blogpostId}/versions"
-    allowedQueryParams:
-      - "limit"
-      - "cursor"
-      - "sort"
-    transforms:
-      - !<pseudonymize>
-        jsonPaths:
-          - "$.results[*].authorId"
-        encoding: "URL_SAFE_TOKEN"
-      - !<redact>
-        jsonPaths:
-          - "$.results[*]..body"
-      - !<textDigest>
-        jsonPaths:
-          - "$.results[*].message"
-          - "$.results[*].title"
-    responseSchema:
-      type: "object"
-      properties:
-        _links:
-          $ref: "#/definitions/Links"
-        limit:
-          type: "integer"
-        results:
-          type: "array"
-          items:
-            $ref: "#/definitions/Version"
-        size:
-          type: "integer"
-        start:
-          type: "integer"
-  - pathTemplate: "/ex/confluence/{cloudId}/wiki/api/{version}/custom-content/{customContentId}/versions"
-    allowedQueryParams:
-      - "limit"
-      - "cursor"
-      - "sort"
-    transforms:
-      - !<pseudonymize>
-        jsonPaths:
-          - "$.results[*].authorId"
-        encoding: "URL_SAFE_TOKEN"
-      - !<redact>
-        jsonPaths:
-          - "$.results[*]..body"
-          - "$._links.base"
-          - "$._links.context"
-          - "$._links.self"
-      - !<textDigest>
-        jsonPaths:
-          - "$.results[*].message"
-          - "$.results[*].title"
-    responseSchema:
-      type: "object"
-      properties:
-        _links:
-          $ref: "#/definitions/Links"
-        limit:
-          type: "integer"
-        results:
-          type: "array"
-          items:
-            $ref: "#/definitions/Version"
-        size:
-          type: "integer"
-        start:
-          type: "integer"
-  - pathTemplate: "/ex/confluence/{cloudId}/wiki/api/{version}/footer-comments/{commentId}/versions"
-    allowedQueryParams:
-      - "limit"
-      - "cursor"
-      - "sort"
-    transforms:
-      - !<pseudonymize>
-        jsonPaths:
-          - "$.results[*].authorId"
-        encoding: "URL_SAFE_TOKEN"
-      - !<redact>
-        jsonPaths:
-          - "$.results[*]..body"
-      - !<textDigest>
-        jsonPaths:
-          - "$.results[*].message"
-          - "$.results[*].title"
-    responseSchema:
-      type: "object"
-      properties:
-        _links:
-          $ref: "#/definitions/Links"
-        limit:
-          type: "integer"
-        results:
-          type: "array"
-          items:
-            $ref: "#/definitions/Version"
-        size:
-          type: "integer"
-        start:
-          type: "integer"
-  - pathTemplate: "/ex/confluence/{cloudId}/wiki/api/{version}/inline-comments/{commentId}/versions"
-    allowedQueryParams:
-      - "limit"
-      - "cursor"
-      - "sort"
-    transforms:
-      - !<pseudonymize>
-        jsonPaths:
-          - "$.results[*].authorId"
-        encoding: "URL_SAFE_TOKEN"
-      - !<redact>
-        jsonPaths:
-          - "$.results[*]..body"
-      - !<textDigest>
-        jsonPaths:
-          - "$.results[*].message"
-          - "$.results[*].title"
-    responseSchema:
-      type: "object"
-      properties:
-        _links:
-          $ref: "#/definitions/Links"
-        limit:
-          type: "integer"
-        results:
-          type: "array"
-          items:
-            $ref: "#/definitions/Version"
-        size:
-          type: "integer"
-        start:
-          type: "integer"
-  - pathTemplate: "/ex/confluence/{cloudId}/wiki/api/{version}/pages/{pageId}/versions"
-    allowedQueryParams:
-      - "limit"
-      - "cursor"
-      - "sort"
-    transforms:
-      - !<pseudonymize>
-        jsonPaths:
-          - "$.results[*].authorId"
-        encoding: "URL_SAFE_TOKEN"
-      - !<redact>
-        jsonPaths:
-          - "$.results[*]..body"
-      - !<textDigest>
-        jsonPaths:
-          - "$.results[*].message"
-          - "$.results[*].title"
-    responseSchema:
-      type: "object"
-      properties:
-        _links:
-          $ref: "#/definitions/Links"
-        limit:
-          type: "integer"
-        results:
-          type: "array"
-          items:
-            $ref: "#/definitions/Version"
-        size:
-          type: "integer"
-        start:
-          type: "integer"
-  - pathTemplate: "/ex/confluence/{cloudId}/wiki/api/{version}/spaces"
-    allowedQueryParams:
-      - "limit"
-      - "cursor"
-      - "type"
-    transforms:
-      - !<pseudonymize>
-        jsonPaths:
-          - "$.results[*].authorId"
-          - "$.results[*].spaceOwnerId"
-        encoding: "URL_SAFE_TOKEN"
-      - !<redact>
-        jsonPaths:
-          - "$.results[*].name"
-          - "$._links.base"
-          - "$._links.context"
-          - "$._links.self"
-      - !<textDigest>
-        jsonPaths:
-          - "$.results[*].description"
-    responseSchema:
-      type: "object"
-      properties:
-        _links:
-          $ref: "#/definitions/Links"
-        limit:
-          type: "integer"
-        results:
-          type: "array"
-          items:
-            $ref: "#/definitions/Space"
-        size:
-          type: "integer"
-        start:
-          type: "integer"
-  - pathTemplate: "/ex/confluence/{cloudId}/wiki/api/{version}/tasks"
-    allowedQueryParams:
-      - "limit"
-      - "cursor"
-      - "created-at-from"
-      - "created-at-to"
-      - "completed-at-from"
-      - "completed-at-to"
-    transforms:
-      - !<pseudonymize>
-        jsonPaths:
-          - "$.results[*].assignedTo"
-          - "$.results[*].completedBy"
-          - "$.results[*].createdBy"
-        encoding: "URL_SAFE_TOKEN"
-      - !<redact>
-        jsonPaths:
-          - "$.results[*]..body"
-          - "$._links.base"
-          - "$._links.context"
-          - "$._links.self"
-    responseSchema:
-      type: "object"
-      properties:
-        _links:
-          $ref: "#/definitions/Links"
-        limit:
-          type: "integer"
-        results:
-          type: "array"
-          items:
-            $ref: "#/definitions/Task"
-        size:
-          type: "integer"
-        start:
-          type: "integer"
-  - pathTemplate: "/ex/confluence/{cloudId}/wiki/rest/api/content/search"
-    allowedQueryParams:
-      - "next"
-      - "cql"
-      - "expand"
-      - "limit"
-      - "cursor"
-      - "includeArchivedSpaces"
-      - "start"
-      - "excerpt"
-    transforms:
-      - !<pseudonymize>
-        jsonPaths:
-          - "$.results[*]..accountId"
-          - "$.results[*]..email"
-        encoding: "URL_SAFE_TOKEN"
-      - !<redact>
-        jsonPaths:
-          - "$.results[*]..ari"
-          - "$.results[*]..displayName"
-          - "$.results[*]..publicName"
-          - "$.results[*]..profilePicture"
-          - "$.results[*]..base64EncodedAri"
-          - "$.results[*]..macroRenderedOutput"
-          - "$.results[*].._expandable"
-          - "$.results[*].._links"
-          - "$.results[*]..webui"
-          - "$.results[*]..self"
-          - "$.results[*]..download"
-          - "$._links.base"
-          - "$._links.context"
-          - "$._links.prev"
-          - "$._links.self"
-      - !<textDigest>
-        jsonPaths:
-          - "$.results[*]..title"
-          - "$.results[*]..message"
-          - "$.results[*].body.atlas_doc_format.value"
-    responseSchema:
-      type: "object"
-      properties:
-        _links:
-          $ref: "#/definitions/Links"
-        limit:
-          type: "integer"
-        results:
-          type: "array"
-          items:
-            $ref: "#/definitions/ContentItem"
-        size:
-          type: "integer"
-        start:
-          type: "integer"
-  - pathTemplate: "/ex/confluence/{cloudId}/wiki/rest/api/group"
-    allowedQueryParams:
-      - "next"
-      - "limit"
-      - "start"
-    transforms:
-      - !<redact>
-        jsonPaths:
-          - "$..name"
-          - "$._links.base"
-          - "$._links.context"
-          - "$._links.prev"
-          - "$._links.self"
-    responseSchema:
-      type: "object"
-      properties:
-        _links:
-          $ref: "#/definitions/Links"
-        limit:
-          type: "integer"
-        results:
-          type: "array"
-          items:
-            $ref: "#/definitions/Group"
-        size:
-          type: "integer"
-        start:
-          type: "integer"
-  - pathTemplate: "/ex/confluence/{cloudId}/wiki/rest/api/group/{groupId}/membersByGroupId"
-    allowedQueryParams:
-      - "next"
-      - "limit"
-      - "start"
-    transforms:
-      - !<pseudonymize>
-        jsonPaths:
-          - "$.results[*].accountId"
-          - "$.results[*].email"
-        encoding: "URL_SAFE_TOKEN"
-      - !<redact>
-        jsonPaths:
-          - "$.results[*].displayName"
-          - "$.results[*].profilePicture"
-          - "$.results[*].publicName"
-          - "$._links.base"
-          - "$._links.context"
-          - "$._links.self"
-    responseSchema:
-      type: "object"
-      properties:
-        _links:
-          $ref: "#/definitions/Links"
-        limit:
-          type: "integer"
-        results:
-          type: "array"
-          items:
-            $ref: "#/definitions/GroupMember"
-        size:
-          type: "integer"
-        start:
-          type: "integer"
-  - pathTemplate: "/oauth/token/accessible-resources"
-    allowedQueryParams: []
-    responseSchema:
-      type: "array"
-      items:
-        $ref: "#/definitions/AccessibleResource"
+- pathTemplate: "/ex/confluence/{cloudId}/wiki/api/{version}/attachments/{pageId}/versions"
+  allowedQueryParams:
+  - "limit"
+  - "cursor"
+  - "sort"
+  transforms:
+  - !<pseudonymize>
+    jsonPaths:
+    - "$.results[*].authorId"
+  - !<redact>
+    jsonPaths:
+    - "$.results[*]..body"
+  - !<textDigest>
+    jsonPaths:
+    - "$.results[*].message"
+    - "$.results[*].title"
+  responseSchema:
+    type: "object"
+    properties:
+      _links:
+        $ref: "#/definitions/Links"
+      limit:
+        type: "integer"
+      results:
+        type: "array"
+        items:
+          $ref: "#/definitions/Version"
+      size:
+        type: "integer"
+      start:
+        type: "integer"
+- pathTemplate: "/ex/confluence/{cloudId}/wiki/api/{version}/blogposts/{blogpostId}/versions"
+  allowedQueryParams:
+  - "limit"
+  - "cursor"
+  - "sort"
+  transforms:
+  - !<pseudonymize>
+    jsonPaths:
+    - "$.results[*].authorId"
+  - !<redact>
+    jsonPaths:
+    - "$.results[*]..body"
+  - !<textDigest>
+    jsonPaths:
+    - "$.results[*].message"
+    - "$.results[*].title"
+  responseSchema:
+    type: "object"
+    properties:
+      _links:
+        $ref: "#/definitions/Links"
+      limit:
+        type: "integer"
+      results:
+        type: "array"
+        items:
+          $ref: "#/definitions/Version"
+      size:
+        type: "integer"
+      start:
+        type: "integer"
+- pathTemplate: "/ex/confluence/{cloudId}/wiki/api/{version}/custom-content/{customContentId}/versions"
+  allowedQueryParams:
+  - "limit"
+  - "cursor"
+  - "sort"
+  transforms:
+  - !<pseudonymize>
+    jsonPaths:
+    - "$.results[*].authorId"
+  - !<redact>
+    jsonPaths:
+    - "$.results[*]..body"
+    - "$._links.base"
+    - "$._links.context"
+    - "$._links.self"
+  - !<textDigest>
+    jsonPaths:
+    - "$.results[*].message"
+    - "$.results[*].title"
+  responseSchema:
+    type: "object"
+    properties:
+      _links:
+        $ref: "#/definitions/Links"
+      limit:
+        type: "integer"
+      results:
+        type: "array"
+        items:
+          $ref: "#/definitions/Version"
+      size:
+        type: "integer"
+      start:
+        type: "integer"
+- pathTemplate: "/ex/confluence/{cloudId}/wiki/api/{version}/footer-comments/{commentId}/versions"
+  allowedQueryParams:
+  - "limit"
+  - "cursor"
+  - "sort"
+  transforms:
+  - !<pseudonymize>
+    jsonPaths:
+    - "$.results[*].authorId"
+  - !<redact>
+    jsonPaths:
+    - "$.results[*]..body"
+  - !<textDigest>
+    jsonPaths:
+    - "$.results[*].message"
+    - "$.results[*].title"
+  responseSchema:
+    type: "object"
+    properties:
+      _links:
+        $ref: "#/definitions/Links"
+      limit:
+        type: "integer"
+      results:
+        type: "array"
+        items:
+          $ref: "#/definitions/Version"
+      size:
+        type: "integer"
+      start:
+        type: "integer"
+- pathTemplate: "/ex/confluence/{cloudId}/wiki/api/{version}/inline-comments/{commentId}/versions"
+  allowedQueryParams:
+  - "limit"
+  - "cursor"
+  - "sort"
+  transforms:
+  - !<pseudonymize>
+    jsonPaths:
+    - "$.results[*].authorId"
+  - !<redact>
+    jsonPaths:
+    - "$.results[*]..body"
+  - !<textDigest>
+    jsonPaths:
+    - "$.results[*].message"
+    - "$.results[*].title"
+  responseSchema:
+    type: "object"
+    properties:
+      _links:
+        $ref: "#/definitions/Links"
+      limit:
+        type: "integer"
+      results:
+        type: "array"
+        items:
+          $ref: "#/definitions/Version"
+      size:
+        type: "integer"
+      start:
+        type: "integer"
+- pathTemplate: "/ex/confluence/{cloudId}/wiki/api/{version}/pages/{pageId}/versions"
+  allowedQueryParams:
+  - "limit"
+  - "cursor"
+  - "sort"
+  transforms:
+  - !<pseudonymize>
+    jsonPaths:
+    - "$.results[*].authorId"
+  - !<redact>
+    jsonPaths:
+    - "$.results[*]..body"
+  - !<textDigest>
+    jsonPaths:
+    - "$.results[*].message"
+    - "$.results[*].title"
+  responseSchema:
+    type: "object"
+    properties:
+      _links:
+        $ref: "#/definitions/Links"
+      limit:
+        type: "integer"
+      results:
+        type: "array"
+        items:
+          $ref: "#/definitions/Version"
+      size:
+        type: "integer"
+      start:
+        type: "integer"
+- pathTemplate: "/ex/confluence/{cloudId}/wiki/api/{version}/spaces"
+  allowedQueryParams:
+  - "limit"
+  - "cursor"
+  - "type"
+  transforms:
+  - !<pseudonymize>
+    jsonPaths:
+    - "$.results[*].authorId"
+    - "$.results[*].spaceOwnerId"
+  - !<redact>
+    jsonPaths:
+    - "$.results[*].name"
+    - "$._links.base"
+    - "$._links.context"
+    - "$._links.self"
+  - !<textDigest>
+    jsonPaths:
+    - "$.results[*].description"
+  responseSchema:
+    type: "object"
+    properties:
+      _links:
+        $ref: "#/definitions/Links"
+      limit:
+        type: "integer"
+      results:
+        type: "array"
+        items:
+          $ref: "#/definitions/Space"
+      size:
+        type: "integer"
+      start:
+        type: "integer"
+- pathTemplate: "/ex/confluence/{cloudId}/wiki/api/{version}/tasks"
+  allowedQueryParams:
+  - "limit"
+  - "cursor"
+  - "created-at-from"
+  - "created-at-to"
+  - "completed-at-from"
+  - "completed-at-to"
+  transforms:
+  - !<pseudonymize>
+    jsonPaths:
+    - "$.results[*].assignedTo"
+    - "$.results[*].completedBy"
+    - "$.results[*].createdBy"
+  - !<redact>
+    jsonPaths:
+    - "$.results[*]..body"
+    - "$._links.base"
+    - "$._links.context"
+    - "$._links.self"
+  responseSchema:
+    type: "object"
+    properties:
+      _links:
+        $ref: "#/definitions/Links"
+      limit:
+        type: "integer"
+      results:
+        type: "array"
+        items:
+          $ref: "#/definitions/Task"
+      size:
+        type: "integer"
+      start:
+        type: "integer"
+- pathTemplate: "/ex/confluence/{cloudId}/wiki/rest/api/content/search"
+  allowedQueryParams:
+  - "next"
+  - "cql"
+  - "expand"
+  - "limit"
+  - "cursor"
+  - "includeArchivedSpaces"
+  - "start"
+  - "excerpt"
+  transforms:
+  - !<pseudonymize>
+    jsonPaths:
+    - "$.results[*]..accountId"
+    - "$.results[*]..email"
+  - !<redact>
+    jsonPaths:
+    - "$.results[*]..ari"
+    - "$.results[*]..displayName"
+    - "$.results[*]..publicName"
+    - "$.results[*]..profilePicture"
+    - "$.results[*]..base64EncodedAri"
+    - "$.results[*]..macroRenderedOutput"
+    - "$.results[*].._expandable"
+    - "$.results[*].._links"
+    - "$.results[*]..webui"
+    - "$.results[*]..self"
+    - "$.results[*]..download"
+    - "$._links.base"
+    - "$._links.context"
+    - "$._links.prev"
+    - "$._links.self"
+  - !<textDigest>
+    jsonPaths:
+    - "$.results[*]..title"
+    - "$.results[*]..message"
+    - "$.results[*].body.atlas_doc_format.value"
+  responseSchema:
+    type: "object"
+    properties:
+      _links:
+        $ref: "#/definitions/Links"
+      limit:
+        type: "integer"
+      results:
+        type: "array"
+        items:
+          $ref: "#/definitions/ContentItem"
+      size:
+        type: "integer"
+      start:
+        type: "integer"
+- pathTemplate: "/ex/confluence/{cloudId}/wiki/rest/api/group"
+  allowedQueryParams:
+  - "next"
+  - "limit"
+  - "start"
+  transforms:
+  - !<redact>
+    jsonPaths:
+    - "$..name"
+    - "$._links.base"
+    - "$._links.context"
+    - "$._links.prev"
+    - "$._links.self"
+  responseSchema:
+    type: "object"
+    properties:
+      _links:
+        $ref: "#/definitions/Links"
+      limit:
+        type: "integer"
+      results:
+        type: "array"
+        items:
+          $ref: "#/definitions/Group"
+      size:
+        type: "integer"
+      start:
+        type: "integer"
+- pathTemplate: "/ex/confluence/{cloudId}/wiki/rest/api/group/{groupId}/membersByGroupId"
+  allowedQueryParams:
+  - "next"
+  - "limit"
+  - "start"
+  transforms:
+  - !<pseudonymize>
+    jsonPaths:
+    - "$.results[*].accountId"
+    - "$.results[*].email"
+  - !<redact>
+    jsonPaths:
+    - "$.results[*].displayName"
+    - "$.results[*].profilePicture"
+    - "$.results[*].publicName"
+    - "$._links.base"
+    - "$._links.context"
+    - "$._links.self"
+  responseSchema:
+    type: "object"
+    properties:
+      _links:
+        $ref: "#/definitions/Links"
+      limit:
+        type: "integer"
+      results:
+        type: "array"
+        items:
+          $ref: "#/definitions/GroupMember"
+      size:
+        type: "integer"
+      start:
+        type: "integer"
+- pathTemplate: "/oauth/token/accessible-resources"
+  allowedQueryParams: []
+  responseSchema:
+    type: "array"
+    items:
+      $ref: "#/definitions/AccessibleResource"
 definitions:
   AccessibleResource:
     type: "object"
@@ -429,8 +419,6 @@ definitions:
       history:
         $ref: "#/definitions/History"
       id:
-        type: "string"
-      sourceId:
         type: "string"
       status:
         type: "string"
@@ -569,8 +557,6 @@ definitions:
       key:
         type: "string"
       name:
-        type: "string"
-      sourceId:
         type: "string"
       spaceOwnerId:
         type: "string"

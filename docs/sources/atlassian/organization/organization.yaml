@@ -19,7 +19,6 @@ endpoints:
           - "$.data[*].attributes.actor.id"
           - "$.data[*].attributes.actor.onBehalfOf.id"
           - "$.data[*].attributes.actor.onBehalfOf.email"
-        encoding: "URL_SAFE_TOKEN"
       - !<redactExceptPhrases>
         jsonPaths:
           - "$.data[*].message.content"
@@ -151,7 +150,6 @@ endpoints:
           - "$.data[*].attributes.actor.id"
           - "$.data[*].attributes.actor.onBehalfOf.id"
           - "$.data[*].attributes.actor.onBehalfOf.email"
-        encoding: "URL_SAFE_TOKEN"
       - !<redactExceptPhrases>
         jsonPaths:
           - "$.data[*].message.content"
@@ -287,12 +285,10 @@ endpoints:
         jsonPaths:
           - "$.data[*].email"
           - "$.data[*].links.self"
-        encoding: "URL_SAFE_TOKEN"
       - !<pseudonymize>
         jsonPaths:
           - "$.data[*].accountId"
         includeEncrypted: true
-        encoding: "URL_SAFE_TOKEN"
     responseSchema:
       type: "object"
       properties:
@@ -332,8 +328,6 @@ definitions:
     type: "object"
     properties:
       action:
-        type: "string"
-      actionCategory:
         type: "string"
       actor:
         $ref: "#/definitions/Actor"

@@ -21,7 +21,7 @@ That Admin key is a different credential from a [Platform API key](https://platf
 
 **Note on Message Authorship:** The specific encoding of `bot` vs `user` messages in the compliance API is currently undocumented by OpenAI. Psoxy rule datasets support the observed `author.type` field and the earlier best-guess `author.role` field for conditional filtering algorithms.
 
-**Note on legacy `conversations` endpoints:** OpenAI deprecated the synchronous `/conversations` and `/conversations/{CONVERSATION_ID}/messages` compliance API paths in favor of the `/logs` API (see [Example Rules](chatgpt-enterprise.yaml)). OpenAI reports those stateful routes were **removed on June 5, 2026**; confirm current status in [OpenAI's Compliance Platform documentation](https://help.openai.com/en/articles/9261474). Psoxy rules still allow the legacy paths so already-deployed proxies do not reject leftover traffic; new integrations should use the `/logs` endpoints only. Worklytics itself no longer calls `/conversations` — conversation usage comes from `/logs` (`event_type=CONVERSATION_MESSAGE`) for both direct and proxy connections.
+**Note on legacy `conversations` endpoints:** OpenAI deprecated the synchronous `/conversations` and `/conversations/{CONVERSATION_ID}/messages` compliance API paths in favor of the `/logs` API (see [Example Rules](chatgpt-enterprise.yaml)). OpenAI reports those stateful routes were **removed on June 5, 2026**; confirm current status in [OpenAI's Compliance Platform documentation](https://help.openai.com/en/articles/9261474). Starting in proxy version `0.7.4`, Psoxy rules no longer allow the legacy paths; use the `/logs` endpoints. Worklytics itself no longer calls `/conversations` — conversation usage comes from `/logs` (`event_type=CONVERSATION_MESSAGE`) for both direct and proxy connections.
 
 Psoxy allow-lists the compliance paths below and sanitizes whatever Worklytics requests. It does not call ChatGPT on its own.
 
@@ -33,10 +33,11 @@ For a Psoxy connection (a proxy output bucket is set), Worklytics reads usage fr
 |---|---|---|
 | `GET /v1/compliance/workspaces/{workspaceId}/users` | Workspace user roster | `chatgpt.enterprise.compliance_export.read` |
 | `GET /v1/compliance/workspaces/{workspaceId}/projects` | Project-creation metadata (optional; see `fetchProjects` below) | `chatgpt.enterprise.compliance_export.read` |
+| `GET /v1/compliance/workspaces/{workspaceId}/gpts` | Custom GPT metadata | `chatgpt.enterprise.compliance_export.read` |
 | `GET /v1/compliance/workspaces/{workspaceId}/logs` and `.../logs/{logFileId}` | Usage data — see [Compliance Logs event types](#compliance-logs-event-types) below | `chatgpt.enterprise.compliance_logs_platform.read` (broad), or `chatgpt.enterprise.compliance_export.read` |
 | `GET /v1/compliance/organizations/{organizationId}/logs` and `.../logs/{logFileId}` | Hourly cost/usage data (`event_type=COSTS`, optional, see step 5 below) | `chatgpt.enterprise.compliance_logs_platform.read` (broad), or `chatgpt.enterprise.compliance_export.read` |
 
-`chatgpt.enterprise.compliance_export.read` is the only scope `/users` and `/projects` accept — per OpenAI's OpenAPI spec there is no separate bare `compliance_export` (no `.read`) scope. That same scope also works for `/logs` — OpenAI's spec lists it as a valid alternative security scheme there, not a separate legacy-only scope. So a key granted only `compliance_export.read` covers every endpoint in this table. A key granted only `compliance_logs_platform.read` (or the fine-grained per-event-type scopes below) covers `/logs` but not `/users` or `/projects`.
+`chatgpt.enterprise.compliance_export.read` is the only scope `/users`, `/projects` and `/gpts` accept — per OpenAI's OpenAPI spec there is no separate bare `compliance_export` (no `.read`) scope. That same scope also works for `/logs` — OpenAI's spec lists it as a valid alternative security scheme there, not a separate legacy-only scope. So a key granted only `compliance_export.read` covers every endpoint in this table. A key granted only `compliance_logs_platform.read` (or the fine-grained per-event-type scopes below) covers `/logs` but not `/users`, `/projects` or `/gpts`.
 
 ### Compliance Logs event types
 
@@ -55,6 +56,8 @@ Admin keys are authorized per `event_type` requested from `/logs`. Worklytics fe
 | `AGENT_TRACES` | Agent trace events | `chatgpt.enterprise.compliance_logs_platform.agent_traces.read` |
 | `CODEX_TURN` | Codex turn-level events | `chatgpt.enterprise.compliance_logs_platform.codex_turn.read` |
 | `CODEX_SECURITY_LOG` | Codex security events | `chatgpt.enterprise.compliance_logs_platform.codex_security_log.read` |
+| `AUTH_LOG` | User sign-in events | `chatgpt.enterprise.compliance_logs_platform.auth_log.read` |
+| `APP_AUTH_LOG` | App (connector) authentication events | `chatgpt.enterprise.compliance_logs_platform.app_auth_log.read` |
 | `COSTS` | Hourly cost/usage data (organization-scoped, see step 5 below) | `chatgpt.enterprise.compliance_logs_platform.costs.read` |
 
 Shown in the Admin portal's **Create Admin API key** modal: the broad scope as **Compliance logging platform → Read**; each fine-grained scope as its own category (e.g. **Conversation messages**, **Codex logs**).
@@ -95,7 +98,6 @@ Shown in the Admin portal's **Create Admin API key** modal: the broad scope as *
 Example API call path parameters (uppercase placeholders in generated test calls):
 
 - `{WORKSPACE_ID}`: your ChatGPT Enterprise workspace id (Worklytics "Workspace Id" / `connector_settings.chat_gpt_enterprise_example_workspace_id`).
-- `{CONVERSATION_ID}`: a conversation id from `GET /v1/compliance/workspaces/{WORKSPACE_ID}/conversations`.
 - `{LOG_FILE_ID}`: a log file id from `GET /v1/compliance/workspaces/{WORKSPACE_ID}/logs` (or `GET /v1/compliance/organizations/{ORGANIZATION_ID}/logs` for `COSTS` log files).
 - `{ORGANIZATION_ID}`: your ChatGPT organization id (Worklytics "Organization Id" / `connector_settings.chat_gpt_enterprise_example_organization_id`); optional, only needed for cost/usage (`COSTS`) data.
 

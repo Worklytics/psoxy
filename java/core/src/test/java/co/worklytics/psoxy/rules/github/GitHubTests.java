@@ -64,6 +64,18 @@ public class GitHubTests extends GitHubNonEnterpriseTests {
     }
 
     @Test
+    void graphql_pseudonymizes_user_ids() {
+        // node ids of org members and of SAML-linked users; databaseId matches REST `id`, so it's pseudonymized the same way
+        String members = this.sanitize("https://api.github.com/graphql", asJson("graph_api_users_members.json"));
+        assertPseudonymized(members, "MDQ6VXNlcjEyMzQ1Ng==", "MDQ6VXNlcjIzNDU2Nw==");
+        assertNotSanitized(members, "\"databaseId\"");
+
+        String saml = this.sanitize("https://api.github.com/graphql", asJson("graph_api_users_saml.json"));
+        assertPseudonymized(saml, "MDQ6VXNlcjEyMzQ1Ng==", "MDQ6VXNlcjIzNDU2Nw==");
+        assertNotSanitized(saml, "\"databaseId\"");
+    }
+
+    @Test
     void org_audit_log() {
         String jsonString = asJson("org_audit_log.json");
 
