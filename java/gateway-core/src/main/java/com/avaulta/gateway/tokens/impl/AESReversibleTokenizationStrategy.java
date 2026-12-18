@@ -55,6 +55,10 @@ public class AESReversibleTokenizationStrategy implements ReversibleTokenization
         Function<byte[], AlgorithmParameterSpec> getParameterSpecGenerator();
     }
 
+    /**
+     * 256-bit AES key from a password. PBKDF2-HMAC-SHA256, 65536 iterations, 256-bit output.
+     * The derived key has full 256-bit strength when {@code password} has at least 256 bits of entropy.
+     */
     @SneakyThrows
     public static SecretKeySpec aesKeyFromPassword(String password, String salt) {
         SecretKeyFactory factory = SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256");

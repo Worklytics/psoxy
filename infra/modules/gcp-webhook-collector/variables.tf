@@ -192,7 +192,7 @@ variable "webhook_auth_public_keys" {
 variable "provision_auth_key" {
   type = object({
     rotation_days = optional(number, null)                         # null means no rotation; if > 0, will rotate every N days
-    key_spec      = optional(string, "RSA_SIGN_PKCS1_2048_SHA256") # see https://cloud.google.com/kms/docs/reference/rest/v1/CryptoKeyVersionAlgorithm
+    key_spec      = optional(string, "RSA_SIGN_PKCS1_3072_SHA256") # see https://cloud.google.com/kms/docs/reference/rest/v1/CryptoKeyVersionAlgorithm ; new keys default to RSA-3072. Existing key versions are not replaced.
   })
   description = "if provided, will module will provision a public-private key pair for authenticating webhooks and signing payloads for integrity checks. the id of the key pair will be exposed as an output, and the public-key configured as accepted auth key in the lambda"
   default     = null
