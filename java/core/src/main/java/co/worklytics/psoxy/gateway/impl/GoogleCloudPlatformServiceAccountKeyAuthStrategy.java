@@ -22,6 +22,8 @@ import com.google.common.cache.CacheBuilder;
 import com.google.common.cache.CacheLoader;
 import com.google.common.cache.LoadingCache;
 import co.worklytics.psoxy.gateway.ConfigService;
+import co.worklytics.psoxy.gateway.OncePerInstanceLogger;
+import co.worklytics.psoxy.gateway.QuantumReadinessWarnings;
 import co.worklytics.psoxy.gateway.SecretStore;
 import co.worklytics.psoxy.gateway.SourceAuthStrategy;
 import lombok.Getter;
@@ -40,6 +42,13 @@ import lombok.extern.java.Log;
  * workload_identity_federation} in Terraform, which selects {@link GcpIamSignJwtAuthStrategy}
  * instead of this strategy. This class remains for the legacy {@code service_account_key} path
  * (downloaded JSON in the secret store, common on AWS Lambda).
+ *
+ * <p>A downloaded JSON key logs once when it is a smaller classical size (RSA below 3072 bits,
+ * or a curve other than P-384). RSA and ECDSA are not quantum-resistant at any size. The
+ * migration path is {@link GcpIamSignJwtAuthStrategy}: IAM {@code signJwt} does not take an
+ * algorithm, so there is no stronger choice on that API today. Application-default credentials,
+ * used when
+ * {@link ConfigProperty#SERVICE_ACCOUNT_KEY} is unset, do not log this warning.
  *
  * @see GcpIamSignJwtAuthStrategy keyless DWD via IAM {@code signJwt}
  */
@@ -65,6 +74,7 @@ public class GoogleCloudPlatformServiceAccountKeyAuthStrategy implements SourceA
     @Inject SecretStore secretStore;
     @Inject HttpTransportFactory httpTransportFactory;
     @Inject ObjectMapper objectMapper;
+    @Inject OncePerInstanceLogger oncePerInstanceLogger;
 
 
     /**
@@ -140,8 +150,13 @@ public class GoogleCloudPlatformServiceAccountKeyAuthStrategy implements SourceA
 
             if (key.isPresent()) {
                 try (ByteArrayInputStream boas = key.map(this::toStream).orElseThrow()) {
-                    provisional = ServiceAccountCredentials.fromStream(boas, httpTransportFactory);
+                    ServiceAccountCredentials serviceAccount =
+                        ServiceAccountCredentials.fromStream(boas, httpTransportFactory);
+                    provisional = serviceAccount;
                     log.info("Base credentials pulled from stream of SERVICE_ACCOUNT_KEY");
+                    // Downloaded JSON key only. Application-default credentials are a different path.
+                    QuantumReadinessWarnings.gcpDownloadedServiceAccountKey(serviceAccount.getPrivateKey())
+                        .ifPresent(message -> oncePerInstanceLogger.warning(log, message));
                 }
             } else {
                 provisional = GoogleCredentials.getApplicationDefault();

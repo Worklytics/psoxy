@@ -140,6 +140,8 @@ How the proxy authenticates _as_ that client is configurable via `google_workspa
 - `service_account_key` (default) — Terraform (or you) create a JSON key for the service account and store it as a secret on the proxy. The proxy signs a JWT locally with that key (`createDelegated`).
 - `workload_identity_federation` — no downloaded key. The proxy's runtime identity (Cloud Function attached SA on GCP, or AWS IAM role federated via Workload Identity Federation on AWS) calls IAM `signJwt` on the DWD service account.
 
+`workload_identity_federation` is the supported way to avoid a downloaded key. IAM `signJwt` does not accept an algorithm or a key size. Google signs with the service account's managed key. RSA and ECDSA are not quantum-resistant at any size, and there is no stronger choice on `signJwt` today, so this proxy does not warn on it. A downloaded `service_account_key` logs once per instance when the key is a smaller classical size (RSA below 3072 bits, or a curve other than P-384). RSA-3072 and P-384 are larger classical keys, not quantum-resistant ones. The migration path off that JSON key is `workload_identity_federation`.
+
 When the proxy connects to Google, it obtains a short-lived access token for the Workspace user being impersonated, then uses that token until it expires.
 
 With `service_account_key`, keys can be rotated at any time; the terraform examples will do this if applied regularly (`provision_keys` / `key_rotation_days`). With `workload_identity_federation` there is no user-managed key to leak or rotate.
