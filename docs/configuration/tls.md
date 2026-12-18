@@ -23,4 +23,4 @@ To test TLS 1.3 support, you can use something like the following command (assum
 openssl s_client -connect api.asana.com:443 -tls1_3
 ```
 
-To ensure [Quantum Readiness](../quantum-readiness.md), as of Dec 2026 it is strongly recommended to leave your proxy instances configured to force TLS v1.3 (our default since v0.4.61).
+To ensure [Quantum Readiness](../security/quantum-readiness.md), as of Dec 2026 it is strongly recommended to leave your proxy instances configured to force TLS v1.3 (our default since v0.4.61).
