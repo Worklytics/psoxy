@@ -133,7 +133,7 @@ locals {
         "admin.googleapis.com",
         "drive.googleapis.com"
       ]
-      source_auth_strategy : "gcp_service_account_key"
+      source_auth_strategy : local.gws_source_auth_strategy
       # www.googleapis.com serves both the Admin SDK Reports API and the Drive API
       target_host : "www.googleapis.com"
       oauth_scopes_needed : [
