@@ -1,0 +1,16 @@
+{
+  "event_id":"8b2e4c6a-1f3d-4e5b-a7c9-0d2f4e6a8b1c",
+  "type":"APP_AUTH_LOG",
+  "timestamp":"2026-11-20T14:05:47.118903Z",
+  "principal":{
+    "id":"t~q4ZbwP7oZewMjKQPZfbr4a4vKfoRN-EBmeNkEBtydb4",
+    "type":"CHATGPT_WORKSPACE"
+  },
+  "actor":{
+    "type":"ACCOUNT_USER",
+    "user_id":"t~fUVTKRZ-Frlwhl0JUxDDXyr8lesv-i5ibDzD8vPzGsM",
+    "user_email":"t~lYdYuL_UqllXzNt0J3F59AjPRyBJzXQ8eKaypkZ8Iho@example.org"
+  },
+  "action":"APP_LINKED",
+  "action_data":{ }
+}

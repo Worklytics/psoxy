@@ -1,0 +1,20 @@
+{
+  "event_id": "5d0f6a3e-2b7c-4f1e-9a8d-3c6b1e2f4a90",
+  "type": "AUTH_LOG",
+  "timestamp": "2026-11-20T14:03:12.402118Z",
+  "principal": {
+    "id": "be545252-ad04-4cfa-9ca5-deca58416151",
+    "type": "CHATGPT_WORKSPACE"
+  },
+  "actor": {
+    "type": "ACCOUNT_USER",
+    "user_id": "user-AbCdEf1234567890",
+    "user_email": "user@example.org"
+  },
+  "action": "LOGIN",
+  "action_data": {
+    "ip_address": "203.0.113.42",
+    "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_5)",
+    "sso_provider": "okta"
+  }
+}

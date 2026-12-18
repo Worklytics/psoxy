@@ -20,7 +20,9 @@
                   ]
                 },
                 "user": {
-                  "login": "fake1"
+                  "login": "fake1",
+                  "id": "MDQ6VXNlcjEyMzQ1Ng==",
+                  "databaseId": 123456
                 }
               }
             },
@@ -31,7 +33,9 @@
                   "nameId": "fake2@contoso.com"
                 },
                 "user": {
-                  "login": "fake2"
+                  "login": "fake2",
+                  "id": "MDQ6VXNlcjIzNDU2Nw==",
+                  "databaseId": 234567
                 }
               }
             }

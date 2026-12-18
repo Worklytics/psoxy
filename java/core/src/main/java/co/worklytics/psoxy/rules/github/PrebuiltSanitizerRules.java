@@ -931,6 +931,8 @@ public class PrebuiltSanitizerRules {
                     }}).build());
                     put("user", JsonSchemaFilter.builder().type("object").properties(new LinkedHashMap<String, JsonSchemaFilter>() {{
                         put("login", JsonSchemaFilter.builder().type("string").build());
+                        put("id", JsonSchemaFilter.builder().type("string").build());
+                        put("databaseId", JsonSchemaFilter.builder().type("integer").build());
                     }}).build());
                 }})
                 .build();
@@ -943,6 +945,7 @@ public class PrebuiltSanitizerRules {
                     put("email", JsonSchemaFilter.builder().type("string").build());
                     put("login", JsonSchemaFilter.builder().type("string").build());
                     put("id", JsonSchemaFilter.builder().type("string").build());
+                    put("databaseId", JsonSchemaFilter.builder().type("integer").build());
                     put("isSiteAdmin", JsonSchemaFilter.builder().type("boolean").build());
                     put("organizationVerifiedDomainEmails", JsonSchemaFilter.builder()
                             .type("array")
@@ -985,6 +988,10 @@ public class PrebuiltSanitizerRules {
                         .jsonPath("$..emails[*].value")
                         .jsonPath("$..guid")
                         .jsonPath("$..organizationVerifiedDomainEmails[*]")
+                        .jsonPath("$..membersWithRole.edges[*].node.id")
+                        .jsonPath("$..membersWithRole.edges[*].node.databaseId")
+                        .jsonPath("$..externalIdentities.edges[*].node.user.id")
+                        .jsonPath("$..externalIdentities.edges[*].node.user.databaseId")
                         .build())
                 .transform(Transform.Pseudonymize.builder()
                         .includeEncrypted(true)

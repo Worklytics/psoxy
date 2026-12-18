@@ -19,12 +19,30 @@
         {
           "type":"text",
           "text":"{\"keywords\":{\"draft\":1},\"length\":65,\"word_count\":11}"
+        },
+        {
+          "type":"text",
+          "text":"{\"length\":43,\"word_count\":6}",
+          "added_as_context":true
         }
       ],
       "files":[
         {
           "id":"claude_file_xyz789",
-          "mime_type":"application/pdf"
+          "mime_type":"application/pdf",
+          "md5":"9e107d9d372bb6826bd81d3542a419d6",
+          "size_bytes":482133,
+          "purview_sensitivity_labels":{
+            "type":"microsoft_purview",
+            "labels":[
+              {
+                "label_id":"f42aa342-8706-4288-bd11-ebb85995028c",
+                "entra_tenant_id":"72f988bf-86f1-41af-91ab-2d7cd011db47",
+                "has_protection":false,
+                "set_at":"2025-06-07T08:00:00Z"
+              }
+            ]
+          }
         }
       ]
     },
@@ -33,6 +51,10 @@
       "role":"assistant",
       "created_at":"2025-06-07T08:09:11Z",
       "content":[
+        {
+          "type":"thinking",
+          "thinking_redacted":true
+        },
         {
           "type":"text",
           "text":"{\"keywords\":{\"draft\":1},\"length\":73,\"word_count\":12}"

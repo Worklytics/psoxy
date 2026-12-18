@@ -21,6 +21,86 @@ endpoints:
             $ref: "#/definitions/ChatProjectUsage"
         next_page:
           type: "string"
+  - pathTemplate: "/v1/organizations/analytics/cost"
+    allowedQueryParams:
+      - "starting_at"
+      - "ending_at"
+      - "time_bucket_width"
+      - "group_by[]"
+      - "page"
+      - "limit"
+    allowedRequestHeaders:
+      - "anthropic-beta"
+      - "anthropic-version"
+      - "content-type"
+    transforms:
+      - !<pseudonymize>
+        jsonPaths:
+          - "$.data[*].group.actor['user_id','email_address','api_key_id','service_account_id']"
+      - !<pseudonymizeRegexMatches>
+        jsonPaths:
+          - "$.data[*].group.actor.subject"
+        regex: "(?i)^(?:(?:user|serviceAccount):)?(.+)$"
+      - !<redact>
+        jsonPaths:
+          - "$.data[*].group.actor.name"
+          - "$.data[*].group.actor.provider.signed_principal"
+    responseSchema:
+      type: "object"
+      properties:
+        data:
+          type: "array"
+          items:
+            $ref: "#/definitions/CostRow"
+        data_refreshed_at:
+          type: "string"
+          format: "date-time"
+        has_more:
+          type: "boolean"
+        next_page:
+          type: "string"
+        organization_id:
+          type: "string"
+  - pathTemplate: "/v1/organizations/analytics/usage"
+    allowedQueryParams:
+      - "starting_at"
+      - "ending_at"
+      - "time_bucket_width"
+      - "group_by[]"
+      - "page"
+      - "limit"
+    allowedRequestHeaders:
+      - "anthropic-beta"
+      - "anthropic-version"
+      - "content-type"
+    transforms:
+      - !<pseudonymize>
+        jsonPaths:
+          - "$.data[*].group.actor['user_id','email_address','api_key_id','service_account_id']"
+      - !<pseudonymizeRegexMatches>
+        jsonPaths:
+          - "$.data[*].group.actor.subject"
+        regex: "(?i)^(?:(?:user|serviceAccount):)?(.+)$"
+      - !<redact>
+        jsonPaths:
+          - "$.data[*].group.actor.name"
+          - "$.data[*].group.actor.provider.signed_principal"
+    responseSchema:
+      type: "object"
+      properties:
+        data:
+          type: "array"
+          items:
+            $ref: "#/definitions/UsageRow"
+        data_refreshed_at:
+          type: "string"
+          format: "date-time"
+        has_more:
+          type: "boolean"
+        next_page:
+          type: "string"
+        organization_id:
+          type: "string"
   - pathTemplate: "/v1/organizations/analytics/user_cost_report"
     allowedQueryParams:
       - "starting_at"
@@ -30,7 +110,6 @@ endpoints:
       - "limit"
       - "products[]"
       - "models[]"
-      - "user_ids[]"
       - "context_windows[]"
       - "inference_geos[]"
       - "speeds[]"
@@ -38,8 +117,6 @@ endpoints:
       - "order"
       - "order_by"
       - "claude_tag_categories[]"
-      - "claude_tag_user_ids[]"
-      - "rbac_group_ids[]"
       - "slack_channel_ids[]"
       - "exclude_deleted_users"
     allowedRequestHeaders:
@@ -48,7 +125,7 @@ endpoints:
     transforms:
       - !<pseudonymize>
         jsonPaths:
-          - "$.data[*].actor['user_id','email']"
+          - "$.data[*].actor['user_id','email_address']"
           - "$.data[*]['claude_tag_user_id']"
     responseSchema:
       type: "object"
@@ -75,7 +152,6 @@ endpoints:
       - "limit"
       - "products[]"
       - "models[]"
-      - "user_ids[]"
       - "context_windows[]"
       - "inference_geos[]"
       - "speeds[]"
@@ -83,8 +159,6 @@ endpoints:
       - "order"
       - "order_by"
       - "claude_tag_categories[]"
-      - "claude_tag_user_ids[]"
-      - "rbac_group_ids[]"
       - "slack_channel_ids[]"
       - "exclude_deleted_users"
     allowedRequestHeaders:
@@ -93,7 +167,7 @@ endpoints:
     transforms:
       - !<pseudonymize>
         jsonPaths:
-          - "$.data[*].actor['user_id','email']"
+          - "$.data[*].actor['user_id','email_address']"
           - "$.data[*]['claude_tag_user_id']"
     responseSchema:
       type: "object"
@@ -137,7 +211,6 @@ endpoints:
       - "page"
       - "limit"
       - "status[]"
-      - "actor_ids[]"
     allowedRequestHeaders:
       - "anthropic-version"
       - "content-type"
@@ -146,6 +219,7 @@ endpoints:
         jsonPaths:
           - "$..user_id"
           - "$..email_address"
+          - "$..scoped_api_key_id"
     responseSchema:
       type: "object"
       properties:
@@ -160,7 +234,6 @@ endpoints:
       - "page"
       - "limit"
       - "period[]"
-      - "user_ids[]"
     allowedRequestHeaders:
       - "anthropic-version"
       - "content-type"
@@ -169,6 +242,7 @@ endpoints:
         jsonPaths:
           - "$..user_id"
           - "$..email_address"
+          - "$..scoped_api_key_id"
     responseSchema:
       type: "object"
       properties:
@@ -184,7 +258,7 @@ definitions:
     properties:
       deleted:
         type: "boolean"
-      email:
+      email_address:
         type: "string"
       type:
         type: "string"
@@ -204,6 +278,13 @@ definitions:
         type: "integer"
       ephemeral_5m_input_tokens:
         type: "integer"
+  ChatCoworkUnifiedMetrics:
+    type: "object"
+    properties:
+      chat:
+        $ref: "#/definitions/UnifiedChatMetrics"
+      sessions:
+        $ref: "#/definitions/UnifiedSessionsMetrics"
   ChatMetrics:
     type: "object"
     properties:
@@ -267,6 +348,30 @@ definitions:
         $ref: "#/definitions/LinesOfCode"
       pull_request_count:
         type: "integer"
+  Cost:
+    type: "object"
+    properties:
+      amount:
+        type: "string"
+      currency:
+        type: "string"
+      list_amount:
+        type: "string"
+      requests:
+        type: "integer"
+  CostRow:
+    type: "object"
+    properties:
+      cost:
+        $ref: "#/definitions/Cost"
+      ending_at:
+        type: "string"
+        format: "date-time"
+      group:
+        $ref: "#/definitions/Group"
+      starting_at:
+        type: "string"
+        format: "date-time"
   CoworkMetrics:
     type: "object"
     properties:
@@ -313,6 +418,13 @@ definitions:
         type: "integer"
       message_count:
         type: "integer"
+  Group:
+    type: "object"
+    properties:
+      actor:
+        $ref: "#/definitions/UsageCostActor"
+      product:
+        type: "string"
   LinesOfCode:
     type: "object"
     properties:
@@ -346,6 +458,19 @@ definitions:
         $ref: "#/definitions/OfficeAppMetrics"
       word:
         $ref: "#/definitions/OfficeAppMetrics"
+  Provider:
+    type: "object"
+    properties:
+      account_id:
+        type: "string"
+      issuer:
+        type: "string"
+      project_number:
+        type: "string"
+      subscription_id:
+        type: "string"
+      type:
+        type: "string"
   ScienceMetrics:
     type: "object"
     properties:
@@ -388,6 +513,8 @@ definitions:
       deleted:
         type: "boolean"
       email_address:
+        type: "string"
+      scoped_api_key_id:
         type: "string"
       type:
         type: "string"
@@ -451,9 +578,124 @@ definitions:
         $ref: "#/definitions/ToolAction"
       write_tool:
         $ref: "#/definitions/ToolAction"
+  UnifiedChatMetrics:
+    type: "object"
+    properties:
+      connectors_used_count:
+        type: "integer"
+      distinct_artifacts_created_count:
+        type: "integer"
+      distinct_connectors_used_count:
+        type: "integer"
+      distinct_conversation_count:
+        type: "integer"
+      distinct_files_uploaded_count:
+        type: "integer"
+      distinct_projects_created_count:
+        type: "integer"
+      distinct_projects_used_count:
+        type: "integer"
+      distinct_shared_artifacts_viewed_count:
+        type: "integer"
+      distinct_skills_used_count:
+        type: "integer"
+      message_count:
+        type: "integer"
+      shared_conversations_viewed_count:
+        type: "integer"
+      thinking_message_count:
+        type: "integer"
+  UnifiedSessionsMetrics:
+    type: "object"
+    properties:
+      action_count:
+        type: "integer"
+      artifacts_created_count:
+        type: "integer"
+      connectors_used_count:
+        type: "integer"
+      dispatch_turn_count:
+        type: "integer"
+      distinct_connectors_used_count:
+        type: "integer"
+      distinct_plugins_used_count:
+        type: "integer"
+      distinct_session_count:
+        type: "integer"
+      distinct_skills_used_count:
+        type: "integer"
+      edit_tool_count:
+        type: "integer"
+      file_edit_count:
+        type: "integer"
+      message_count:
+        type: "integer"
+      multi_edit_tool_count:
+        type: "integer"
+      notebook_edit_tool_count:
+        type: "integer"
+      plugins_used_count:
+        type: "integer"
+      sessions_with_file_edits_count:
+        type: "integer"
+      skills_used_count:
+        type: "integer"
+      write_tool_count:
+        type: "integer"
+  Usage:
+    type: "object"
+    properties:
+      cache_creation:
+        $ref: "#/definitions/CacheCreation"
+      cache_read_input_tokens:
+        type: "integer"
+      output_tokens:
+        type: "integer"
+      requests:
+        type: "integer"
+      server_tool_use:
+        $ref: "#/definitions/ServerToolUse"
+      total_tokens:
+        type: "integer"
+      uncached_input_tokens:
+        type: "integer"
+  UsageCostActor:
+    type: "object"
+    properties:
+      api_key_id:
+        type: "string"
+      deleted:
+        type: "boolean"
+      email_address:
+        type: "string"
+      provider:
+        $ref: "#/definitions/Provider"
+      service_account_id:
+        type: "string"
+      subject:
+        type: "string"
+      type:
+        type: "string"
+      user_id:
+        type: "string"
+  UsageRow:
+    type: "object"
+    properties:
+      ending_at:
+        type: "string"
+        format: "date-time"
+      group:
+        $ref: "#/definitions/Group"
+      starting_at:
+        type: "string"
+        format: "date-time"
+      usage:
+        $ref: "#/definitions/Usage"
   UserActivity:
     type: "object"
     properties:
+      chat_cowork_unified_metrics:
+        $ref: "#/definitions/ChatCoworkUnifiedMetrics"
       chat_metrics:
         $ref: "#/definitions/ChatMetrics"
       claude_code_metrics:

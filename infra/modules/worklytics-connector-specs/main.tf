@@ -51,6 +51,11 @@ locals {
     "anthropic-version" = "2023-06-01"
   }
 
+  # Usage and Cost Analytics API (/v1/organizations/analytics/{usage,cost}) is in beta; requires opt-in header
+  anthropic_analytics_usage_cost_api_headers = merge(local.anthropic_api_headers, {
+    "anthropic-beta" = "analytics-usage-cost-2026-08-24"
+  })
+
   chat_gpt_enterprise_example_workspace_id = coalesce(var.chat_gpt_enterprise_example_workspace_id, try(var.connector_settings["chat_gpt_enterprise_example_workspace_id"], null), "YOUR_WORKSPACEID")
   # Organization Id is optional (COSTS collection only); keep it `null` when unconfigured so
   # `settings_to_provide` leaves the Worklytics field blank rather than autofilling an invalid id.
@@ -174,16 +179,12 @@ EOT
       example_api_calls_user_to_impersonate : null
       # `{WORKSPACE_ID}`: ChatGPT Enterprise workspace id (Worklytics "Workspace Id" / connector_settings.chat_gpt_enterprise_example_workspace_id).
       # `{LOG_FILE_ID}`: a log file id from GET .../logs.
-      # Legacy `/conversations` paths below remain allow-listed for existing deployments, but OpenAI reports
-      # the stateful API was removed on June 5, 2026 — generated test calls may fail; prefer `/logs` for new integrations.
-      # `{CONVERSATION_ID}`: only meaningful if your tenant still serves the legacy conversations API.
       # `{ORGANIZATION_ID}`: ChatGPT organization id (Worklytics "Organization Id" / connector_settings.chat_gpt_enterprise_example_organization_id);
       #   optional - only needed to collect COSTS (usage/billing) data via the organization-scoped `/logs` route below.
       example_api_calls : [
         "/v1/compliance/workspaces/${local.chat_gpt_enterprise_example_workspace_id}/projects",
+        "/v1/compliance/workspaces/${local.chat_gpt_enterprise_example_workspace_id}/gpts",
         "/v1/compliance/workspaces/${local.chat_gpt_enterprise_example_workspace_id}/users",
-        "/v1/compliance/workspaces/${local.chat_gpt_enterprise_example_workspace_id}/conversations",
-        "/v1/compliance/workspaces/${local.chat_gpt_enterprise_example_workspace_id}/conversations/{CONVERSATION_ID}/messages",
         "/v1/compliance/workspaces/${local.chat_gpt_enterprise_example_workspace_id}/automations",
         "/v1/compliance/workspaces/${local.chat_gpt_enterprise_example_workspace_id}/logs",
         "/v1/compliance/workspaces/${local.chat_gpt_enterprise_example_workspace_id}/logs/{LOG_FILE_ID}",
@@ -360,6 +361,16 @@ EOT
         {
           method : "GET"
           path : "/v1/organizations/analytics/user_cost_report?starting_at=${formatdate("YYYY-MM-DD", local.example_api_calls_sample_interval_start)}&ending_at=${formatdate("YYYY-MM-DD", var.example_api_calls_sample_date)}&bucket_width=1d"
+        },
+        {
+          method : "GET"
+          path : "/v1/organizations/analytics/usage?starting_at=${formatdate("YYYY-MM-DD'T'00:00:00Z", local.example_api_calls_sample_interval_start)}&ending_at=${formatdate("YYYY-MM-DD'T'00:00:00Z", var.example_api_calls_sample_date)}&time_bucket_width=1d&group_by[]=actor&group_by[]=product"
+          headers : local.anthropic_analytics_usage_cost_api_headers
+        },
+        {
+          method : "GET"
+          path : "/v1/organizations/analytics/cost?starting_at=${formatdate("YYYY-MM-DD'T'00:00:00Z", local.example_api_calls_sample_interval_start)}&ending_at=${formatdate("YYYY-MM-DD'T'00:00:00Z", var.example_api_calls_sample_date)}&time_bucket_width=1d&group_by[]=actor&group_by[]=product"
+          headers : local.anthropic_analytics_usage_cost_api_headers
         },
         {
           method : "GET"

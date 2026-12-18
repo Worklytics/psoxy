@@ -3,6 +3,7 @@ package co.worklytics.psoxy.rules.anthropic;
 import co.worklytics.psoxy.rules.JavaRulesTestBaseCase;
 import co.worklytics.psoxy.rules.RESTRules;
 import lombok.Getter;
+import org.junit.jupiter.api.Test;
 
 import java.util.stream.Stream;
 
@@ -58,6 +59,14 @@ public class ClaudeEnterpriseAnalyticsTests extends JavaRulesTestBaseCase {
             // /user_cost_report — with exclude_deleted_users
             InvocationExample.of("https://api.anthropic.com/v1/organizations/analytics/user_cost_report?starting_at=2026-06-01&ending_at=2026-06-08&exclude_deleted_users=true", "user_cost_report.json"),
 
+            // /analytics/usage — Usage and Cost Analytics API (successor to /user_usage_report)
+            InvocationExample.of("https://api.anthropic.com/v1/organizations/analytics/usage?starting_at=2026-06-01T00:00:00Z&ending_at=2026-06-08T00:00:00Z&time_bucket_width=1d&group_by[]=actor&group_by[]=product&limit=100", "usage.json"),
+            InvocationExample.of("https://api.anthropic.com/v1/organizations/analytics/usage?starting_at=2026-06-01T00:00:00Z&ending_at=2026-06-08T00:00:00Z&page=cursor_page_2", "usage.json"),
+
+            // /analytics/cost — Usage and Cost Analytics API (successor to /user_cost_report)
+            InvocationExample.of("https://api.anthropic.com/v1/organizations/analytics/cost?starting_at=2026-06-01T00:00:00Z&ending_at=2026-06-08T00:00:00Z&time_bucket_width=1d&group_by[]=actor&group_by[]=product&limit=100", "cost.json"),
+            InvocationExample.of("https://api.anthropic.com/v1/organizations/analytics/cost?starting_at=2026-06-01T00:00:00Z&ending_at=2026-06-08T00:00:00Z&page=cursor_page_2", "cost.json"),
+
             // /spend_limits/effective — page 1
             InvocationExample.of("https://api.anthropic.com/v1/organizations/spend_limits/effective?limit=20", "spend_limits_effective.json"),
             // /spend_limits/effective — page 2+ (cursor pagination)
@@ -70,5 +79,15 @@ public class ClaudeEnterpriseAnalyticsTests extends JavaRulesTestBaseCase {
             // /spend_limit_increase_requests — page 2+ (cursor pagination; no next_page in example so null)
             InvocationExample.of("https://api.anthropic.com/v1/organizations/spend_limit_increase_requests?limit=50&page=cursor_page_2", "spend_limit_increase_requests.json")
         );
+    }
+
+    @Test
+    public void usageAndCost_pseudonymizeNonUserActorIds() {
+        for (String endpoint : new String[]{"usage", "cost"}) {
+            String sanitized = sanitize("https://api.anthropic.com/v1/organizations/analytics/" + endpoint,
+                asJson(endpoint + ".json"));
+
+            assertPseudonymized(sanitized, "svac_01M33NeYUQK2WV9PpYcsPHLi", "apikey_01Rj2N8SVvo6BePZj99NhmiT");
+        }
     }
 }

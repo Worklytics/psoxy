@@ -5,6 +5,8 @@
         "edges": [
           {
             "node": {
+              "id": "MDQ6VXNlcjEyMzQ1Ng==",
+              "databaseId": 123456,
               "email": "fake1@contoso.com",
               "login": "fake1",
               "organizationVerifiedDomainEmails": [
@@ -14,6 +16,8 @@
           },
           {
             "node": {
+              "id": "MDQ6VXNlcjIzNDU2Nw==",
+              "databaseId": 234567,
               "email": "fake2@contoso.com",
               "login": "fake2",
               "organizationVerifiedDomainEmails": []
@@ -21,6 +25,8 @@
           },
           {
             "node": {
+              "id": "MDQ6VXNlcjM0NTY3OA==",
+              "databaseId": 345678,
               "email": "",
               "login": "fake3",
               "organizationVerifiedDomainEmails": []
@@ -28,6 +34,8 @@
           },
           {
             "node": {
+              "id": "MDQ6VXNlcjQ1Njc4OQ==",
+              "databaseId": 456789,
               "email": null,
               "login": "fake4",
               "organizationVerifiedDomainEmails": []
