@@ -1,41 +1,43 @@
 ---
 endpoints:
-  - pathTemplate: "/admin/reports/v1/activity/users/{userKey}/applications/gemini_in_workspace_apps"
-    allowedQueryParams:
-      - "customerId"
-      - "maxResults"
-      - "pageToken"
-      - "startTime"
-      - "endTime"
-    transforms:
-      - !<pseudonymize>
-        jsonPaths:
-          - "$.items[*].actor.profileId"
-          - "$.items[*].actor.email"
-          - "$.items[*].resourceDetails[*]..email"
-        encoding: "URL_SAFE_TOKEN"
-      - !<hashIp>
-        jsonPaths:
-          - "$.items[*].ipAddress"
-    pathParameterSchemas:
-      userKey:
-        anyOf:
-          - type: "string"
-            enum:
-              - "all"
-          - type: "string"
-            format: "pseudonym"
-    responseSchema:
-      type: "object"
-      properties:
+- pathTemplate: "/admin/reports/v1/activity/users/{userKey}/applications/gemini_in_workspace_apps"
+  allowedQueryParams:
+  - "customerId"
+  - "maxResults"
+  - "pageToken"
+  - "startTime"
+  - "endTime"
+  transforms:
+  - !<pseudonymize>
+    jsonPaths:
+    - "$.items[*].actor.profileId"
+    - "$.items[*].actor.email"
+    - "$.items[*].resourceDetails[*].ownerDetails.ownerIdentity[*].userIdentity.userEmail"
+    - "$.items[*].resourceDetails[*].ownerDetails.ownerIdentity[*].groupIdentity.groupEmail"
+    - "$.items[*].resourceDetails[*].ownerDetails.ownerIdentity[*].userIdentity.id"
+    - "$.items[*].resourceDetails[*].ownerDetails.ownerIdentity[*].groupIdentity.id"
+  - !<hashIp>
+    jsonPaths:
+    - "$.items[*].ipAddress"
+  pathParameterSchemas:
+    userKey:
+      anyOf:
+      - type: "string"
+        enum:
+        - "all"
+      - type: "string"
+        format: "pseudonym"
+  responseSchema:
+    type: "object"
+    properties:
+      items:
+        type: "array"
         items:
-          type: "array"
-          items:
-            $ref: "#/definitions/Activity"
-        kind:
-          type: "string"
-        nextPageToken:
-          type: "string"
+          $ref: "#/definitions/Activity"
+      kind:
+        type: "string"
+      nextPageToken:
+        type: "string"
 definitions:
   Activity:
     type: "object"
@@ -63,6 +65,11 @@ definitions:
         type: "string"
       profileId:
         type: "string"
+  CustomerIdentity:
+    type: "object"
+    properties:
+      id:
+        type: "string"
   Event:
     type: "object"
     properties:
@@ -73,6 +80,13 @@ definitions:
         items:
           $ref: "#/definitions/Parameter"
       type:
+        type: "string"
+  GroupIdentity:
+    type: "object"
+    properties:
+      groupEmail:
+        type: "string"
+      id:
         type: "string"
   Id:
     type: "object"
@@ -86,13 +100,31 @@ definitions:
         format: "date-time"
       uniqueQualifier:
         type: "string"
+  OwnerDetails:
+    type: "object"
+    properties:
+      ownerIdentity:
+        type: "array"
+        items:
+          $ref: "#/definitions/OwnerIdentity"
+      ownerType:
+        type: "string"
+  OwnerIdentity:
+    type: "object"
+    properties:
+      customerIdentity:
+        $ref: "#/definitions/CustomerIdentity"
+      groupIdentity:
+        $ref: "#/definitions/GroupIdentity"
+      userIdentity:
+        $ref: "#/definitions/UserIdentity"
   Parameter:
     type: "object"
     properties:
       boolValue:
         type: "boolean"
       intValue:
-        type: "integer"
+        type: "string"
       name:
         type: "string"
       value:
@@ -102,7 +134,16 @@ definitions:
     properties:
       id:
         type: "string"
+      ownerDetails:
+        $ref: "#/definitions/OwnerDetails"
       relation:
         type: "string"
       type:
+        type: "string"
+  UserIdentity:
+    type: "object"
+    properties:
+      id:
+        type: "string"
+      userEmail:
         type: "string"

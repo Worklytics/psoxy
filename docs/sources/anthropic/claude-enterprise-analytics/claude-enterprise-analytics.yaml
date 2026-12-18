@@ -110,7 +110,6 @@ endpoints:
       - "limit"
       - "products[]"
       - "models[]"
-      - "user_ids[]"
       - "context_windows[]"
       - "inference_geos[]"
       - "speeds[]"
@@ -118,8 +117,6 @@ endpoints:
       - "order"
       - "order_by"
       - "claude_tag_categories[]"
-      - "claude_tag_user_ids[]"
-      - "rbac_group_ids[]"
       - "slack_channel_ids[]"
       - "exclude_deleted_users"
     allowedRequestHeaders:
@@ -155,7 +152,6 @@ endpoints:
       - "limit"
       - "products[]"
       - "models[]"
-      - "user_ids[]"
       - "context_windows[]"
       - "inference_geos[]"
       - "speeds[]"
@@ -163,8 +159,6 @@ endpoints:
       - "order"
       - "order_by"
       - "claude_tag_categories[]"
-      - "claude_tag_user_ids[]"
-      - "rbac_group_ids[]"
       - "slack_channel_ids[]"
       - "exclude_deleted_users"
     allowedRequestHeaders:
@@ -217,7 +211,6 @@ endpoints:
       - "page"
       - "limit"
       - "status[]"
-      - "actor_ids[]"
     allowedRequestHeaders:
       - "anthropic-version"
       - "content-type"
@@ -241,7 +234,6 @@ endpoints:
       - "page"
       - "limit"
       - "period[]"
-      - "user_ids[]"
     allowedRequestHeaders:
       - "anthropic-version"
       - "content-type"

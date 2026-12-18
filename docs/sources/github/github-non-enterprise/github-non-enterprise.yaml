@@ -90,6 +90,10 @@ endpoints:
           - "$..emails[*].value"
           - "$..guid"
           - "$..organizationVerifiedDomainEmails[*]"
+          - "$..membersWithRole.edges[*].node.id"
+          - "$..membersWithRole.edges[*].node.databaseId"
+          - "$..externalIdentities.edges[*].node.user.id"
+          - "$..externalIdentities.edges[*].node.user.databaseId"
         encoding: "URL_SAFE_TOKEN"
       - !<pseudonymize>
         jsonPaths:
@@ -116,6 +120,8 @@ endpoints:
                           node:
                             type: "object"
                             properties:
+                              databaseId:
+                                type: "integer"
                               email:
                                 type: "string"
                               id:

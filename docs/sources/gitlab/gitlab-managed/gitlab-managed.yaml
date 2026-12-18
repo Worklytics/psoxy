@@ -15,7 +15,6 @@ endpoints:
           - "$[*].created_by.id"
           - "$[*].created_by.username"
           - "$[*].group_saml_identity.extern_uid"
-        encoding: "URL_SAFE_TOKEN"
     responseSchema:
       type: "array"
       items:
@@ -29,7 +28,6 @@ endpoints:
           - "$..assignee.id"
           - "$..assignees[*].id"
           - "$..closed_by.id"
-        encoding: "URL_SAFE_TOKEN"
       - !<textDigest>
         jsonPaths:
           - "$..description"
@@ -108,7 +106,6 @@ endpoints:
           - "$..merged_by.id"
           - "$..merge_user.id"
           - "$..closed_by.id"
-        encoding: "URL_SAFE_TOKEN"
       - !<textDigest>
         jsonPaths:
           - "$..title"
@@ -213,7 +210,6 @@ endpoints:
       - !<pseudonymize>
         jsonPaths:
           - "$..creator_id"
-        encoding: "URL_SAFE_TOKEN"
       - !<textDigest>
         jsonPaths:
           - "$..description"
@@ -230,7 +226,6 @@ endpoints:
           - "$[*].details.author_email"
           - "$[*].details.from"
           - "$[*].details.to"
-        encoding: "URL_SAFE_TOKEN"
       - !<hashIp>
         jsonPaths:
           - "$[*].details.ip_address"
@@ -245,7 +240,6 @@ endpoints:
           - "$[*].author.id"
           - "$[*].author.username"
           - "$[*].author.email"
-        encoding: "URL_SAFE_TOKEN"
       - !<pseudonymizeRegexMatches>
         jsonPaths:
           - "$[?(@.system==true && @.body =~ /.*@.*/)].body"
@@ -263,7 +257,6 @@ endpoints:
         jsonPaths:
           - "$[*].user.id"
           - "$[*].user.username"
-        encoding: "URL_SAFE_TOKEN"
     responseSchema:
       type: "array"
       items:
@@ -274,7 +267,6 @@ endpoints:
         jsonPaths:
           - "$[*].author_email"
           - "$[*].committer_email"
-        encoding: "URL_SAFE_TOKEN"
       - !<textDigest>
         jsonPaths:
           - "$[*].message"
@@ -290,7 +282,6 @@ endpoints:
           - "$[*].author.id"
           - "$[*].author.username"
           - "$[*].author.email"
-        encoding: "URL_SAFE_TOKEN"
       - !<pseudonymizeRegexMatches>
         jsonPaths:
           - "$[?(@.system==true && @.body =~ /.*@.*/)].body"
@@ -308,7 +299,6 @@ endpoints:
         jsonPaths:
           - "$[*].user.id"
           - "$[*].user.username"
-        encoding: "URL_SAFE_TOKEN"
     responseSchema:
       type: "array"
       items:
@@ -319,7 +309,6 @@ endpoints:
         jsonPaths:
           - "$..author_email"
           - "$..committer_email"
-        encoding: "URL_SAFE_TOKEN"
       - !<textDigest>
         jsonPaths:
           - "$..message"
@@ -334,7 +323,6 @@ endpoints:
         jsonPaths:
           - "$..author_email"
           - "$..committer_email"
-        encoding: "URL_SAFE_TOKEN"
       - !<textDigest>
         jsonPaths:
           - "$..message"
@@ -349,7 +337,6 @@ endpoints:
         jsonPaths:
           - "$..author_email"
           - "$..committer_email"
-        encoding: "URL_SAFE_TOKEN"
       - !<textDigest>
         jsonPaths:
           - "$..message"
@@ -393,7 +380,6 @@ endpoints:
           - "$[*].notes[*].author.id"
           - "$[*]..username"
           - "$[*]..email"
-        encoding: "URL_SAFE_TOKEN"
       - !<textDigest>
         jsonPaths:
           - "$[*]..body"
@@ -410,7 +396,6 @@ endpoints:
           - "$[*].assignee.id"
           - "$[*].assignees[*].id"
           - "$[*].closed_by.id"
-        encoding: "URL_SAFE_TOKEN"
       - !<textDigest>
         jsonPaths:
           - "$..description"
@@ -431,7 +416,6 @@ endpoints:
           - "$[*].merged_by.id"
           - "$[*].merge_user.id"
           - "$[*].closed_by.id"
-        encoding: "URL_SAFE_TOKEN"
       - !<textDigest>
         jsonPaths:
           - "$..title"
@@ -449,7 +433,6 @@ endpoints:
           - "$[*].email"
           - "$[*].commit_email"
           - "$[*]..extern_uid"
-        encoding: "URL_SAFE_TOKEN"
     responseSchema:
       type: "array"
       items:
@@ -459,7 +442,6 @@ endpoints:
       - !<pseudonymize>
         jsonPaths:
           - "$..email"
-        encoding: "URL_SAFE_TOKEN"
     responseSchema:
       type: "array"
       items:

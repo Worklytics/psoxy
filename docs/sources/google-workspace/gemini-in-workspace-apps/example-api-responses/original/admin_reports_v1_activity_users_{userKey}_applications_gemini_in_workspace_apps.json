@@ -36,6 +36,30 @@
             }
           ]
         }
+      ],
+      "resourceDetails": [
+        {
+          "id": "gemini-owned-file-1",
+          "type": "DRIVE_ITEM",
+          "relation": "DRIVE_PRIMARY",
+          "ownerDetails": {
+            "ownerType": "USER",
+            "ownerIdentity": [
+              {
+                "userIdentity": {
+                  "id": "1234567890",
+                  "userEmail": "user@example.com"
+                }
+              },
+              {
+                "groupIdentity": {
+                  "id": "groups/team",
+                  "groupEmail": "user@example.com"
+                }
+              }
+            ]
+          }
+        }
       ]
     },
     {

@@ -54,9 +54,25 @@ class GeminiInWorkspaceAppsTests extends JavaRulesTestBaseCase {
         assertUrlBlocked("https://admin.googleapis.com/admin/reports/v1/activity/users/alice@acme.com/applications/gemini_in_workspace_apps");
     }
 
+    @SneakyThrows
+    @Test
+    void activities_pseudonymizesResourceOwnerEmails() {
+        String endpoint = "https://admin.googleapis.com/admin/reports/v1/activity/users/123/applications/gemini_in_workspace_apps";
+        String jsonString = asJson("admin_reports_v1_activity_users_{userKey}_applications_gemini_in_workspace_apps.json");
+
+        // actor email plus resourceDetails[].ownerDetails user/group owner emails
+        assertNotSanitized(jsonString, "user@example.com");
+
+        String sanitized = sanitizer.sanitize("GET", new URL(endpoint), jsonString);
+
+        assertPseudonymized(sanitized, "user@example.com");
+        assertNotSanitized(sanitized, "ownerDetails");
+    }
+
     public Stream<InvocationExample> getExamples() {
         return Stream.of(
-            InvocationExample.of("https://admin.googleapis.com/admin/reports/v1/activity/users/123/applications/gemini_in_workspace_apps", "admin_reports_v1_activity.json")
+            InvocationExample.of("https://admin.googleapis.com/admin/reports/v1/activity/users/123/applications/gemini_in_workspace_apps", "admin_reports_v1_activity.json"),
+            InvocationExample.of("https://admin.googleapis.com/admin/reports/v1/activity/users/123/applications/gemini_in_workspace_apps", "admin_reports_v1_activity_users_{userKey}_applications_gemini_in_workspace_apps.json")
         );
     }
 }

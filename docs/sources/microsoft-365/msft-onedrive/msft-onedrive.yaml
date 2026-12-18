@@ -8,7 +8,6 @@ endpoints:
   - !<pseudonymize>
     jsonPaths:
     - "$..user.email"
-    encoding: "URL_SAFE_TOKEN"
   responseSchema:
     type: "object"
     properties:
@@ -30,7 +29,6 @@ endpoints:
   - !<pseudonymize>
     jsonPaths:
     - "$..user.email"
-    encoding: "URL_SAFE_TOKEN"
   responseSchema:
     type: "object"
     properties:
@@ -54,7 +52,6 @@ endpoints:
   - !<pseudonymize>
     jsonPaths:
     - "$..user.email"
-    encoding: "URL_SAFE_TOKEN"
   responseSchema:
     type: "object"
     properties:
@@ -68,7 +65,6 @@ endpoints:
         type: "array"
         items:
           $ref: "#/definitions/DriveItem"
-# OData function-call continuation shape for /root/delta, eg "/root/delta(token=abc123)"
 - pathTemplate: "/v1.0/drives/{driveId}/root/{deltaExpression}"
   allowedQueryParams:
   - "token"
@@ -79,7 +75,6 @@ endpoints:
   - !<pseudonymize>
     jsonPaths:
     - "$..user.email"
-    encoding: "URL_SAFE_TOKEN"
   pathParameterSchemas:
     deltaExpression:
       pattern: "^delta\\(token=[^)]+\\)$"
@@ -109,7 +104,6 @@ endpoints:
   - !<pseudonymize>
     jsonPaths:
     - "$..mail"
-    encoding: "URL_SAFE_TOKEN"
   responseSchema:
     type: "object"
     properties:
@@ -134,7 +128,6 @@ endpoints:
   - !<pseudonymize>
     jsonPaths:
     - "$..user.email"
-    encoding: "URL_SAFE_TOKEN"
   responseSchema:
     type: "object"
     properties:
@@ -164,7 +157,6 @@ endpoints:
     - "$..employeeId"
     - "$..mail"
     - "$..otherMails[*]"
-    encoding: "URL_SAFE_TOKEN"
   - !<pseudonymizeRegexMatches>
     jsonPaths:
     - "$..proxyAddresses[*]"
@@ -193,7 +185,6 @@ endpoints:
   - !<pseudonymize>
     jsonPaths:
     - "$..user.email"
-    encoding: "URL_SAFE_TOKEN"
   responseSchema:
     type: "object"
     properties:

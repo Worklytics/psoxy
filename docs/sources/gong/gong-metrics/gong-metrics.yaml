@@ -7,7 +7,6 @@ endpoints:
         jsonPaths:
           - "$..userId"
           - "$..userEmailAddress"
-        encoding: "URL_SAFE_TOKEN"
     responseSchema:
       type: "object"
       properties:
@@ -42,12 +41,10 @@ endpoints:
           - "$..emailAliases[*]"
           - "$..trustedEmailAddress"
           - "$..managerId"
-        encoding: "URL_SAFE_TOKEN"
       - !<pseudonymize>
         jsonPaths:
           - "$..id"
         includeEncrypted: true
-        encoding: "URL_SAFE_TOKEN"
     responseSchema:
       type: "object"
       properties:

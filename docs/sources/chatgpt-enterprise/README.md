@@ -21,7 +21,7 @@ That Admin key is a different credential from a [Platform API key](https://platf
 
 **Note on Message Authorship:** The specific encoding of `bot` vs `user` messages in the compliance API is currently undocumented by OpenAI. Psoxy rule datasets support the observed `author.type` field and the earlier best-guess `author.role` field for conditional filtering algorithms.
 
-**Note on legacy `conversations` endpoints:** OpenAI deprecated the synchronous `/conversations` and `/conversations/{CONVERSATION_ID}/messages` compliance API paths in favor of the `/logs` API (see [Example Rules](chatgpt-enterprise.yaml)). OpenAI reports those stateful routes were **removed on June 5, 2026**; confirm current status in [OpenAI's Compliance Platform documentation](https://help.openai.com/en/articles/9261474). Psoxy rules still allow the legacy paths so already-deployed proxies do not reject leftover traffic; new integrations should use the `/logs` endpoints only. Worklytics itself no longer calls `/conversations` — conversation usage comes from `/logs` (`event_type=CONVERSATION_MESSAGE`) for both direct and proxy connections.
+**Note on legacy `conversations` endpoints:** OpenAI deprecated the synchronous `/conversations` and `/conversations/{CONVERSATION_ID}/messages` compliance API paths in favor of the `/logs` API (see [Example Rules](chatgpt-enterprise.yaml)). OpenAI reports those stateful routes were **removed on June 5, 2026**; confirm current status in [OpenAI's Compliance Platform documentation](https://help.openai.com/en/articles/9261474). Starting in proxy version `0.7.4`, Psoxy rules no longer allow the legacy paths; use the `/logs` endpoints. Worklytics itself no longer calls `/conversations` — conversation usage comes from `/logs` (`event_type=CONVERSATION_MESSAGE`) for both direct and proxy connections.
 
 Psoxy allow-lists the compliance paths below and sanitizes whatever Worklytics requests. It does not call ChatGPT on its own.
 
@@ -98,7 +98,6 @@ Shown in the Admin portal's **Create Admin API key** modal: the broad scope as *
 Example API call path parameters (uppercase placeholders in generated test calls):
 
 - `{WORKSPACE_ID}`: your ChatGPT Enterprise workspace id (Worklytics "Workspace Id" / `connector_settings.chat_gpt_enterprise_example_workspace_id`).
-- `{CONVERSATION_ID}`: a conversation id from `GET /v1/compliance/workspaces/{WORKSPACE_ID}/conversations`.
 - `{LOG_FILE_ID}`: a log file id from `GET /v1/compliance/workspaces/{WORKSPACE_ID}/logs` (or `GET /v1/compliance/organizations/{ORGANIZATION_ID}/logs` for `COSTS` log files).
 - `{ORGANIZATION_ID}`: your ChatGPT organization id (Worklytics "Organization Id" / `connector_settings.chat_gpt_enterprise_example_organization_id`); optional, only needed for cost/usage (`COSTS`) data.
 

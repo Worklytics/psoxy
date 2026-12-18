@@ -20,7 +20,9 @@
                   ]
                 },
                 "user":{
-                  "login":"p~MsZ4qsVoj0TU_io4Cz9mnMBWrZkfI89B-8qznWvl83mYA56fU9HQ_fR3fOvcTHkx"
+                  "login":"p~MsZ4qsVoj0TU_io4Cz9mnMBWrZkfI89B-8qznWvl83mYA56fU9HQ_fR3fOvcTHkx",
+                  "id":"t~IP_OgwdQo7RPWftGKhZDu-AL4XJhEAJhc12_eE5lNcs",
+                  "databaseId":"t~5NL5SaQBwE6c0L1BDjHW-BtBOXQVH8RYwY0tGGw3khk"
                 }
               }
             },
@@ -31,7 +33,9 @@
                   "nameId":"t~OS0ifbJZXKTBbeGUlEbyacwWGTxBMkrAWSSbcy2OKmA@contoso.com"
                 },
                 "user":{
-                  "login":"p~IfCQZlVaWKPjwpZn6GtislWJJ2ehfSnlyyONl2LdgTAaP2EggmLxGUnmFuzNnZlY"
+                  "login":"p~IfCQZlVaWKPjwpZn6GtislWJJ2ehfSnlyyONl2LdgTAaP2EggmLxGUnmFuzNnZlY",
+                  "id":"t~eBawLeW16zAeUF66pNyLYiRSbPc5KjQINshTo_TrLhE",
+                  "databaseId":"t~pUQionL5yBGAUslhJ4O1kx1xlvaCxWjKxC7J5xF-lPQ"
                 }
               }
             }
