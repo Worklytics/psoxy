@@ -68,6 +68,26 @@ Stay consistent with existing architecture, naming, and style unless you are exp
 
 Pull requests should accomplish **one** big-picture thing, plus only ancillary work that is directly required for that thing. Do not bundle drive-by refactors, speculative extensibility (YAGNI), or unrelated cleanup. Do not change existing types to serve a new use case when a dedicated type already exists (e.g. keep `JsonSchemaFilter` for filtering; use `JsonSchema` / a 3rd-party schema for validation).
 
+## Branch Naming
+
+Format: `s<sprint>-<type>/<short-description>`
+
+Examples: `s238-feat/claude-code-connector`, `s238-fix/bulk-csv-header-parsing`, `s238-chore/npm-audit-fix`
+
+**Types** (from [Conventional Commits](https://www.conventionalcommits.org/)):
+
+| Type | When to use |
+|------|-------------|
+| `feat` | New capability, connector, or config option |
+| `fix` | Correct broken or unintended behavior |
+| `refactor` | Restructure existing code without changing behavior |
+| `chore` | Maintenance that isn't production code: dependency bumps, tooling, CI config |
+| `docs` | Documentation only |
+| `test` | Tests only |
+| `perf` | Performance improvement |
+
+Rules: lowercase, hyphens only in the description, keep it to 3–5 words.
+
 ## Java Coding Conventions
 
 When modifying Java files, follow these guidelines:
