@@ -15,6 +15,8 @@ import java.security.Signature;
 import java.security.interfaces.ECPrivateKey;
 import java.security.spec.ECGenParameterSpec;
 import java.security.spec.ECParameterSpec;
+import java.security.spec.MGF1ParameterSpec;
+import java.security.spec.PSSParameterSpec;
 import com.google.api.client.json.gson.GsonFactory;
 import com.google.api.client.json.webtoken.JsonWebSignature;
 import com.google.api.client.json.webtoken.JsonWebToken;
@@ -25,7 +27,7 @@ import org.junit.jupiter.api.Test;
 
 class ClientAssertionAlgorithmTest {
 
-    private static PrivateKey rsa;
+    private static KeyPair rsa;
     private static KeyPair p256;
     private static KeyPair p384;
     private static KeyPair p521;
@@ -36,7 +38,7 @@ class ClientAssertionAlgorithmTest {
     static void keys() throws Exception {
         KeyPairGenerator rsaGenerator = KeyPairGenerator.getInstance("RSA");
         rsaGenerator.initialize(2048);
-        rsa = rsaGenerator.generateKeyPair().getPrivate();
+        rsa = rsaGenerator.generateKeyPair();
 
         KeyPairGenerator ec = KeyPairGenerator.getInstance("EC");
         ec.initialize(new ECGenParameterSpec("secp256r1"));
@@ -57,7 +59,7 @@ class ClientAssertionAlgorithmTest {
 
     @Test
     void detectedFromKey_readsNamedCurveAndLeavesOtherKeysAsRs256() {
-        assertEquals(ClientAssertionAlgorithm.RS256, ClientAssertionAlgorithm.detectedFromKey(rsa));
+        assertEquals(ClientAssertionAlgorithm.RS256, ClientAssertionAlgorithm.detectedFromKey(rsa.getPrivate()));
         assertEquals(ClientAssertionAlgorithm.ES256, ClientAssertionAlgorithm.detectedFromKey(p256.getPrivate()));
         assertEquals(ClientAssertionAlgorithm.ES384, ClientAssertionAlgorithm.detectedFromKey(p384.getPrivate()));
         assertEquals(ClientAssertionAlgorithm.ES384, ClientAssertionAlgorithm.detectedFromKey(bcP384));
@@ -111,15 +113,58 @@ class ClientAssertionAlgorithmTest {
     }
 
     @Test
+    void sign_roundTripsTheOtherAlgorithms() throws Exception {
+        verifyRsa(ClientAssertionAlgorithm.RS384, "SHA384withRSA", null);
+        verifyRsa(ClientAssertionAlgorithm.RS512, "SHA512withRSA", null);
+        verifyRsa(ClientAssertionAlgorithm.PS384, "RSASSA-PSS", new PSSParameterSpec(
+            "SHA-384", "MGF1", MGF1ParameterSpec.SHA384, 48, PSSParameterSpec.TRAILER_FIELD_BC));
+        verifyEc(ClientAssertionAlgorithm.ES256, p256, "SHA256withECDSAinP1363Format", 64);
+        verifyEc(ClientAssertionAlgorithm.ES512, p521, "SHA512withECDSAinP1363Format", 132);
+    }
+
+    private static void verifyRsa(ClientAssertionAlgorithm algorithm, String jcaName,
+                                  PSSParameterSpec pss) throws Exception {
+        String jwt = sign(algorithm, rsa.getPrivate());
+        String[] parts = jwt.split("\\.");
+        Signature verifier = Signature.getInstance(jcaName);
+        if (pss != null) {
+            verifier.setParameter(pss);
+        }
+        verifier.initVerify(rsa.getPublic());
+        verifier.update((parts[0] + "." + parts[1]).getBytes(StandardCharsets.UTF_8));
+        assertTrue(verifier.verify(Base64.decodeBase64(parts[2])));
+    }
+
+    private static void verifyEc(ClientAssertionAlgorithm algorithm, KeyPair keyPair, String jcaName,
+                                 int signatureLength) throws Exception {
+        String jwt = sign(algorithm, keyPair.getPrivate());
+        String[] parts = jwt.split("\\.");
+        byte[] signature = Base64.decodeBase64(parts[2]);
+        assertEquals(signatureLength, signature.length);
+        Signature verifier = Signature.getInstance(jcaName, "SunEC");
+        verifier.initVerify(keyPair.getPublic());
+        verifier.update((parts[0] + "." + parts[1]).getBytes(StandardCharsets.UTF_8));
+        assertTrue(verifier.verify(signature));
+    }
+
+    private static String sign(ClientAssertionAlgorithm algorithm, PrivateKey privateKey) throws Exception {
+        JsonWebSignature.Header header = new JsonWebSignature.Header();
+        header.setAlgorithm(algorithm.getJoseName());
+        JsonWebToken.Payload payload = new JsonWebToken.Payload();
+        payload.setIssuer("client");
+        return algorithm.sign(privateKey, GsonFactory.getDefaultInstance(), header, payload);
+    }
+
+    @Test
     void resolveAlgorithm_envVarOverridesTheKey() {
         ClientCredentialsGrantConfig unset = ClientCredentialsGrantConfig.builder().build();
         assertEquals(ClientAssertionAlgorithm.ES384, unset.resolveAlgorithm(p384.getPrivate()));
-        assertEquals(ClientAssertionAlgorithm.RS256, unset.resolveAlgorithm(rsa));
+        assertEquals(ClientAssertionAlgorithm.RS256, unset.resolveAlgorithm(rsa.getPrivate()));
 
         ClientCredentialsGrantConfig explicit = ClientCredentialsGrantConfig.builder()
             .clientAssertionAlgorithm(ClientAssertionAlgorithm.RS384)
             .build();
-        assertEquals(ClientAssertionAlgorithm.RS384, explicit.resolveAlgorithm(rsa));
+        assertEquals(ClientAssertionAlgorithm.RS384, explicit.resolveAlgorithm(rsa.getPrivate()));
         assertEquals(ClientAssertionAlgorithm.RS384, explicit.resolveAlgorithm(p384.getPrivate()));
     }
 }

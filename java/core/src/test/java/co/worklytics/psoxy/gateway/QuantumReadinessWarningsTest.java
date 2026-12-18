@@ -49,6 +49,8 @@ class QuantumReadinessWarningsTest {
         assertTrue(message.get().contains("RSA-2048"));
         assertTrue(message.get().contains("not quantum-resistant"));
         assertTrue(message.get().contains("CLIENT_ASSERTION_ALGORITHM"));
+        assertTrue(message.get().contains("accept only RSA"));
+        assertFalse(message.get().contains("ES384"));
         assertFalse(message.get().contains("BEGIN"));
     }
 
@@ -65,6 +67,16 @@ class QuantumReadinessWarningsTest {
         assertTrue(message.isPresent());
         assertTrue(message.get().contains("RS256"));
         assertTrue(message.get().contains("RSA-3072"));
+        assertFalse(message.get().contains("ES384"));
+    }
+
+    @Test
+    void clientAssertion_ecWarningNamesEs384Only() {
+        Optional<String> message = QuantumReadinessWarnings.clientAssertion("ES256", p256, false);
+
+        assertTrue(message.isPresent());
+        assertTrue(message.get().contains("ES384"));
+        assertFalse(message.get().contains("accept only RSA"));
     }
 
     @Test

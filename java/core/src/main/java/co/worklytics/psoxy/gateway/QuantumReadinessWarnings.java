@@ -52,8 +52,7 @@ public final class QuantumReadinessWarnings {
                 + ". " + NOT_QUANTUM_RESISTANT
                 + "RSA moduli below " + RSA_CLASSICAL_BAR_BITS
                 + " bits, curves other than P-384, and algorithms RS256, PS256, and ES256 are the smaller classical choices. "
-                + "PS384 or RS384 with an RSA-3072 key, or ES384 with a P-384 key, is a larger classical signature, not a quantum-resistant one. "
-                + "Set CLIENT_ASSERTION_ALGORITHM when the peer accepts that larger classical signature.");
+                + largerClassicalSignature(privateKey));
     }
 
     /**
@@ -73,6 +72,21 @@ public final class QuantumReadinessWarnings {
                 + "RSA-3072 and P-384 are larger classical keys, not quantum-resistant ones. "
                 + "Use workload_identity_federation (IAM signJwt) instead of SERVICE_ACCOUNT_KEY. "
                 + "signJwt does not take an algorithm. Google signs with the service account's managed key, and there is no stronger choice on that API today.");
+    }
+
+    /**
+     * An RSA warning names only RSA algorithms. Microsoft Entra application certificates accept
+     * only RSA, so an ES384 suggestion on that path would be rejected. An EC warning names
+     * ES384 only as a larger classical signature when the token endpoint already accepts that curve.
+     */
+    private static String largerClassicalSignature(PrivateKey privateKey) {
+        if (privateKey instanceof ECPrivateKey) {
+            return "ES384 with a P-384 key is a larger classical signature when the token endpoint accepts that curve, not a quantum-resistant one. "
+                + "Set CLIENT_ASSERTION_ALGORITHM only when the peer accepts that signature.";
+        }
+        return "PS384 or RS384 with an RSA-3072 key is a larger classical signature, not a quantum-resistant one. "
+            + "Microsoft Entra application certificates accept only RSA. "
+            + "Set CLIENT_ASSERTION_ALGORITHM to PS384 or RS384 for that path.";
     }
 
     /**
