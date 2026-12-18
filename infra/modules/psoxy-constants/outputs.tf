@@ -20,6 +20,36 @@ output "required_gcp_roles_to_provision_host" {
   description = "The GCP roles required to provision infrastructure needed to host Psoxy in GCP"
 }
 
+output "required_gcp_roles_to_provision_host_core" {
+  value       = local.required_gcp_roles_to_provision_host_core
+  description = "The GCP roles required to host Psoxy in GCP, excluding feature-specific ones. Merge in required_gcp_roles_to_provision_webhook_collectors, required_gcp_roles_to_use_async_api, required_gcp_roles_to_use_vpc and required_gcp_roles_to_use_external_api_alb as needed. (required_gcp_roles_to_provision_host additionally bundles Pub/Sub and Cloud Scheduler admin, for backwards compatibility.)"
+}
+
+output "required_gcp_perms_to_provision_host_core" {
+  value       = local.required_gcp_perms_to_provision_host_core
+  description = "The GCP permissions required to host Psoxy in GCP, excluding feature-specific ones; see required_gcp_roles_to_provision_host_core."
+}
+
+output "required_gcp_roles_to_provision_webhook_collectors" {
+  value       = local.required_gcp_roles_to_provision_webhook_collectors
+  description = "GCP roles needed, beyond required_gcp_roles_to_provision_host_core, only if webhook collectors are configured (Pub/Sub, Cloud Scheduler, Cloud KMS)."
+}
+
+output "required_gcp_permissions_to_provision_webhook_collectors" {
+  value       = local.required_gcp_perms_to_provision_webhook_collectors
+  description = "GCP permissions needed, beyond required_gcp_perms_to_provision_host_core, only if webhook collectors are configured."
+}
+
+output "required_gcp_roles_to_use_async_api" {
+  value       = local.required_gcp_roles_to_use_async_api
+  description = "GCP roles needed, beyond required_gcp_roles_to_provision_host_core, only if any API connector uses async processing (Pub/Sub)."
+}
+
+output "required_gcp_permissions_to_use_async_api" {
+  value       = local.required_gcp_perms_to_use_async_api
+  description = "GCP permissions needed, beyond required_gcp_perms_to_provision_host_core, only if any API connector uses async processing."
+}
+
 output "required_gcp_roles_to_use_vpc" {
   value       = local.required_gcp_roles_to_use_vpc
   description = "The GCP roles required to use a VPC to host Psoxy in GCP. Needed UNLESS you're merely using an existing VPC, subnetwork, and connector."

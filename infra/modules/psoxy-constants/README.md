@@ -31,6 +31,10 @@ resource "google_project_iam_member" "perms" {
 }
 ```
 
+`required_gcp_roles_to_provision_host` also includes Pub/Sub Admin and Cloud Scheduler Admin, kept for backwards compatibility although only webhook collectors and async API mode need them. To grant only what you use, start from `required_gcp_roles_to_provision_host_core` and merge in feature-specific groups: `required_gcp_roles_to_provision_webhook_collectors` (Pub/Sub, Cloud Scheduler, Cloud KMS) if you configure webhook collectors, `required_gcp_roles_to_use_async_api` (Pub/Sub) if any API connector uses async processing, plus `required_gcp_roles_to_use_vpc` and `required_gcp_roles_to_use_external_api_alb` if applicable. For example, `for_each = merge(module.psoxy_constants.required_gcp_roles_to_provision_host_core, module.psoxy_constants.required_gcp_roles_to_provision_webhook_collectors)`. Each roles output has a matching permissions output for custom roles.
+
+Existing outputs must not be removed or change value within a release series; add new outputs instead. `tests/outputs.tftest.hcl` enforces this (`terraform init && terraform test`).
+
 ### Grant optional roles for external Application Load Balancer (GCP)
 
 When `external_api_alb` is set on `gcp-host` (not for BYO `api_connector_external_lb_host`):

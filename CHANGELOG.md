@@ -5,6 +5,10 @@ in each release's notes.
 
 Changes to be including in future/planned release notes will be added here.
 
+## [0.7.5]
+
+- `psoxy-constants`: new GCP outputs that split feature-specific IAM requirements from the core needed to host Psoxy, so deployments without webhook collectors or async API mode can grant less: `required_gcp_roles_to_provision_host_core` / `required_gcp_perms_to_provision_host_core`, `required_gcp_roles_to_provision_webhook_collectors` / `required_gcp_permissions_to_provision_webhook_collectors` (Pub/Sub, Cloud Scheduler and Cloud KMS, which webhook collectors also need), and `required_gcp_roles_to_use_async_api` / `required_gcp_permissions_to_use_async_api` (Pub/Sub). Existing outputs are unchanged: `required_gcp_roles_to_provision_host` / `required_gcp_perms_to_provision_host` still include Pub/Sub and Cloud Scheduler. If you use webhook collectors and grant roles from this module, add `required_gcp_roles_to_provision_webhook_collectors` to get Cloud KMS Admin. The module now has Terraform tests that fail if an existing output is removed or the host requirements change.
+
 ## [0.7.4]
 
 - `chatgpt-enterprise`: Compliance Logs Platform rules now cover four more event types - `AUDIT_LOG` (Agent Channel Audit, Slack/Microsoft Teams default-agent invocations), `AGENT_TRACES` (OTLP span telemetry), `CODEX_TURN` (per-turn Codex usage/cost/classification), and `CODEX_SECURITY_LOG` (Codex security scan configuration/finding/patch events) - plus `version_id` on Codex Site deployment events (independent of `version_number`) and `!<redact>` on citation URLs (`message.content.annotations[*].urls`), replacing the prior reversible `!<tokenize>`. See [docs/sources/chatgpt-enterprise/README.md](docs/sources/chatgpt-enterprise/README.md) for the updated per-event-type scope table.
