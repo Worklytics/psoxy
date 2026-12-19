@@ -150,6 +150,7 @@ class GDriveLogTests extends JavaRulesTestBaseCase {
         assertUrlBlocked("https://www.googleapis.com/drive/v3/drives");
     }
 
+    @Override
     public Stream<InvocationExample> getExamples() {
         return Stream.of(
             InvocationExample.of("https://admin.googleapis.com/admin/reports/v1/activity/users/all/applications/drive", "drive-activities.json"),
