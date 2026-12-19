@@ -123,6 +123,33 @@ locals {
       ],
       example_api_calls_user_to_impersonate : local.google_workspace_example_user
     },
+    "gdrive-log" : {
+      source_kind : "gdrive-log",
+      availability : "beta",
+      enable_by_default : false
+      worklytics_connector_id : "gdrive-log-psoxy",
+      display_name : "Google Drive Audit Log"
+      apis_consumed : [
+        "admin.googleapis.com",
+        "drive.googleapis.com"
+      ]
+      source_auth_strategy : local.gws_source_auth_strategy
+      # www.googleapis.com serves both the Admin SDK Reports API and the Drive API
+      target_host : "www.googleapis.com"
+      oauth_scopes_needed : [
+        "https://www.googleapis.com/auth/admin.reports.audit.readonly",
+        # files.get / drives.get snapshots of files, folders, and shared drives seen in the log
+        "https://www.googleapis.com/auth/drive.metadata.readonly"
+      ]
+      environment_variables : {}
+      enable_side_output : false
+      example_api_calls : [
+        "/admin/reports/v1/activity/users/all/applications/drive?maxResults=10",
+        # `{FILE_ID}` is a Drive file id (`doc_id`) from the activity response above, accessible to the impersonated user.
+        "/drive/v3/files/{FILE_ID}?supportsAllDrives=true"
+      ]
+      example_api_calls_user_to_impersonate : local.google_workspace_example_admin
+    },
     "gmail" : {
       source_kind : "gmail",
       availability : "ga",

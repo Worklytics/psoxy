@@ -14,4 +14,4 @@ endpoints:
           - "$.items[*].events[*].parameters[?(@.name == 'ip_address')].value"
       - !<redact>
         jsonPaths:
-          - "$.items[*].events[*].parameters[?(!(@.name =~ /^actor|room_id|timestamp_ms|message_id|room_name|ip_address$/i))]"
+          - "$.items[*].events[*].parameters[?(!(@.name =~ /^(actor|room_id|timestamp_ms|message_id|room_name|ip_address)$/i))]"

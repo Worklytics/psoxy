@@ -14,6 +14,7 @@ Within those, the `google-workspace.tf` and `google-workspace-variables.tf` file
 - [calendar](calendar/README.md) (Google Calendar&trade;)
 - [directory](directory/README.md) (Google Workspace&trade; Directory)
 - [gdrive](gdrive/README.md) (Google Drive&trade;)
+- [gdrive-log](gdrive-log/README.md) (Google Drive&trade; Audit Log)
 - [gemini-in-workspace-apps](gemini-in-workspace-apps/README.md)
 - [gemini-usage-bulk](gemini-usage-bulk/README.md)
 - [gmail](gmail/README.md) (Gmail&trade;)
@@ -30,6 +31,7 @@ Each connector page includes the full comma-separated OAuth scope string to past
 | [google-chat](google-chat/README.md) | `google-chat` | `admin.googleapis.com` | `admin.reports.audit.readonly` |
 | [directory](directory/README.md) | `gdirectory` | `admin.googleapis.com` | `admin.directory.user.readonly` `admin.directory.domain.readonly` `admin.directory.group.readonly` `admin.directory.orgunit.readonly` |
 | [gdrive](gdrive/README.md) | `gdrive` | `drive.googleapis.com` | `drive.readonly` (v0.7.0+; see [gdrive README](gdrive/README.md#scope-change-in-v070-action-required)) |
+| [gdrive-log](gdrive-log/README.md) | `gdrive-log` | `admin.googleapis.com` `drive.googleapis.com` | `admin.reports.audit.readonly` `drive.metadata.readonly` |
 | [gmail](gmail/README.md) | `gmail` | `gmail.googleapis.com` | `gmail.metadata` |
 | [meet](meet/README.md) | `google-meet` | `admin.googleapis.com` | `admin.reports.audit.readonly` |
 | [gemini-in-workspace-apps](gemini-in-workspace-apps/README.md) | `gemini-in-workspace-apps` | `admin.googleapis.com` | `admin.reports.audit.readonly` |
@@ -44,7 +46,7 @@ When granting Domain-wide Delegation in the Google Workspace Admin console, past
 If you share a **single OAuth client** across multiple connectors (see [Provisioning API clients without Terraform](#provisioning-api-clients-without-terraform)), enable the union of all required GCP APIs and grant the superset of OAuth scopes:
 
 ```
-https://www.googleapis.com/auth/calendar.readonly,https://www.googleapis.com/auth/admin.directory.user.readonly,https://www.googleapis.com/auth/admin.directory.domain.readonly,https://www.googleapis.com/auth/admin.directory.group.readonly,https://www.googleapis.com/auth/admin.directory.orgunit.readonly,https://www.googleapis.com/auth/drive.readonly,https://www.googleapis.com/auth/gmail.metadata,https://www.googleapis.com/auth/admin.reports.audit.readonly
+https://www.googleapis.com/auth/calendar.readonly,https://www.googleapis.com/auth/admin.directory.user.readonly,https://www.googleapis.com/auth/admin.directory.domain.readonly,https://www.googleapis.com/auth/admin.directory.group.readonly,https://www.googleapis.com/auth/admin.directory.orgunit.readonly,https://www.googleapis.com/auth/drive.readonly,https://www.googleapis.com/auth/drive.metadata.readonly,https://www.googleapis.com/auth/gmail.metadata,https://www.googleapis.com/auth/admin.reports.audit.readonly
 ```
 
 As of v0.7.0 the gdrive connector requires `drive.readonly` instead of `drive.metadata.readonly`. If you already granted this shared string, update the Domain-wide Delegation grant (see [gdrive README](gdrive/README.md#scope-change-in-v070-action-required)).
@@ -108,7 +110,7 @@ Assign the account a sufficiently privileged role. At minimum, the role must gra
 | **Groups** → Read | Yes | Directory group membership |
 | **Organizational Units** → Read | Optional | Org-unit segmentation |
 | **Domain Management** | Optional | List of internal domains |
-| **Reports** | Only if using [Google Chat](google-chat/README.md), [Google Meet](meet/README.md), or other audit-log connectors | Audit / usage reports |
+| **Reports** | Only if using [Google Chat](google-chat/README.md), [Google Meet](meet/README.md), [Google Drive Audit Log](gdrive-log/README.md), or other audit-log connectors | Audit / usage reports |
 
 All of the above are found under **Admin settings privileges** in the Custom Role editor. Google reorganized administrator privileges in 2025; expand each category and enable only the **Read** sub-action where available. See Google's [privilege definitions](https://knowledge.workspace.google.com/admin/users/administrator-privilege-definitions) for the full list.
 
@@ -368,4 +370,4 @@ Google Workspace&trade; and related marks are trademarks of Google LLC.
 
 
 
-Worklytics&trade; is a trademark of Worklytics, Corp.
+Worklytics&trade; is a trademark of Worklytics, Co.
