@@ -204,6 +204,7 @@ variable "api_connectors" {
     oauth_scopes_needed     = optional(list(string), [])
     environment_variables   = optional(map(string), {})
     enable_async_processing = optional(bool, false)
+    enable_gen_metadata     = optional(bool, false)
     example_api_calls       = optional(list(string), [])
     example_api_requests = optional(list(object({
       method       = optional(string, "GET")
@@ -303,6 +304,12 @@ variable "bulk_connectors" {
     instructions_template = optional(string)
     memory_size_mb        = optional(number)
     settings_to_provide   = optional(map(string), {})
+    enable_gen_metadata          = optional(bool, false)
+    parallel_processing_threads  = optional(number)
+    environment_variables        = optional(map(string), {})
+    file_prefix                  = optional(string) # S3 notification filter; only matching keys invoke the bulk Lambda
+    file_suffix           = optional(string) # S3 notification filter; only matching keys invoke the bulk Lambda
+    file_pattern          = optional(string) # EventBridge wildcard on object key; enables EventBridge trigger (mutually exclusive with file_prefix/file_suffix)
   }))
 
   description = "map of connector id  => bulk connectors to provision"
@@ -357,10 +364,22 @@ variable "custom_bulk_connector_rules" {
 variable "custom_bulk_connector_arguments" {
   type = map(object({
     memory_size_mb = optional(number)
+    file_prefix    = optional(string) # overrides bulk_connectors / custom_bulk_connectors value for this connector id
+    file_suffix    = optional(string)
+    file_pattern   = optional(string)
   }))
 
   description = "map of connector id --> arguments object"
   default     = {}
+
+  validation {
+    condition = alltrue([
+      for k, args in var.custom_bulk_connector_arguments :
+      (args.file_pattern == null ? true : trimspace(args.file_pattern) == "")
+      || (args.file_prefix == null && args.file_suffix == null)
+    ])
+    error_message = "custom_bulk_connector_arguments: file_pattern cannot be set together with file_prefix or file_suffix for the same connector id."
+  }
 }
 
 variable "custom_side_outputs" {
@@ -375,7 +394,8 @@ variable "custom_side_outputs" {
 
 variable "webhook_collectors" {
   type = map(object({
-    rules_file = string
+    rules_file         = string
+    collection_enabled = optional(bool, false)     # leave false for the first apply; set true and apply again to create the JWT authorizer and accept webhooks
     provision_auth_key = optional(object({         # whether to provision auth keys for webhook collector; if not provided, will not provision any
       rotation_days = optional(number, null)       # null means no rotation; if > 0, will rotate every N days
       key_spec      = optional(string, "RSA_2048") # RSA_2048, RSA_3072, or RSA_4096; defaults to RSA_2048, which should be sufficient this use-case
@@ -386,6 +406,8 @@ variable "webhook_collectors" {
     keep_warm_instances = optional(number, null)        # if set, keeps N Lambda instances warm to eliminate cold starts; adds cost (~$11/month per instance) but improves reliability
     example_identity    = optional(string, null)        # example identity to use in test payloads
     example_payload     = optional(string, null)        # example payload content to use in test scripts
+    enable_gen_metadata = optional(bool, false)         # ALPHA: !<classify> / !<genMetadata> in webhook rules (Bedrock)
+    environment_variables = optional(map(string), {})
   }))
   default = {}
 
@@ -413,7 +435,7 @@ variable "lookup_table_builders" {
     #        # ADD LIST OF NAMES OF YOUR AWS ROLES WHICH CAN READ LOOKUP TABLE
     #      ],
     #      rules       = {
-    #        pseudonym_format = "URL_SAFE_TOKEN"
+    #        pseudonymFormat = "URL_SAFE_TOKEN"
     #        columnsToRedact       = [
     #          "employee_email",
     #          "manager_id",

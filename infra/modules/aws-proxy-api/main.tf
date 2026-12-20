@@ -182,6 +182,21 @@ locals {
       ]
     }
   ] : []
+
+  # S3 statements use a 2-element Resource tuple; SQS uses 1. Terraform 1.14
+  # concat() panics unless Action and Resource are lists, not fixed tuples.
+  lambda_role_iam_statements = flatten([
+    for statements in [
+      var.enable_async_processing ? module.async_output_iam_statements[0].iam_statements : [],
+      local.sqs_iam_statements,
+      var.extra_lambda_role_iam_statements,
+      ] : [
+      for stmt in statements : merge(stmt, {
+        Action   = tolist(stmt.Action)
+        Resource = tolist(stmt.Resource)
+      })
+    ]
+  ])
 }
 
 module "psoxy_lambda" {
@@ -212,10 +227,7 @@ module "psoxy_lambda" {
   side_output_original                 = local.provision_side_output_original_bucket ? "s3://${module.side_output_original[0].bucket_id}" : try(var.side_output_original.bucket, null)
   side_output_sanitized                = local.provision_side_output_sanitized_bucket ? "s3://${module.side_output_sanitized[0].bucket_id}" : try(var.side_output_sanitized.bucket, null)
   sqs_trigger_queue_arns               = var.enable_async_processing ? [aws_sqs_queue.async_api_request_queue[0].arn] : []
-  lambda_role_iam_statements = concat(
-    var.enable_async_processing ? module.async_output_iam_statements[0].iam_statements : [],
-    local.sqs_iam_statements
-  )
+  lambda_role_iam_statements           = local.lambda_role_iam_statements
 
   environment_variables = merge(
     var.environment_variables,
@@ -239,6 +251,7 @@ module "psoxy_lambda" {
   remote_resource_bucket        = var.remote_resource_bucket
   remote_resource_instance_path = var.remote_resource_instance_path
   remote_resource_shared_path   = var.remote_resource_shared_path
+  enable_bedrock                = var.enable_bedrock
 }
 
 # if async processing is enabled, trigger the lambda from the SQS queue
@@ -296,6 +309,8 @@ resource "aws_lambda_permission" "api_gateway" {
   statement_id  = "Allow${module.psoxy_lambda.function_name}Invoke"
   action        = "lambda:InvokeFunction"
   function_name = module.psoxy_lambda.function_name
+  # TODO(v0.8): use function ARN (provider `function_name` accepts ARN) and remove `depends_on` below
+  # function_name = module.psoxy_lambda.function_arn
   principal     = "apigateway.amazonaws.com"
 
 
@@ -303,6 +318,8 @@ resource "aws_lambda_permission" "api_gateway" {
   # within API Gateway REST API.
   # TODO: limit by http method here too?
   source_arn = "${var.api_gateway_v2.execution_arn}/*/*/${module.psoxy_lambda.function_name}/{proxy+}"
+
+  depends_on = [module.psoxy_lambda] # TODO(v0.8): remove once invoke permissions use function_arn
 }
 
 
@@ -401,7 +418,7 @@ Review the deployed function in AWS console:
 
 We provide some Node.js scripts to simplify testing your proxy deployment. To be able run test
 commands below, you will need
-   - Node.js (>=20) and npm (v >=8) installed.
+   - Node.js (>=22) and npm (v >=10) installed.
    - install the tool itself (in the location from which you plan to run the test commands, if it's
      not the same location where you originally ran the Terraform apply)
 
@@ -469,10 +486,16 @@ Contact support@worklytics.co for assistance modifying the rules as needed.
 EOT
 }
 
+locals {
+  todo_filename = "TODO ${var.todo_step} - test ${var.instance_id}.md"
+}
+
+# DEPRECATED: this local_file TODO is deprecated and will be removed in 0.8.
+# Write the same file with ./generate-todos.sh, which reads it from terraform output.
 resource "local_file" "todo" {
   count = var.todos_as_local_files ? 1 : 0
 
-  filename = "TODO ${var.todo_step} - test ${var.instance_id}.md"
+  filename = local.todo_filename
   content  = local.todo_content
 }
 
@@ -489,6 +512,8 @@ locals {
   })
 }
 
+# DEPRECATED: this local_file test script is deprecated and will be removed in 0.8.
+# Example todos.tf writes the same file from the test_script_files output.
 resource "local_file" "test_script" {
   count = var.todos_as_local_files ? 1 : 0
 
@@ -529,7 +554,15 @@ output "proxy_kind" {
 }
 
 output "test_script" {
-  value = try(local_file.test_script[0].filename, null)
+  # Do not interpolate local_file.test_script (content replace then deletes the file).
+  value = var.todos_as_local_files ? "test-${var.instance_id}.sh" : null
+}
+
+output "test_script_files" {
+  description = "Test script filename => content. Independent of the local_file resource, so a root module can write the file when todos_as_local_files is false."
+  value = {
+    "test-${var.instance_id}.sh" = local.test_script
+  }
 }
 
 output "test_script_content" {
@@ -553,6 +586,13 @@ output "side_output_sanitized_bucket_id" {
 
 output "todo" {
   value = local.todo_content
+}
+
+output "todo_files" {
+  description = "TODO markdown files (filename => content) for ./generate-todos.sh. The local_file copy is deprecated and will be removed in 0.8."
+  value = {
+    (local.todo_filename) = local.todo_content
+  }
 }
 
 output "next_todo_step" {

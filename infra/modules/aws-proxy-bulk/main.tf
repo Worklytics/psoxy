@@ -29,10 +29,33 @@ module "env_id" {
   preferred_word_delimiter  = "-"
 }
 
-locals {
-  bucket_name_prefix = "${module.env_id.id}-${replace(var.instance_id, "_", "-")}"
+module "rules_parameter" {
+  source = "../aws-ssm-rules"
+
+  prefix      = var.path_to_instance_ssm_parameters
+  content     = var.rules_file == null ? yamlencode(var.rules) : file(var.rules_file)
+  description = "Rules for transformation of files. NOTE: any 'RULES' env var will override this value"
+
+  remote_resource_bucket        = var.remote_resource_bucket
+  remote_resource_instance_path = var.remote_resource_instance_path
 }
 
+locals {
+  bucket_name_prefix = "${module.env_id.id}-${replace(var.instance_id, "_", "-")}"
+
+  use_eventbridge_trigger = var.file_pattern == null ? false : trimspace(var.file_pattern) != ""
+  # Prefix matches bulk Lambda name (${module.env_id.id}-${instance_id}) so rules sort with other env resources
+  eventbridge_rule_name = substr("${module.env_id.id}-${replace(var.instance_id, "_", "-")}-bulk-s3", 0, 64)
+
+  rules_hash = module.rules_parameter.rules_hash
+}
+
+check "file_pattern_exclusive_with_prefix_suffix" {
+  assert {
+    condition     = !local.use_eventbridge_trigger || (var.file_prefix == null && var.file_suffix == null)
+    error_message = "Set either file_pattern (EventBridge trigger) or file_prefix/file_suffix (native S3 notification trigger), not both."
+  }
+}
 
 module "psoxy_lambda" {
   source = "../aws-proxy-lambda"
@@ -58,14 +81,16 @@ module "psoxy_lambda" {
   vpc_config                           = var.vpc_config
   aws_lambda_execution_role_policy_arn = var.aws_lambda_execution_role_policy_arn
   iam_roles_permissions_boundary       = var.iam_roles_permissions_boundary
-
-
+  lambda_role_iam_statements           = var.extra_lambda_role_iam_statements
+  enable_bedrock                       = var.enable_bedrock
 
   environment_variables = merge(
     var.environment_variables,
     {
-      INPUT_BUCKET  = aws_s3_bucket.input.bucket,
-      OUTPUT_BUCKET = aws_s3_bucket.sanitized.bucket,
+      INPUT_BUCKET     = aws_s3_bucket.input.bucket,
+      OUTPUT_BUCKET    = aws_s3_bucket.sanitized.bucket,
+      CUSTOM_RULES_SHA = local.rules_hash,
+      BULK_PROCESSING_TIMEOUT_SECONDS = "600",
     },
     var.new_relic_account_id != null && var.new_relic_account_id != "" ? {
       NEW_RELIC_ACCOUNT_ID     = var.new_relic_account_id
@@ -155,22 +180,74 @@ resource "aws_s3_bucket_lifecycle_configuration" "expire_sanitized_files" {
 }
 
 resource "aws_lambda_permission" "allow_input_bucket" {
+  count = local.use_eventbridge_trigger ? 0 : 1
+
   statement_id  = "AllowExecutionFromS3Bucket"
   action        = "lambda:InvokeFunction"
   function_name = module.psoxy_lambda.function_name
+  # TODO(v0.8): use function ARN (provider `function_name` accepts ARN) and remove `depends_on` below
+  # function_name = module.psoxy_lambda.function_arn
   principal     = "s3.amazonaws.com"
   source_arn    = aws_s3_bucket.input.arn
+
+  depends_on = [module.psoxy_lambda] # TODO(v0.8): remove once invoke permissions use function_arn
+}
+
+resource "aws_lambda_permission" "allow_eventbridge" {
+  count = local.use_eventbridge_trigger ? 1 : 0
+
+  statement_id  = "AllowExecutionFromEventBridge"
+  action        = "lambda:InvokeFunction"
+  function_name = module.psoxy_lambda.function_name
+  principal     = "events.amazonaws.com"
+  source_arn    = aws_cloudwatch_event_rule.bulk_s3_object_created[0].arn
+
+  depends_on = [module.psoxy_lambda]
+}
+
+resource "aws_cloudwatch_event_rule" "bulk_s3_object_created" {
+  count = local.use_eventbridge_trigger ? 1 : 0
+
+  name        = local.eventbridge_rule_name
+  description = "Invoke bulk Psoxy Lambda for S3 Object Created events matching file_pattern (${var.instance_id})"
+  event_pattern = jsonencode({
+    source      = ["aws.s3"]
+    detail-type = ["Object Created"]
+    detail = {
+      bucket = {
+        name = [aws_s3_bucket.input.bucket]
+      }
+      object = {
+        key = [{ wildcard = var.file_pattern }]
+      }
+    }
+  })
+}
+
+resource "aws_cloudwatch_event_target" "bulk_s3_lambda" {
+  count = local.use_eventbridge_trigger ? 1 : 0
+
+  rule      = aws_cloudwatch_event_rule.bulk_s3_object_created[0].name
+  target_id = "bulk-lambda"
+  arn       = module.psoxy_lambda.function_arn
 }
 
 resource "aws_s3_bucket_notification" "bucket_notification" {
   bucket = aws_s3_bucket.input.id
 
-  lambda_function {
-    lambda_function_arn = module.psoxy_lambda.function_arn
-    events              = ["s3:ObjectCreated:*"]
+  eventbridge = local.use_eventbridge_trigger
+
+  dynamic "lambda_function" {
+    for_each = local.use_eventbridge_trigger ? [] : [1]
+    content {
+      lambda_function_arn = module.psoxy_lambda.function_arn
+      events              = ["s3:ObjectCreated:*"]
+      filter_prefix       = var.file_prefix != null ? var.file_prefix : ""
+      filter_suffix       = var.file_suffix != null ? var.file_suffix : ""
+    }
   }
 
-  depends_on = [aws_lambda_permission.allow_input_bucket]
+  depends_on = [module.psoxy_lambda, aws_lambda_permission.allow_input_bucket, aws_lambda_permission.allow_eventbridge]
 }
 
 # the lambda function needs to get single objects from the input bucket
@@ -310,19 +387,6 @@ resource "aws_s3_bucket_policy" "testing_sanitized" {
   })
 }
 
-resource "aws_ssm_parameter" "rules" {
-  name           = "${var.path_to_instance_ssm_parameters}RULES"
-  type           = "String"
-  description    = "Rules for transformation of files. NOTE: any 'RULES' env var will override this value"
-  insecure_value = var.rules_file == null ? yamlencode(var.rules) : file(var.rules_file) # NOTE: insecure_value just means shown in Terraform output
-
-  lifecycle {
-    ignore_changes = [
-      tags
-    ]
-  }
-}
-
 locals {
   # id that is unique for connector, within the environment (eg, files with this token in name, but otherwise equivalent, will not conflict)
   local_file_id = trimprefix(var.instance_id, var.environment_name)
@@ -330,7 +394,9 @@ locals {
   # whether this connector needs set up
   need_setup = var.instructions_template != null
 
-  test_todo_step = var.todo_step + (local.need_setup ? 1 : 0)
+  test_todo_step      = var.todo_step + (local.need_setup ? 1 : 0)
+  todo_setup_filename = "TODO ${var.todo_step} - setup ${local.local_file_id}.md"
+  todo_test_filename  = "TODO ${local.test_todo_step} - test ${var.instance_id}.md"
   setup_todo_content = var.instructions_template == null ? "" : templatefile(var.instructions_template, {
     input_bucket_url = "s3://${aws_s3_bucket.input.bucket}",
   })
@@ -379,7 +445,7 @@ Review the deployed function in AWS console:
 - https://console.aws.amazon.com/lambda/home?region=${data.aws_region.current.region}#/functions/${module.psoxy_lambda.function_name}?tab=monitoring
 
 We provide some Node.js scripts to easily validate the deployment. To be able to run the test
-commands below, you need Node.js (>=20) and npm (v >=8) installed. Ensure all dependencies are
+commands below, you need Node.js (>=22) and npm (v >=10) installed. Ensure all dependencies are
 installed by running:
 
 ```shell
@@ -401,17 +467,21 @@ for a detailed description of all the different options.
 EOT
 }
 
+# DEPRECATED: this local_file TODO is deprecated and will be removed in 0.8.
+# Write the same file with ./generate-todos.sh, which reads it from terraform output.
 resource "local_file" "todo_setup" {
   count = (var.todos_as_local_files && local.need_setup) ? 1 : 0
 
-  filename = "TODO ${var.todo_step} - setup ${local.local_file_id}.md"
+  filename = local.todo_setup_filename
   content  = local.setup_todo_content
 }
 
+# DEPRECATED: this local_file TODO is deprecated and will be removed in 0.8.
+# Write the same file with ./generate-todos.sh, which reads it from terraform output.
 resource "local_file" "todo_test" {
   count = var.todos_as_local_files ? 1 : 0
 
-  filename = "TODO ${local.test_todo_step} - test ${var.instance_id}.md"
+  filename = local.todo_test_filename
   content  = local.test_todo_content
 }
 
@@ -454,6 +524,8 @@ exit $FAILED
 EOT
 }
 
+# DEPRECATED: this local_file test script is deprecated and will be removed in 0.8.
+# Example todos.tf writes the same file from the test_script_files output.
 resource "local_file" "test_script" {
   count = var.todos_as_local_files ? 1 : 0
 
@@ -510,8 +582,26 @@ output "proxy_kind" {
   description = "The kind of proxy instance this is."
 }
 
+output "aws_principal_arn_when_testing" {
+  description = "Principal ARN passed to the bulk test tool as -r when it is an IAM role."
+  value       = local.aws_principal_arn_when_testing != "" ? local.aws_principal_arn_when_testing : null
+}
+
+output "aws_write_role_to_assume_when_testing" {
+  description = "Role ARN passed to the bulk test tool as --write-role-to-assume."
+  value       = local.aws_write_role_to_assume_when_testing != "" ? local.aws_write_role_to_assume_when_testing : null
+}
+
 output "test_script" {
-  value = try(local_file.test_script[0].filename, null)
+  # Do not interpolate local_file.test_script (content replace then deletes the file).
+  value = var.todos_as_local_files ? "test-${local.local_file_id}.sh" : null
+}
+
+output "test_script_files" {
+  description = "Test script filename => content. Independent of the local_file resource, so a root module can write the file when todos_as_local_files is false."
+  value = {
+    "test-${local.local_file_id}.sh" = local.test_script
+  }
 }
 
 output "test_script_content" {
@@ -524,6 +614,14 @@ output "todo" {
 
 output "todo_setup" {
   value = local.setup_todo_content
+}
+
+output "todo_files" {
+  description = "TODO markdown files (filename => content) for ./generate-todos.sh. The local_file copies are deprecated and will be removed in 0.8."
+  value = merge(
+    local.need_setup ? { (local.todo_setup_filename) = local.setup_todo_content } : {},
+    { (local.todo_test_filename) = local.test_todo_content },
+  )
 }
 
 output "next_todo_step" {

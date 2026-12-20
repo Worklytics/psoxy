@@ -27,7 +27,9 @@ locals {
 
   http_methods = var.http_methods # Use http_methods directly without adding OPTIONS
 
-  auth_issuer = "${var.api_gateway_v2.stage_invoke_url}/${module.gate_instance.function_name}"
+  # plan-time name (matches aws-proxy-lambda local.function_name); do not use module.gate_instance.function_name here—would cycle via AUTH_ISSUER env var once that output depends on the Lambda resource (v0.8)
+  gate_function_name = "${module.env_id.id}-${var.instance_id}"
+  auth_issuer        = "${var.api_gateway_v2.stage_invoke_url}/${local.gate_function_name}"
 
   collection_path = "/collect"
 }
@@ -59,6 +61,9 @@ module "rules_parameter" {
   source    = "../aws-ssm-rules"
   file_path = var.rules_file
   prefix    = var.path_to_instance_ssm_parameters
+
+  remote_resource_bucket        = var.remote_resource_bucket
+  remote_resource_instance_path = var.remote_resource_instance_path
 }
 
 # q: better name for this module invocation ?
@@ -102,6 +107,8 @@ module "gate_instance" {
     aws_kms_key.auth_key[*].arn
   )
 
+  enable_bedrock = var.enable_bedrock
+
   environment_variables = merge(
     var.environment_variables,
     local.required_env_vars,
@@ -109,6 +116,7 @@ module "gate_instance" {
       WEBHOOK_OUTPUT               = aws_sqs_queue.sanitized_webhooks_to_batch.url
       WEBHOOK_BATCH_OUTPUT         = "s3://${module.sanitized_output.bucket_id}/${var.output_path_prefix}"
       REQUIRE_AUTHORIZATION_HEADER = length(local.accepted_auth_keys) > 0
+      COLLECTION_ENABLED           = var.collection_enabled ? "true" : "false"
       ALLOW_ORIGINS                = join(",", var.allow_origins)
       CUSTOM_RULES_SHA             = module.rules_parameter.rules_hash
     },
@@ -141,7 +149,11 @@ resource "aws_apigatewayv2_integration" "map" {
   timeout_milliseconds   = 30000 # ideally would be 55 or 60, but docs say limit is 30s
 }
 
+# AWS fetches {issuer}/.well-known/openid-configuration when this authorizer is created.
+# Omit it until a prior apply has deployed the discovery route (collection_enabled = false).
 resource "aws_apigatewayv2_authorizer" "jwt" {
+  count = var.collection_enabled ? 1 : 0
+
   name             = "jwt-authorizer"
   api_id           = var.api_gateway_v2.id
   authorizer_type  = "JWT"
@@ -157,7 +169,8 @@ resource "aws_apigatewayv2_authorizer" "jwt" {
 
   depends_on = [
     aws_apigatewayv2_integration.map,
-    aws_apigatewayv2_route.well_known # potential circular dependency here? seems that in order to provision the authorizer, AWS checks that issuer responds at .well-known
+    aws_apigatewayv2_route.well_known,
+    aws_lambda_permission.api_gateway,
   ]
 }
 
@@ -173,13 +186,14 @@ resource "aws_apigatewayv2_route" "well_known" {
 
 
 // q: change this route to /collect instead of /{proxy+}?  any need for {proxy+} here?
+// Created with the JWT authorizer, only after collection_enabled is true.
 resource "aws_apigatewayv2_route" "collect" {
-  for_each = toset(local.http_methods) # q: should we just limit this to POST??
+  for_each = var.collection_enabled ? toset(local.http_methods) : toset([]) # q: should we just limit this to POST??
 
   api_id             = var.api_gateway_v2.id
   route_key          = "${each.key} /${module.gate_instance.function_name}${local.collection_path}"
   target             = "integrations/${aws_apigatewayv2_integration.map.id}"
-  authorizer_id      = aws_apigatewayv2_authorizer.jwt.id
+  authorizer_id      = aws_apigatewayv2_authorizer.jwt[0].id
   authorization_type = "JWT"
 }
 
@@ -187,12 +201,16 @@ resource "aws_lambda_permission" "api_gateway" {
   statement_id  = "Allow${module.gate_instance.function_name}Invoke"
   action        = "lambda:InvokeFunction"
   function_name = module.gate_instance.function_name
-  principal     = "apigateway.amazonaws.com"
+  # TODO(v0.8): use function ARN (provider `function_name` accepts ARN) and remove `depends_on` below
+  # function_name = module.gate_instance.function_arn
+  principal = "apigateway.amazonaws.com"
 
   # The /*/*/ part allows invocation from any stage, method and resource path
   # within API Gateway REST API.
   # TODO: limit by http method here too?  for webhooks, would need POST, OPTIONS at min
   source_arn = "${var.api_gateway_v2.execution_arn}/*/*/${module.gate_instance.function_name}/*"
+
+  depends_on = [module.gate_instance] # TODO(v0.8): remove once invoke permissions use function_arn
 }
 
 
@@ -290,6 +308,8 @@ resource "aws_kms_alias" "auth_key_alias" {
 
 
 locals {
+  todo_filename = "TODO ${var.todo_step} - webhook ${var.instance_id}.md"
+
   proxy_endpoint_url = "${var.api_gateway_v2.stage_invoke_url}/${module.gate_instance.function_name}"
 
   # don't want to *require* assumption of a role for testing; while we expect it in usual case
@@ -301,7 +321,27 @@ locals {
   command_cli_call    = "node ${var.path_to_repo_root}tools/psoxy-test/cli-call.js ${local.role_param} --region \"${data.aws_region.current.region}\""
   command_test_logs   = "node ${var.path_to_repo_root}tools/psoxy-test/cli-logs.js ${local.role_param} --region \"${data.aws_region.current.region}\" -l \"${module.gate_instance.log_group}\""
 
-  todo_content = <<EOT
+  enable_collection_todo = <<EOT
+
+## Enable collection for ${var.instance_id}
+
+1. Confirm the OpenID discovery document responds:
+
+```shell
+curl -fsS "${local.proxy_endpoint_url}/.well-known/openid-configuration"
+```
+
+2. Set `collection_enabled = true` for `${var.instance_id}` in `webhook_collectors`.
+
+3. Run `terraform apply` again.
+
+4. Send webhooks to `${local.proxy_endpoint_url}${local.collection_path}` only after that apply succeeds.
+
+Until `collection_enabled` is true, this collector does not store webhook payloads. The JWT authorizer is created on the apply that sets `collection_enabled` to true.
+
+EOT
+
+  test_todo_content = <<EOT
 
 ## Testing ${var.instance_id}
 
@@ -311,7 +351,7 @@ Review the deployed function in AWS console:
 
 We provide some Node.js scripts to simplify testing your proxy deployment. To be able run test
 commands below, you will need
-   - Node.js (>=20) and npm (v >=8) installed.
+   - Node.js (>=22) and npm (v >=10) installed.
    - install the tool itself (in the location from which you plan to run the test commands, if it's
      not the same location where you originally ran the Terraform apply)
 
@@ -348,6 +388,8 @@ for a detailed description of all the different options.
 Contact support@worklytics.co for assistance modifying the rules as needed.
 
 EOT
+
+  todo_content = var.collection_enabled ? local.test_todo_content : local.enable_collection_todo
 }
 
 locals {
@@ -360,15 +402,27 @@ locals {
     example_identity       = var.example_identity
     collection_path        = local.collection_path
     sanitized_bucket_name  = module.sanitized_output.bucket_id
+    collection_enabled     = var.collection_enabled
   })
 }
 
+# DEPRECATED: this local_file test script is deprecated and will be removed in 0.8.
+# Example todos.tf writes the same file from the test_script_files output.
 resource "local_file" "test_script" {
   count = var.todos_as_local_files ? 1 : 0
 
   filename        = "test-${var.instance_id}.sh"
   file_permission = "755"
   content         = local.test_script
+}
+
+# DEPRECATED: this local_file TODO is deprecated and will be removed in 0.8.
+# Write the same file with ./generate-todos.sh, which reads it from terraform output.
+resource "local_file" "todo" {
+  count = var.todos_as_local_files ? 1 : 0
+
+  filename = local.todo_filename
+  content  = local.todo_content
 }
 
 output "endpoint_url" {
@@ -403,7 +457,15 @@ output "proxy_kind" {
 }
 
 output "test_script" {
-  value = try(local_file.test_script[0].filename, null)
+  # Do not interpolate local_file.test_script (content replace then deletes the file).
+  value = var.todos_as_local_files ? "test-${var.instance_id}.sh" : null
+}
+
+output "test_script_files" {
+  description = "Test script filename => content. Independent of the local_file resource, so a root module can write the file when todos_as_local_files is false."
+  value = {
+    "test-${var.instance_id}.sh" = local.test_script
+  }
 }
 
 output "test_script_content" {
@@ -421,7 +483,7 @@ output "provisioned_auth_key_pairs" {
 }
 
 output "test_examples" {
-  value = try(var.example_payload, null) != null ? [{
+  value = (try(var.example_payload, null) != null || length(local.auth_key_arns_sorted) > 0 || try(var.example_identity, null) != null) ? [{
     content_base64 = try(var.example_payload, null) != null ? base64encode(var.example_payload) : null
     signing_key_id = length(local.auth_key_arns_sorted) > 0 ? "aws-kms:${element(local.auth_key_arns_sorted, length(local.auth_key_arns_sorted) - 1)}" : null
     identity       = try(var.example_identity, null)
@@ -431,6 +493,13 @@ output "test_examples" {
 
 output "todo" {
   value = local.todo_content
+}
+
+output "todo_files" {
+  description = "TODO markdown files (filename => content) for ./generate-todos.sh. The local_file copy is deprecated and will be removed in 0.8."
+  value = {
+    (local.todo_filename) = local.todo_content
+  }
 }
 
 output "provisioned_concurrency" {

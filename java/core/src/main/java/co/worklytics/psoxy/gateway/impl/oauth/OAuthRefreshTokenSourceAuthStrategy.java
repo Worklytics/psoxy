@@ -19,6 +19,7 @@ import com.google.api.client.http.HttpHeaders;
 import com.google.api.client.http.HttpRequest;
 import com.google.api.client.http.HttpRequestFactory;
 import com.google.api.client.http.HttpResponse;
+import com.google.api.client.http.HttpResponseException;
 import com.google.auth.Credentials;
 import com.google.auth.oauth2.AccessToken;
 import com.google.auth.oauth2.OAuth2CredentialsWithRefresh;
@@ -47,6 +48,7 @@ import java.util.Arrays;
 import java.util.Comparator;
 import java.util.Date;
 import java.util.List;
+import java.util.Locale;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
@@ -149,7 +151,7 @@ public class OAuthRefreshTokenSourceAuthStrategy implements SourceAuthStrategy {
     }
 
     @Inject
-    ConfigService config;
+    OAuthRefreshTokenSourceAuthConfig oauthConfig;
     @Inject
     SecretStore secretStore;
     @Inject
@@ -231,19 +233,37 @@ public class OAuthRefreshTokenSourceAuthStrategy implements SourceAuthStrategy {
            .build();
     }
 
+    @Override
+    public boolean isSourceAuthFailure(IOException e) {
+        Throwable cause = e;
+        while (cause != null) {
+            if (cause instanceof HttpResponseException) {
+                // token-endpoint exchange (refresh/client-credentials/WIF) failed
+                return true;
+            }
+            String message = cause.getMessage();
+            if (message != null) {
+                String lower = message.toLowerCase(Locale.ROOT);
+                if (lower.contains("invalid_grant")
+                        || lower.contains("invalid_client")
+                        || lower.contains("unauthorized_client")
+                        || lower.contains("invalid_token")) {
+                    return true;
+                }
+            }
+            cause = cause.getCause();
+        }
+        return false;
+    }
+
     boolean useSharedToken() {
-        Optional<String> useSharedTokenConfig =
-                config.getConfigPropertyAsOptional(ConfigProperty.USE_SHARED_TOKEN);
+        Optional<Boolean> useSharedTokenConfig = oauthConfig.getUseSharedToken();
 
         // legacy behavior was that tokens shared in account_credentials grant type
-        // see:
-        // https://github.com/Worklytics/psoxy/blob/v0.4.31/java/core/src/main/java/co/worklytics/psoxy/gateway/impl/oauth/AccountCredentialsGrantTokenRequestBuilder.java#L55-L57
-        // and Zoom was the only source that used account_credentials grant type at the time
-        boolean isClientCredentialsGrantType = config
-                .getConfigPropertyAsOptional(ConfigProperty.GRANT_TYPE)
+        boolean isAccountCredentialsGrantType = oauthConfig.getGrantType()
                 .map(AccountCredentialsGrantTokenRequestBuilder.GRANT_TYPE::equals).orElse(false);
 
-        return useSharedTokenConfig.map(Boolean::parseBoolean).orElse(isClientCredentialsGrantType);
+        return useSharedTokenConfig.orElse(isAccountCredentialsGrantType);
     }
 
     @VisibleForTesting
@@ -358,7 +378,7 @@ public class OAuthRefreshTokenSourceAuthStrategy implements SourceAuthStrategy {
         static final int WRITE_RETRIES = 3;
 
         @Inject
-        ConfigService config;
+        OAuthRefreshTokenSourceAuthConfig oauthConfig;
         @Inject
         EnvVarsConfigService envVarsConfigService;
         @Inject
@@ -467,8 +487,16 @@ public class OAuthRefreshTokenSourceAuthStrategy implements SourceAuthStrategy {
             // only lock if we're using a shared token across processes
             boolean lockNeeded = sourceAuthStrategy.useSharedToken();
 
-            boolean acquired =
-                !lockNeeded || lockService.acquire(TOKEN_REFRESH_LOCK_ID, TOKEN_LOCK_DURATION);
+            boolean acquired;
+            if (lockNeeded) {
+                try {
+                    acquired = lockService.acquire(TOKEN_REFRESH_LOCK_ID, TOKEN_LOCK_DURATION);
+                } catch (RuntimeException e) {
+                    throw new IOException("Cannot acquire OAuth token refresh lock: " + e.getMessage(), e);
+                }
+            } else {
+                acquired = true;
+            }
 
             AccessToken token;
             if (acquired) {
@@ -524,7 +552,8 @@ public class OAuthRefreshTokenSourceAuthStrategy implements SourceAuthStrategy {
         private CanonicalOAuthAccessTokenResponseDto exchangeRefreshTokenForAccessToken()
                 throws IOException {
             URI refreshEndpoint = payloadBuilder.getEndpoint(
-                    config.getConfigPropertyOrError(ConfigProperty.REFRESH_ENDPOINT));
+                    oauthConfig.getRefreshEndpoint().orElseThrow(() -> new IllegalStateException(
+                        "Missing required config: " + ConfigProperty.REFRESH_ENDPOINT)));
 
             HttpRequest tokenRequest = httpRequestFactory.buildPostRequest(
                     new GenericUrl(refreshEndpoint), payloadBuilder.buildPayload());

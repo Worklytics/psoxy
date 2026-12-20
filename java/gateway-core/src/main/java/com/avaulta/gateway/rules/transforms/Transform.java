@@ -1,21 +1,23 @@
 package com.avaulta.gateway.rules.transforms;
 
 import com.avaulta.gateway.pseudonyms.PseudonymEncoder;
+import com.avaulta.gateway.rules.KeywordMatcher;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonPropertyDescription;
 import com.fasterxml.jackson.annotation.JsonSubTypes;
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
+import com.google.common.base.Suppliers;
 import lombok.*;
 import lombok.experimental.SuperBuilder;
 
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
+import java.util.Optional;
 import java.util.TreeMap;
+import java.util.function.Supplier;
 
 @JsonTypeInfo(use = JsonTypeInfo.Id.NAME, property = "method")
 @JsonSubTypes({
@@ -244,18 +246,62 @@ public abstract class Transform {
 
     public interface PseudonymizationTransform {
 
+        String INCLUDE_ENCRYPTED_DESCRIPTION = "if true, an encrypted version of the pseudonym will be returned alongside the hashed version, to enable it to be used as a parameter in future requests; proxy instances will be able to decrypt this form - clients will not. rotating/destroying the ENCRYPTION_KEY (stored as a secret in your host environment) will render all previously generated encrypted values unusable.";
+
         Boolean getIncludeOriginal();
 
+        String INCLUDE_REVERSIBLE_DEPRECATED_DESCRIPTION =
+            "Deprecated. Use includeEncrypted. Existing rules should migrate to includeEncrypted by psoxy v0.8; this property remains accepted.";
+
         /**
-         * @deprecated use {@link #getIncludeEncrypted()} instead
+         * @deprecated use {@link #getIncludeEncrypted()}. Still accepted so existing rules keep the same behavior.
          */
         @Deprecated
         Boolean getIncludeReversible();
 
-        Boolean getIncludeEncrypted();
+        /**
+         * {@value #INCLUDE_ENCRYPTED_DESCRIPTION}
+         *
+         * Null when the property was not set. An explicit {@code false} is distinct from omitted.
+         */
+        default Boolean getIncludeEncrypted() {
+            return null;
+        }
 
+        /**
+         * When both {@code includeEncrypted} and {@code includeReversible} are set, {@code includeEncrypted} wins.
+         * Otherwise uses reversible {@code p~} output when either flag is {@code true}; {@code false} when neither is
+         * set or when the only explicit value is {@code false}.
+         */
+        @SuppressWarnings("deprecation")
         default boolean includesEncrypted() {
-            return Boolean.TRUE.equals(getIncludeReversible()) || Boolean.TRUE.equals(getIncludeEncrypted());
+            Boolean encrypted = getIncludeEncrypted();
+            Boolean reversible = getIncludeReversible();
+            if (encrypted != null && reversible != null) {
+                return encrypted;
+            }
+            if (Boolean.TRUE.equals(encrypted) || Boolean.TRUE.equals(reversible)) {
+                return true;
+            }
+            if (encrypted != null) {
+                return encrypted;
+            }
+            if (reversible != null) {
+                return reversible;
+            }
+            return false;
+        }
+
+        /**
+         * @return warning when a rule explicitly sets both {@code includeEncrypted} and
+         * {@code includeReversible}; empty when at most one is set. {@code includeEncrypted} wins.
+         */
+        @SuppressWarnings("deprecation")
+        default Optional<String> encryptionFlagsConflict() {
+            if (getIncludeEncrypted() != null && getIncludeReversible() != null) {
+                return Optional.of("pseudonymize transform sets both includeEncrypted and includeReversible; includeEncrypted takes precedence. Remove includeReversible.");
+            }
+            return Optional.empty();
         }
 
     }
@@ -282,21 +328,33 @@ public abstract class Transform {
         Boolean includeOriginal = false;
 
         /**
-         * whether to include reversible form of pseudonymized value in output
+         * whether to include an encrypted form of the pseudonymized value in the output.
          *
-         * @deprecated use {@link #includeEncrypted} instead
+         * @deprecated use {@code includeEncrypted}. Still accepted so existing rules keep the same behavior.
          */
         @Deprecated
-        @JsonInclude(JsonInclude.Include.NON_DEFAULT)
-        @Builder.Default
-        Boolean includeReversible = false;
+        @JsonPropertyDescription(PseudonymizationTransform.INCLUDE_REVERSIBLE_DEPRECATED_DESCRIPTION)
+        @JsonInclude(JsonInclude.Include.NON_NULL)
+        Boolean includeReversible;
 
         /**
-         * whether to include reversible (encrypted) form of pseudonymized value in output
+         * @deprecated use {@link #getIncludeEncrypted()}
          */
-        @JsonInclude(JsonInclude.Include.NON_DEFAULT)
-        @Builder.Default
-        Boolean includeEncrypted = false;
+        @Deprecated
+        @Override
+        public Boolean getIncludeReversible() {
+            return includeReversible;
+        }
+
+        /**
+         * {@value PseudonymizationTransform#INCLUDE_ENCRYPTED_DESCRIPTION}
+         *
+         * Null when omitted. An explicit false is honored and is not treated as unset.
+         */
+        @JsonPropertyDescription(PseudonymizationTransform.INCLUDE_ENCRYPTED_DESCRIPTION)
+        @JsonInclude(JsonInclude.Include.NON_NULL)
+        @Getter(onMethod_ = {@Override})
+        Boolean includeEncrypted;
 
         /**
          * if provided, only values at this json path(es) will be pseudonymized
@@ -345,21 +403,33 @@ public abstract class Transform {
     @Getter
     public static class PseudonymizeRegexMatches extends Transform implements PseudonymizationTransform {
         /**
-         * whether to include reversible form of pseudonymized value in output
+         * whether to include an encrypted form of the pseudonymized value in the output.
          *
-         * @deprecated use {@link #includeEncrypted} instead
+         * @deprecated use {@code includeEncrypted}. Still accepted so existing rules keep the same behavior.
          */
         @Deprecated
-        @JsonInclude(JsonInclude.Include.NON_DEFAULT)
-        @Builder.Default
-        Boolean includeReversible = false;
+        @JsonPropertyDescription(PseudonymizationTransform.INCLUDE_REVERSIBLE_DEPRECATED_DESCRIPTION)
+        @JsonInclude(JsonInclude.Include.NON_NULL)
+        Boolean includeReversible;
 
         /**
-         * whether to include reversible (encrypted) form of pseudonymized value in output
+         * @deprecated use {@link #getIncludeEncrypted()}
          */
-        @JsonInclude(JsonInclude.Include.NON_DEFAULT)
-        @Builder.Default
-        Boolean includeEncrypted = false;
+        @Deprecated
+        @Override
+        public Boolean getIncludeReversible() {
+            return includeReversible;
+        }
+
+        /**
+         * {@value PseudonymizationTransform#INCLUDE_ENCRYPTED_DESCRIPTION}
+         *
+         * Null when omitted. An explicit false is honored and is not treated as unset.
+         */
+        @JsonPropertyDescription(PseudonymizationTransform.INCLUDE_ENCRYPTED_DESCRIPTION)
+        @JsonInclude(JsonInclude.Include.NON_NULL)
+        @Getter(onMethod_ = {@Override})
+        Boolean includeEncrypted;
 
         /**
          * values at this json path(es) matching regex will be pseudonymized
@@ -400,7 +470,10 @@ public abstract class Transform {
     @AllArgsConstructor //for builder
     @NoArgsConstructor //for Jackson
     @Getter
-    public static class Tokenize extends Transform {
+    public static class Tokenize extends Transform implements PseudonymizationTransform {
+
+        static final String INCLUDE_ENCRYPTED_DESCRIPTION =
+            "If true, values are replaced with reversible `p~` tokens that the proxy can decode for subsequent requests using ENCRYPTION_KEY. If false or omitted, values are replaced with hash-only `t~` tokens. The deprecated includeReversible flag is treated the same way (either flag true produces `p~` tokens).";
 
         /**
          * if provided, only group within matched by this regex will be tokenized
@@ -414,6 +487,45 @@ public abstract class Transform {
          */
         @JsonInclude(JsonInclude.Include.NON_NULL)
         String regex;
+
+        @JsonPropertyDescription(INCLUDE_ENCRYPTED_DESCRIPTION)
+        @JsonInclude(JsonInclude.Include.NON_NULL)
+        @Getter(AccessLevel.NONE)
+        Boolean includeEncrypted;
+
+        /**
+         * @deprecated use {@code includeEncrypted}. Still accepted so existing rules keep the same behavior.
+         */
+        @Deprecated
+        @JsonPropertyDescription(PseudonymizationTransform.INCLUDE_REVERSIBLE_DEPRECATED_DESCRIPTION)
+        @JsonInclude(JsonInclude.Include.NON_NULL)
+        Boolean includeReversible;
+
+        /**
+         * @deprecated use {@link #getIncludeEncrypted()}
+         */
+        @Deprecated
+        @Override
+        public Boolean getIncludeReversible() {
+            return includeReversible;
+        }
+
+        @Override
+        public Boolean getIncludeEncrypted() {
+            return includeEncrypted;
+        }
+
+        @JsonIgnore
+        @Override
+        public Boolean getIncludeOriginal() {
+            return false;
+        }
+
+        @Override
+        @SuppressWarnings("deprecation")
+        public boolean includesEncrypted() {
+            return PseudonymizationTransform.super.includesEncrypted();
+        }
 
         //NOTE: always format to URL-safe
         public Tokenize clone() {
@@ -472,20 +584,14 @@ public abstract class Transform {
                 .build();
         }
 
+        /**
+         * Built from {@link #keywords} on first use, then reused; {@code Suppliers.memoize} is
+         * thread-safe and builds it only once.
+         */
         @JsonIgnore
-        private transient Set<String> searchKeys;
-
-        private Set<String> getSearchKeys() {
-            if (searchKeys == null) {
-                searchKeys = new HashSet<>();
-                if (keywords != null) {
-                    for (String k : keywords) {
-                        searchKeys.add(k.toLowerCase());
-                    }
-                }
-            }
-            return searchKeys;
-        }
+        @Getter(AccessLevel.NONE)
+        private final transient Supplier<KeywordMatcher> keywordMatcher =
+            Suppliers.memoize(() -> new KeywordMatcher(keywords));
 
         public TreeMap<String, Object> generate(String text) {
             if (text == null || text.isEmpty()) {
@@ -495,18 +601,9 @@ public abstract class Transform {
                 result.put("length", text.length());
                 result.put("word_count", text.trim().split("\\s+").length);
 
-                Set<String> keys = getSearchKeys();
-                if (!keys.isEmpty()) {
-                    String[] wordTokens = text.toLowerCase().split("\\W+");
-                    Map<String, Integer> matchedKeywords = new TreeMap<>();
-                    for (String t : wordTokens) {
-                        if (keys.contains(t)) {
-                            matchedKeywords.put(t, matchedKeywords.getOrDefault(t, 0) + 1);
-                        }
-                    }
-                    if (!matchedKeywords.isEmpty()) {
-                        result.put("keywords", matchedKeywords);
-                    }
+                Map<String, Integer> matchedKeywords = keywordMatcher.get().count(text);
+                if (!matchedKeywords.isEmpty()) {
+                    result.put("keywords", matchedKeywords);
                 }
                 return result;
             }

@@ -180,11 +180,24 @@ class SanitizerUtilsTest {
     @Test
     void tokenize() {
         String original = "blah";
-        MapFunction f = sanitizerUtils.getTokenize(Transform.Tokenize.builder().build());
+        MapFunction f = sanitizerUtils.getTokenize(Transform.Tokenize.builder().includeEncrypted(true).build());
         String r = (String) f.map(original, jsonConfiguration);
 
+        assertTrue(r.startsWith(UrlSafeTokenPseudonymEncoder.REVERSIBLE_PREFIX));
         assertArrayEquals(reversibleTokenizationStrategy.getReversibleToken(original),
             urlSafePseudonymEncoder.decode(r).getReversible());
+    }
+
+    @Test
+    void tokenize_hashOnly() {
+        String original = "blah";
+        MapFunction f = sanitizerUtils.getTokenize(Transform.Tokenize.builder()
+            .includeEncrypted(false)
+            .build());
+        String r = (String) f.map(original, jsonConfiguration);
+
+        assertTrue(r.startsWith(UrlSafeTokenPseudonymEncoder.TOKEN_PREFIX));
+        assertNull(urlSafePseudonymEncoder.decode(r).getReversible());
     }
 
     @Test
@@ -193,6 +206,7 @@ class SanitizerUtilsTest {
             "/v1.0/users/48d31887-5fad-4d73-a9f5-3c356e68a038/calendars('AAMkAGVmMDEzMTM4LTZmYWUtNDdkNC1hMDZiLTU1OGY5OTZhYmY4OABGAAAAAAAiQ8W967B7TKBjgx9rVEURBwAiIsqMbYjsT5e-T7KzowPTAAAAAAEGAAAiIsqMbYjsT5e-T7KzowPTAAABuC35AAA%3D')/events";
         String host = "https://graph.microsoft.com";
         MapFunction f = sanitizerUtils.getTokenize(Transform.Tokenize.builder()
+            .includeEncrypted(true)
             .regex("^https://graph.microsoft.com/v1.0/users/([a-zA-Z0-9_-]+)/.*$").build());
         String r = (String) f.map(host + path, jsonConfiguration);
 
@@ -241,6 +255,32 @@ class SanitizerUtilsTest {
         assertEquals(2, keywordsMap.get("write"));
         assertEquals(1, keywordsMap.get("summarize"));
         assertNull(keywordsMap.get("not_present"));
+    }
+
+    @SneakyThrows
+    @Test
+    void textDigest_with_phrase_keywords() {
+        String input = "Can you do a Code Review of my pull request? Ask DALL-E for a logo. How does git work?";
+        Transform.TextDigest transform = Transform.TextDigest.builder()
+            .keywords(Arrays.asList("code review", "pull request", "dall-e", "how do", "git"))
+            .build();
+        MapFunction textDigestFunction = sanitizerUtils.getTextDigest(transform);
+
+        String resultJson = (String) textDigestFunction.map(input, jsonConfiguration);
+        @SuppressWarnings("unchecked")
+        Map<String, Object> result = new ObjectMapper().readValue(resultJson, Map.class);
+
+        assertEquals(input.length(), result.get("length"));
+
+        @SuppressWarnings("unchecked")
+        Map<String, Integer> keywordsMap = (Map<String, Integer>) result.get("keywords");
+        assertEquals(4, keywordsMap.size());
+        assertEquals(1, keywordsMap.get("code review"));
+        assertEquals(1, keywordsMap.get("pull request"));
+        assertEquals(1, keywordsMap.get("dall-e"));
+        assertEquals(1, keywordsMap.get("git"));
+        // "how do" is not a whole-word match in "How does"
+        assertNull(keywordsMap.get("how do"));
     }
 
     @SneakyThrows

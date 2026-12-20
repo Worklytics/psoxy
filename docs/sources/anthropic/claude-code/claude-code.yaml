@@ -11,8 +11,7 @@ endpoints:
     transforms:
       - !<pseudonymize>
         jsonPaths:
-          - "$..actor['email_address', 'user_id', 'unauthenticated_email_address', 'api_key_id']"
-        encoding: "URL_SAFE_TOKEN"
+          - "$..actor['email_address', 'user_id', 'unauthenticated_email_address', 'api_key_id', 'api_key_name']"
       - !<hashIp>
         jsonPaths:
           - "$..ip_address"
@@ -44,7 +43,6 @@ endpoints:
       - !<pseudonymize>
         jsonPaths:
           - "$..['id','email']"
-        encoding: "URL_SAFE_TOKEN"
     responseSchema:
       type: "object"
       properties:
@@ -68,9 +66,13 @@ definitions:
     properties:
       api_key_id:
         type: "string"
+      api_key_name:
+        type: "string"
       email_address:
         type: "string"
       ip_address:
+        type: "string"
+      service_account_id:
         type: "string"
       type:
         type: "string"
@@ -92,6 +94,8 @@ definitions:
       date:
         type: "string"
         format: "date-time"
+      is_remote:
+        type: "boolean"
       model_breakdown:
         type: "array"
         items:

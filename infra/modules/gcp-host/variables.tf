@@ -193,6 +193,7 @@ variable "api_connectors" {
     oauth_scopes_needed     = optional(list(string), [])
     environment_variables   = optional(map(string), {})
     enable_async_processing = optional(bool, false)
+    enable_gen_metadata     = optional(bool, false)
     example_api_calls       = optional(list(string), [])
     example_api_requests = optional(list(object({
       method       = optional(string, "GET")
@@ -240,8 +241,10 @@ variable "webhook_collectors" {
     batch_processing_frequency_minutes = optional(number, 5)           # frequency (in minutes) at which to batch process webhooks
     output_path_prefix                 = optional(string, "")          # optional path prefix to prepend to webhook output files in bucket
 
-    example_identity = optional(string, null) # example identity to use in test payloads
-    example_payload  = optional(string, null) # example payload content to use in test scripts
+    example_identity    = optional(string, null) # example identity to use in test payloads
+    example_payload     = optional(string, null) # example payload content to use in test scripts
+    enable_gen_metadata = optional(bool, false)  # ALPHA: !<classify> / !<genMetadata> in webhook rules (Vertex)
+    environment_variables = optional(map(string), {})
   }))
   default = {}
 
@@ -274,6 +277,9 @@ variable "bulk_connectors" {
     settings_to_provide   = optional(map(string), {})
     available_memory_mb   = optional(number)
     timeout_seconds       = optional(number)
+    enable_gen_metadata          = optional(bool, false)
+    parallel_processing_threads  = optional(number)
+    environment_variables        = optional(map(string), {})
   }))
 
   description = "map of connector id  => bulk connectors to provision"
@@ -339,10 +345,13 @@ variable "custom_side_outputs" {
 
 
 # build lookup tables to JOIN data you receive back from Worklytics with your original data.
-#   - `join_key_column` should be the column you expect to JOIN on, usually 'employee_id'
-#   - `columns_to_include` is an optional a list of columns to include in the lookup table,
-#                       e.g. if the data you're exporting TO worklytics contains more columns than
-#                       you want to have in the lookup table, you can limit to an explicit list
+#   - `join_key_column` should match the join column name in your HRIS CSV (usually 'EMPLOYEE_ID'); pseudonym output is `{join_key_column}_pseudonym`
+#   - `columns_to_include` when null, lookup output includes all HRIS columns. When set (including []),
+#                       enables columnsToInclude; the module always merges in join_key_column and
+#                       `{join_key_column}_pseudonym`. List only extra HRIS columns to retain; use []
+#                       for join-key pair only (no employee_id_orig on GCP; see lookup table docs).
+#   - `pseudonym_format` optional; maps to rules.pseudonymFormat for the pseudonym column. Omit for
+#                       proxy default (JSON). TODO(0.8): default URL_SAFE_HASH_ONLY in this module.
 #   - `sanitized_accessor_names` is an optional list of GCP principals, by email with qualifier, eg:
 #                       `user:alice@worklytics`, `group:analysts@worklytics.co`, or
 #                        `serviceAccount:sa@worklytics.google-service-accounts.com`
@@ -351,6 +360,7 @@ variable "lookup_tables" {
     source_connector_id           = string
     join_key_column               = string
     columns_to_include            = optional(list(string))
+    pseudonym_format              = optional(string) # maps to rules.pseudonymFormat; omit for proxy default (JSON). TODO(0.8): default URL_SAFE_HASH_ONLY here.
     sanitized_accessor_principals = optional(list(string))
     expiration_days               = optional(number, 5 * 365)
     compress_output               = optional(bool)
@@ -480,7 +490,7 @@ variable "external_api_alb" {
     domain = optional(string)
   })
   description = <<-EOT
-    **beta** When non-null, provision a global external Application Load Balancer in front of API connectors (see docs/development/gcp-external-alb.md). Use `{}` for self-signed PoC on a reserved IP, or `{ domain = "proxy.example.com" }` for managed TLS. Cloud Armor allow/deny rules are added only when allowed_data_access_ip_blocks is non-null. Mutually exclusive with api_connector_external_lb_host.
+    **beta** When non-null, provision a global external Application Load Balancer in front of API connectors (see docs/gcp/guides/external-alb.md). Use `{}` for self-signed PoC on a reserved IP, or `{ domain = "proxy.example.com" }` for managed TLS. Cloud Armor allow/deny rules are added only when allowed_data_access_ip_blocks is non-null. Mutually exclusive with api_connector_external_lb_host.
   EOT
   default     = null
   nullable    = true
@@ -489,7 +499,7 @@ variable "external_api_alb" {
 variable "api_connector_external_lb_host" {
   type        = string
   description = <<-EOT
-    Hostname or IP of a **customer-provisioned** external Application Load Balancer that fronts API connectors (beta; see docs/development/gcp-external-alb.md). When non-null, API connectors use ingress ALLOW_INTERNAL_AND_GCLB and public endpoint URLs become https://<host>/<function-name>/. Does not provision an ALB — use external_api_alb to have gcp-host provision one. Mutually exclusive with external_api_alb. IP allowlisting via allowed_data_access_ip_blocks is independent.
+    Hostname or IP of a **customer-provisioned** external Application Load Balancer that fronts API connectors (beta; see docs/gcp/guides/external-alb.md). When non-null, API connectors use ingress ALLOW_INTERNAL_AND_GCLB and public endpoint URLs become https://<host>/<function-name>/. Does not provision an ALB — use external_api_alb to have gcp-host provision one. Mutually exclusive with external_api_alb. IP allowlisting via allowed_data_access_ip_blocks is independent.
   EOT
   default     = null
   nullable    = true

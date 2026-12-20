@@ -259,6 +259,7 @@ variable "custom_api_connectors" {
     oauth_scopes_needed     = optional(list(string), [])
     environment_variables   = optional(map(string), {})
     enable_async_processing = optional(bool, false)
+    enable_gen_metadata     = optional(bool, false)
     example_api_calls       = optional(list(string), [])
     example_api_requests = optional(list(object({
       method       = optional(string, "GET")
@@ -280,6 +281,8 @@ variable "custom_api_connectors" {
     [])
     settings_to_provide = optional(map(string), {})
     rules_file          = optional(string, null)
+    rules_raw           = optional(string, null)
+    timeout_seconds     = optional(number)
   }))
 
   description = "map of custom API connectors to provision"
@@ -289,6 +292,8 @@ variable "custom_api_connectors" {
     #   source_auth_strategy = "bearer"
     #   target_host          = "api.example.com"
     #   example_api_calls    = ["/v1/users"]
+    #   enable_gen_metadata  = true # ALPHA: !<classify> / !<genMetadata> augments in custom rules (Bedrock)
+    #   rules_file           = "custom-api.yaml"
     #   secured_variables = [
     #     { name = "API_KEY" }
     #   ]
@@ -340,10 +345,17 @@ variable "custom_bulk_connectors" {
         transforms = optional(list(map(string)), [])
       })), {})
     }))
-    memory_size_mb      = optional(number, null)
-    settings_to_provide = optional(map(string), {})
-    example_file        = optional(string)
-    example_files       = optional(list(string), [])
+    memory_size_mb        = optional(number, null)
+    enable_gen_metadata          = optional(bool, false)
+    parallel_processing_threads  = optional(number)
+    environment_variables        = optional(map(string), {})
+    rules_raw             = optional(string, null)
+    settings_to_provide   = optional(map(string), {})
+    example_file          = optional(string)
+    example_files         = optional(list(string), [])
+    file_prefix           = optional(string)
+    file_suffix           = optional(string)
+    file_pattern          = optional(string)
   }))
   description = "specs of custom bulk connectors to create"
 
@@ -398,6 +410,9 @@ variable "custom_bulk_connector_rules" {
 variable "custom_bulk_connector_arguments" {
   type = map(object({
     memory_size_mb = optional(number)
+    file_prefix    = optional(string)
+    file_suffix    = optional(string)
+    file_pattern   = optional(string)
   }))
 
   description = "map of connector id --> arguments object, to override defaults for bulk connector instances"
@@ -421,9 +436,10 @@ variable "webhook_collectors" {
     display_name              = optional(string, "Webhooks Collected via Psoxy")
     source_kind               = optional(string, "work-event") # source kind for this webhook collector, used for labeling and categorization
     rules_file                = string
-    provision_auth_key = optional(object({         # whether to provision auth keys for webhook collector; if not provided, will not provision any
-      rotation_days = optional(number, null)       # null means no rotation; if > 0, will rotate every N days
-      key_spec      = optional(string, "RSA_2048") # RSA_2048, RSA_3072, or RSA_4096; defaults to RSA_2048, which should be sufficient this use-case
+    collection_enabled        = optional(bool, false) # leave false for the first apply; set true and apply again to create the JWT authorizer and accept webhooks
+    provision_auth_key = optional(object({            # whether to provision auth keys for webhook collector; if not provided, will not provision any
+      rotation_days = optional(number, null)          # null means no rotation; if > 0, will rotate every N days
+      key_spec      = optional(string, "RSA_2048")    # RSA_2048, RSA_3072, or RSA_4096; defaults to RSA_2048, which should be sufficient this use-case
     }), null)
     auth_public_keys     = optional(list(string), [])    # list of public keys to use for verifying webhook signatures; if empty AND no auth keys provision, no app-level auth will be done
     allow_origins        = optional(list(string), ["*"]) # list of origins to allow for CORS, eg 'https://my-app.com'; if you want to allow all origins, use ['*'] (the default)
@@ -431,6 +447,8 @@ variable "webhook_collectors" {
     keep_warm_instances  = optional(number, null)        # if set to 1+, keeps that many Lambda instances warm to eliminate cold starts; adds cost (~$11/month per instance) but improves reliability
     example_payload_file = optional(string, null)        # path to example payload file to use for testing; if provided, will be used in the test script
     example_identity     = optional(string, null)        # example identity to use for testing; if provided, will be used to test the collector
+    enable_gen_metadata   = optional(bool, false)         # ALPHA: !<classify> / !<genMetadata> in webhook rules (Bedrock)
+    environment_variables = optional(map(string), {})
   }))
 
   default = {}
@@ -459,7 +477,7 @@ variable "lookup_table_builders" {
     #        # ADD LIST OF NAMES OF YOUR AWS ROLES WHICH CAN READ LOOKUP TABLE
     #      ],
     #      rules       = {
-    #        pseudonym_format = "URL_SAFE_TOKEN"
+    #        pseudonymFormat = "URL_SAFE_TOKEN"
     #        columnsToRedact       = [
     #          "employee_email",
     #          "manager_id",
@@ -521,8 +539,14 @@ variable "todos_as_outputs" {
 
 variable "todos_as_local_files" {
   type        = bool
-  description = "whether to render TODOs as flat files"
+  description = "whether todos.tf writes TODO markdown and test scripts. Default true. This example calls the connector, host, and Worklytics-connection modules with todos_as_local_files = false so they do not write the same paths. Set false on Terraform Cloud, then run ./generate-todos.sh or read the todo_files output. These local_file resources are deprecated and will be removed in 0.8. Host and connector modules still create the files when you pass this variable through as true."
   default     = true
+}
+
+variable "enable_remote_resources" {
+  type        = bool
+  description = "**beta** Load rules / OpenNLP models from the artifacts S3 bucket at runtime. Default false; not required for genMetadata (Bedrock). Set true only if rules are too large for SSM / env, or you use textMetadata."
+  default     = false
 }
 
 

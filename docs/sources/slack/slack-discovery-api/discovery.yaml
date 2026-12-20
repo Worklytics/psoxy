@@ -1,191 +1,185 @@
 ---
 endpoints:
-  - pathTemplate: "/api/discovery.conversations.history"
-    allowedQueryParams:
-      - "channel"
-      - "team"
-      - "latest"
-      - "oldest"
-      - "reactions"
-      - "limit"
-    transforms:
-      - !<pseudonymize>
-        jsonPaths:
-          - "$.messages[?(@.user!='USLACKBOT')].user"
-          - "$.messages[*].files[?(@.user!='USLACKBOT')].user"
-          - "$.messages[*].reactions[*].users[?(@!='USLACKBOT')]"
-          - "$.messages[*].replies[?(@.user!='USLACKBOT')].user"
-          - "$.messages[*].replies[?(@.parent_user_id!='USLACKBOT')].parent_user_id"
-          - "$.messages[*].reply_users[?(@!='USLACKBOT')]"
-          - "$.messages[*].edited[?(@.user!='USLACKBOT')].user"
-          - "$.messages[*].blocks[*].elements[*].elements[?(@.user_id!='USLACKBOT')].user_id"
-          - "$.messages[*].room[?(@.created_by!='USLACKBOT')].created_by"
-          - "$.messages[*].room.participant_history[?(@!='USLACKBOT')]"
-        encoding: "URL_SAFE_TOKEN"
-    responseSchema:
-      type: "object"
-      properties:
-        error:
-          type: "string"
-        has_edits:
-          type: "boolean"
-        messages:
-          type: "array"
-          items:
-            $ref: "#/definitions/Message"
-        offset:
-          type: "string"
-        ok:
-          type: "boolean"
-  - pathTemplate: "/api/discovery.conversations.info"
-    allowedQueryParams:
-      - "channel"
-      - "team"
-      - "offset"
-    transforms:
-      - !<pseudonymize>
-        jsonPaths:
-          - "$.info[*].members[?(@!='USLACKBOT')]"
-          - "$.info[*].topic[?(@.set_by!='USLACKBOT')].set_by"
-          - "$.info[?(@.creator!='USLACKBOT')].creator"
-        encoding: "URL_SAFE_TOKEN"
-    responseSchema:
-      type: "object"
-      properties:
-        error:
-          type: "string"
-        info:
-          type: "array"
-          items:
-            $ref: "#/definitions/Conversation"
-        offset:
-          type: "string"
-        ok:
-          type: "boolean"
-  - pathTemplate: "/api/discovery.conversations.list"
-    allowedQueryParams:
-      - "offset"
-      - "team"
-      - "only_public"
-      - "only_private"
-      - "only_im"
-      - "only_mpim"
-      - "only_ext_shared"
-      - "limit"
-    transforms:
-      - !<pseudonymize>
-        jsonPaths:
-          - "$.channels[?(@.creator!='USLACKBOT')].creator"
-          - "$.channels[*].members[?(@!='USLACKBOT')]"
-          - "$.channels[*].topic[?(@.set_by!='USLACKBOT')].set_by"
-        encoding: "URL_SAFE_TOKEN"
-    responseSchema:
-      type: "object"
-      properties:
-        channels:
-          type: "array"
-          items:
-            $ref: "#/definitions/Conversation"
-        error:
-          type: "string"
-        offset:
-          type: "string"
-        ok:
-          type: "boolean"
-  - pathTemplate: "/api/discovery.conversations.recent"
-    allowedQueryParams:
-      - "team"
-      - "latest"
-      - "limit"
-    transforms:
-      - !<pseudonymize>
-        jsonPaths:
-          - "$.channels[?(@.creator!='USLACKBOT')].creator"
-          - "$.channels[*].members[?(@!='USLACKBOT')]"
-          - "$.channels[*].topic[?(@.set_by!='USLACKBOT')].set_by"
-        encoding: "URL_SAFE_TOKEN"
-    responseSchema:
-      type: "object"
-      properties:
-        channels:
-          type: "array"
-          items:
-            $ref: "#/definitions/UpdatedConversation"
-        error:
-          type: "string"
-        offset:
-          type: "string"
-        ok:
-          type: "boolean"
-  - pathTemplate: "/api/discovery.enterprise.info"
-    allowedQueryParams:
-      - "cursor"
-      - "include_deleted"
-      - "limit"
-    responseSchema:
-      type: "object"
-      properties:
-        enterprise:
-          $ref: "#/definitions/Enterprise"
-        error:
-          type: "string"
-        offset:
-          type: "string"
-        ok:
-          type: "boolean"
-        response_metadata:
-          $ref: "#/definitions/ResponseMetadata"
-  - pathTemplate: "/api/discovery.user.conversations"
-    allowedQueryParams:
-      - "user"
-      - "include_historical"
-      - "limit"
-      - "offset"
-    responseSchema:
-      type: "object"
-      properties:
-        channels:
-          type: "array"
-          items:
-            $ref: "#/definitions/UserConversation"
-        error:
-          type: "string"
-        offset:
-          type: "string"
-        ok:
-          type: "boolean"
-  - pathTemplate: "/api/discovery.users.list"
-    allowedQueryParams:
-      - "limit"
-      - "offset"
-      - "include_deleted"
-    transforms:
-      - !<pseudonymize>
-        jsonPaths:
-          - "$.users[*].profile.email"
-          - "$.users[*].profile.guest_invited_by"
-        encoding: "URL_SAFE_TOKEN"
-      - !<pseudonymize>
-        jsonPaths:
-          - "$.users[?(@.id!='USLACKBOT')].id"
-        includeReversible: true
-        encoding: "URL_SAFE_TOKEN"
-      - !<redact>
-        jsonPaths:
-          - "$.users[?(@.is_bot != true)].name"
-    responseSchema:
-      type: "object"
-      properties:
-        error:
-          type: "string"
-        offset:
-          type: "string"
-        ok:
-          type: "boolean"
-        users:
-          type: "array"
-          items:
-            $ref: "#/definitions/User"
+- pathTemplate: "/api/discovery.conversations.history"
+  allowedQueryParams:
+  - "channel"
+  - "team"
+  - "latest"
+  - "oldest"
+  - "reactions"
+  - "limit"
+  transforms:
+  - !<pseudonymize>
+    jsonPaths:
+    - "$.messages[?(@.user!='USLACKBOT')].user"
+    - "$.messages[*].files[?(@.user!='USLACKBOT')].user"
+    - "$.messages[*].reactions[*].users[?(@!='USLACKBOT')]"
+    - "$.messages[*].replies[?(@.user!='USLACKBOT')].user"
+    - "$.messages[*].replies[?(@.parent_user_id!='USLACKBOT')].parent_user_id"
+    - "$.messages[*].reply_users[?(@!='USLACKBOT')]"
+    - "$.messages[*].edited[?(@.user!='USLACKBOT')].user"
+    - "$.messages[*].blocks[*].elements[*].elements[?(@.user_id!='USLACKBOT')].user_id"
+    - "$.messages[*].room[?(@.created_by!='USLACKBOT')].created_by"
+    - "$.messages[*].room.participant_history[?(@!='USLACKBOT')]"
+  responseSchema:
+    type: "object"
+    properties:
+      error:
+        type: "string"
+      has_edits:
+        type: "boolean"
+      messages:
+        type: "array"
+        items:
+          $ref: "#/definitions/Message"
+      offset:
+        type: "string"
+      ok:
+        type: "boolean"
+- pathTemplate: "/api/discovery.conversations.info"
+  allowedQueryParams:
+  - "channel"
+  - "team"
+  - "offset"
+  transforms:
+  - !<pseudonymize>
+    jsonPaths:
+    - "$.info[*].members[?(@!='USLACKBOT')]"
+    - "$.info[*].topic[?(@.set_by!='USLACKBOT')].set_by"
+    - "$.info[?(@.creator!='USLACKBOT')].creator"
+  responseSchema:
+    type: "object"
+    properties:
+      error:
+        type: "string"
+      info:
+        type: "array"
+        items:
+          $ref: "#/definitions/Conversation"
+      offset:
+        type: "string"
+      ok:
+        type: "boolean"
+- pathTemplate: "/api/discovery.conversations.list"
+  allowedQueryParams:
+  - "offset"
+  - "team"
+  - "only_public"
+  - "only_private"
+  - "only_im"
+  - "only_mpim"
+  - "only_ext_shared"
+  - "limit"
+  transforms:
+  - !<pseudonymize>
+    jsonPaths:
+    - "$.channels[?(@.creator!='USLACKBOT')].creator"
+    - "$.channels[*].members[?(@!='USLACKBOT')]"
+    - "$.channels[*].topic[?(@.set_by!='USLACKBOT')].set_by"
+  responseSchema:
+    type: "object"
+    properties:
+      channels:
+        type: "array"
+        items:
+          $ref: "#/definitions/Conversation"
+      error:
+        type: "string"
+      offset:
+        type: "string"
+      ok:
+        type: "boolean"
+- pathTemplate: "/api/discovery.conversations.recent"
+  allowedQueryParams:
+  - "team"
+  - "latest"
+  - "limit"
+  transforms:
+  - !<pseudonymize>
+    jsonPaths:
+    - "$.channels[?(@.creator!='USLACKBOT')].creator"
+    - "$.channels[*].members[?(@!='USLACKBOT')]"
+    - "$.channels[*].topic[?(@.set_by!='USLACKBOT')].set_by"
+  responseSchema:
+    type: "object"
+    properties:
+      channels:
+        type: "array"
+        items:
+          $ref: "#/definitions/UpdatedConversation"
+      error:
+        type: "string"
+      offset:
+        type: "string"
+      ok:
+        type: "boolean"
+- pathTemplate: "/api/discovery.enterprise.info"
+  allowedQueryParams:
+  - "cursor"
+  - "include_deleted"
+  - "limit"
+  responseSchema:
+    type: "object"
+    properties:
+      enterprise:
+        $ref: "#/definitions/Enterprise"
+      error:
+        type: "string"
+      offset:
+        type: "string"
+      ok:
+        type: "boolean"
+      response_metadata:
+        $ref: "#/definitions/ResponseMetadata"
+- pathTemplate: "/api/discovery.user.conversations"
+  allowedQueryParams:
+  - "user"
+  - "include_historical"
+  - "limit"
+  - "offset"
+  responseSchema:
+    type: "object"
+    properties:
+      channels:
+        type: "array"
+        items:
+          $ref: "#/definitions/UserConversation"
+      error:
+        type: "string"
+      offset:
+        type: "string"
+      ok:
+        type: "boolean"
+- pathTemplate: "/api/discovery.users.list"
+  allowedQueryParams:
+  - "limit"
+  - "offset"
+  - "include_deleted"
+  transforms:
+  - !<pseudonymize>
+    jsonPaths:
+    - "$.users[*].profile.email"
+    - "$.users[*].profile.guest_invited_by"
+  - !<pseudonymize>
+    jsonPaths:
+    - "$.users[?(@.id!='USLACKBOT')].id"
+    includeEncrypted: true
+  - !<redact>
+    jsonPaths:
+    - "$.users[?(@.is_bot != true)].name"
+  responseSchema:
+    type: "object"
+    properties:
+      error:
+        type: "string"
+      offset:
+        type: "string"
+      ok:
+        type: "boolean"
+      users:
+        type: "array"
+        items:
+          $ref: "#/definitions/User"
 definitions:
   Action:
     type: "object"
@@ -266,7 +260,7 @@ definitions:
       is_member:
         type: "boolean"
       is_moved:
-        type: "integer"
+        type: "boolean"
       is_mpim:
         type: "boolean"
       is_org_default:

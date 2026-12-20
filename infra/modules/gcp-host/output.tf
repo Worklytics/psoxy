@@ -49,6 +49,11 @@ output "lookup_output_buckets" {
   value       = { for k, v in module.lookup_output : k => v.bucket_name }
 }
 
+output "lookup_tables" {
+  description = "Map of lookup_tables key to GCS bucket name for that lookup table output. Empty when no lookup tables are configured."
+  value       = { for k, v in module.lookup_output : k => v.bucket_name }
+}
+
 output "todos" {
   description = "List of todo steps to complete, in markdown format. Includes ALB DNS setup (when managed TLS is enabled) followed by per-connector test TODOs; those TODOs use ALB endpoint URLs when an external load balancer is enabled."
   value = concat(
@@ -64,6 +69,32 @@ output "setup_todos" {
 
 output "builder_sa_id" {
   value = module.psoxy.builder_sa_id
+}
+
+output "todo_files" {
+  description = "TODO markdown files (filename => content) for ./generate-todos.sh. local_file copies are deprecated and will be removed in 0.8."
+  value = merge(concat(
+    [{}],
+    local.alb_managed_tls ? [{
+      "TODO ${var.todo_step} - configure DNS for API connector load balancer.md" = local.alb_dns_todo
+    }] : [],
+    [for connector in values(module.api_connector) : connector.todo_files],
+    [for connector in values(module.bulk_connector) : connector.todo_files],
+    [for connector in values(module.webhook_collector) : connector.todo_files],
+  )...)
+}
+
+output "test_script_files" {
+  description = "Test scripts (filename => content), including test-all.sh. Independent of the local_file resources, so a root module can write them when todos_as_local_files is false."
+  value = merge(
+    { "test-all.sh" = local.test_all_script },
+    merge(concat(
+      [{}],
+      [for connector in values(module.api_connector) : connector.test_script_files],
+      [for connector in values(module.bulk_connector) : connector.test_script_files],
+      [for connector in values(module.webhook_collector) : connector.test_script_files],
+    )...),
+  )
 }
 
 output "next_todo_step" {
@@ -85,5 +116,4 @@ output "external_api_alb" {
     todo_dns_setup      = try(module.external_api_alb[0].todo_dns_setup, null)
     self_signed_ca_cert = try(module.external_api_alb[0].self_signed_ca_cert, null)
   }
-  sensitive = true
 }

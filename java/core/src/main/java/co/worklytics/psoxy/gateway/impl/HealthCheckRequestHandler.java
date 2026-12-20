@@ -16,6 +16,7 @@ import org.apache.http.HttpStatus;
 import org.apache.http.entity.ContentType;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import co.worklytics.psoxy.ControlHeader;
+import co.worklytics.psoxy.ErrorCauses;
 import co.worklytics.psoxy.HashUtils;
 import co.worklytics.psoxy.HealthCheckResult;
 import co.worklytics.psoxy.gateway.ApiModeConfig;
@@ -23,12 +24,16 @@ import co.worklytics.psoxy.gateway.ConfigService;
 import co.worklytics.psoxy.gateway.HttpEventRequest;
 import co.worklytics.psoxy.gateway.HttpEventResponse;
 import co.worklytics.psoxy.gateway.NetworkSecurityUtils;
+import co.worklytics.psoxy.gateway.ProxyConfig;
 import co.worklytics.psoxy.gateway.ProxyConfigProperty;
+import co.worklytics.psoxy.gateway.impl.oauth.OAuthRefreshTokenSourceAuthConfig;
 import co.worklytics.psoxy.gateway.ProxyConstants;
 import co.worklytics.psoxy.gateway.SecretStore;
 import co.worklytics.psoxy.gateway.SourceAuthStrategy;
 import co.worklytics.psoxy.gateway.impl.oauth.OAuthRefreshTokenSourceAuthStrategy;
+import co.worklytics.psoxy.rules.InvalidRulesException;
 import co.worklytics.psoxy.rules.RulesUtils;
+import com.avaulta.gateway.rules.RuleSet;
 import dagger.Lazy;
 import lombok.NoArgsConstructor;
 import lombok.NonNull;
@@ -47,15 +52,23 @@ public class HealthCheckRequestHandler {
     @Inject
     EnvVarsConfigService envVarsConfigService;
     @Inject
+    ProxyConfig proxyConfig;
+    @Inject
+    OAuthRefreshTokenSourceAuthConfig oauthRefreshTokenSourceAuthConfig;
+    @Inject
     ConfigService config;
     @Inject
     SecretStore secretStore;
     @Inject
     Lazy<SourceAuthStrategy> sourceAuthStrategy;
     @Inject
+    MissingConfigChecker missingConfigChecker;
+    @Inject
     ObjectMapper objectMapper;
     @Inject
     RulesUtils rulesUtils;
+    @Inject
+    Lazy<RuleSet> ruleSet;
     @Inject
     HashUtils hashUtils;
     @Inject
@@ -90,18 +103,7 @@ public class HealthCheckRequestHandler {
 
         Set<String> missing = new HashSet<>();
 
-        try {
-            missing.addAll(
-                sourceAuthStrategy.get().getRequiredConfigProperties().stream()
-                    .filter(configProperty -> config.getConfigPropertyAsOptional(configProperty).isEmpty())
-                    .filter(configProperty -> secretStore.getConfigPropertyAsOptional(configProperty).isEmpty())
-                    .map(ConfigService.ConfigProperty::name)
-                    .collect(Collectors.toSet()));
-        } catch (Throwable e) {
-            // will fail if sourceAuthStrategy is not set up properly
-            logInDev(e.getMessage(), e);
-            missing = new HashSet<>();
-        }
+        missing.addAll(missingConfigChecker.findMissingRequiredConfigProperties());
 
         try {
             Optional<String> targetHost = apiModeConfig.getTargetHost();
@@ -120,10 +122,11 @@ public class HealthCheckRequestHandler {
         HealthCheckResult.HealthCheckResultBuilder healthCheckResult = HealthCheckResult.builder()
                 .javaSourceCodeVersion(ProxyConstants.JAVA_SOURCE_CODE_VERSION)
                 .userAgent(proxyConstants.getUserAgent())
-                .configuredSource(config.getConfigPropertyAsOptional(ProxyConfigProperty.SOURCE).orElse(null))
+                .configuredSource(proxyConfig.getSource().orElse(null))
                 .configuredHost(apiModeConfig.getTargetHost().orElse(null))
                 .nonDefaultSalt(secretStore.getConfigPropertyAsOptional(ProxyConfigProperty.PSOXY_SALT).isPresent())
-                .pseudonymImplementation(config.getConfigPropertyAsOptional(ProxyConfigProperty.PSEUDONYM_IMPLEMENTATION).orElse(null))
+                .pseudonymImplementation(proxyConfig.getPseudonymImplementation()
+                    .map(implementation -> implementation.getHttpHeaderValue()).orElse(null))
                 .missingConfigProperties(missing)
                 .callerIp(request.getClientIp().orElse("unknown"));
 
@@ -138,9 +141,7 @@ public class HealthCheckRequestHandler {
         }
 
         try {
-            config.getConfigPropertyAsOptional(ProxyConfigProperty.PSEUDONYMIZE_APP_IDS)
-                .map(Boolean::parseBoolean)
-                .ifPresent(healthCheckResult::pseudonymizeAppIds);
+            healthCheckResult.pseudonymizeAppIds(proxyConfig.isPseudonymizeAppIds());
         } catch (Throwable e) {
             logInDev("Failed to add pseudonymizeAppIds to health check", e);
         }
@@ -176,32 +177,46 @@ public class HealthCheckRequestHandler {
         }
 
         try {
-            config.getConfigPropertyAsOptional(OAuthRefreshTokenSourceAuthStrategy.ConfigProperty.GRANT_TYPE)
+            oauthRefreshTokenSourceAuthConfig.getGrantType()
                     .ifPresent(healthCheckResult::sourceAuthGrantType);
         } catch (Throwable e) {
             logInDev("Failed to add sourceAuthGrantType to health check", e);
         }
 
         try {
-            config.getConfigPropertyAsOptional(ProxyConfigProperty.BUNDLE_FILENAME)
+            proxyConfig.getBundleFilename()
                     .ifPresent(healthCheckResult::bundleFilename);
         } catch (Throwable e) {
             logInDev("Failed to add bundleFilename to health check", e);
         }
 
         try {
-            rulesUtils.getRulesFromConfig(config, envVarsConfigService)
-                    .ifPresent(rules -> healthCheckResult.rules(rulesUtils.asYaml(rules)));
-        } catch (co.worklytics.psoxy.rules.InvalidRulesException e) {
+            healthCheckResult.rules(rulesUtils.asYaml(ruleSet.get()));
+        } catch (InvalidRulesException e) {
             logInDev("Failed to add rules to health check: " + e.getMessage(), e);
             healthCheckResult.warningMessage("RULES configuration error: " + e.getErrorCause().name());
             try {
-                config.getConfigPropertyAsOptional(ProxyConfigProperty.RULES)
-                        .ifPresent(healthCheckResult::rules);
+                proxyConfig.getRules().ifPresent(healthCheckResult::rules);
             } catch (Throwable ignored) {
             }
         } catch (Throwable e) {
             logInDev("Failed to add rules to health check", e);
+            try {
+                proxyConfig.getRules().ifPresent(healthCheckResult::rules);
+            } catch (Throwable ignored) {
+            }
+        }
+
+        try {
+            if (proxyConfig.getRules().isPresent()) {
+                rulesUtils.getRulesFromConfig(proxyConfig, envVarsConfigService);
+            }
+        } catch (InvalidRulesException e) {
+            logInDev("Invalid RULES configuration: " + e.getMessage(), e);
+            healthCheckResult.warningMessage("RULES configuration error: " + e.getErrorCause().name());
+        } catch (Throwable e) {
+            logInDev("Invalid RULES configuration: " + e.getMessage(), e);
+            healthCheckResult.warningMessage("RULES configuration error: " + ErrorCauses.RULES_INVALID.name());
         }
 
         // if SALT configured, as a hash of it to the health check, to enable detection of changes

@@ -26,6 +26,10 @@ import co.worklytics.psoxy.gateway.impl.EnvVarsConfigService;
 import co.worklytics.psoxy.gateway.impl.NoOpResourceService;
 import co.worklytics.psoxy.gateway.impl.oauth.OAuthRefreshTokenSourceAuthStrategy;
 import co.worklytics.psoxy.gateway.output.OutputFactory;
+import co.worklytics.psoxy.impl.gen.GenMetadataChatModelProvider;
+import co.worklytics.psoxy.impl.gen.GenMetadataConfig;
+import co.worklytics.psoxy.impl.gen.VertexGenMetadataConfig;
+import co.worklytics.psoxy.utils.RandomNumberGenerator;
 import co.worklytics.psoxy.gcp.GcpKmsPublicKeyStoreClient;
 import dagger.Binds;
 import dagger.Module;
@@ -134,7 +138,8 @@ public interface GcpModule {
     @Provides @Singleton @Named("Native")
     static SecretStore nativeSecretStore(EnvVarsConfigService envVarsConfigService,
                                          SecretManagerConfigServiceFactory secretManagerConfigServiceFactory,
-                                         @Named("instance") SecretManagerConfigService instanceConfigService) {
+                                         @Named("instance") SecretManagerConfigService instanceConfigService,
+                                         RandomNumberGenerator randomNumberGenerator) {
         String pathToSharedConfig =
             envVarsConfigService.getConfigPropertyAsOptional(ProxyConfigProperty.PATH_TO_SHARED_CONFIG)
                 // Default is considered as empty; otherwise it will fail due a NPE
@@ -145,8 +150,8 @@ public interface GcpModule {
         Duration proxyInstanceConfigCacheTtl = Duration.ofMinutes(5);
         Duration sharedConfigCacheTtl = Duration.ofMinutes(20);
         return CompositeConfigService.builder()
-            .preferred(new CachingConfigServiceDecorator(instanceConfigService, proxyInstanceConfigCacheTtl))
-            .fallback(new CachingConfigServiceDecorator(shared, sharedConfigCacheTtl))
+            .preferred(new CachingConfigServiceDecorator(instanceConfigService, proxyInstanceConfigCacheTtl, randomNumberGenerator))
+            .fallback(new CachingConfigServiceDecorator(shared, sharedConfigCacheTtl, randomNumberGenerator))
             .build();
     }
 
@@ -166,6 +171,19 @@ public interface GcpModule {
     @Provides
     static KeyManagementServiceClient providesKeyManagementServiceClient() {
         return KeyManagementServiceClient.create();
+    }
+
+    @Provides
+    @Singleton
+    static GcpWorkloadIdentityFederationGrantConfig gcpWorkloadIdentityFederationGrantConfig(
+            ConfigService configService) {
+        return GcpWorkloadIdentityFederationGrantConfig.fromConfigService(configService);
+    }
+
+    @Provides
+    @Singleton
+    static GenMetadataConfig genMetadataConfig(ConfigService configService) {
+        return VertexGenMetadataConfig.from(configService);
     }
 
     @Provides
@@ -213,5 +231,9 @@ public interface GcpModule {
         @Binds
         @IntoSet
         abstract PublicKeyStoreClient gcpKmsPublicKeyStoreClient(GcpKmsPublicKeyStoreClient impl);
+
+        @Binds
+        @IntoSet
+        abstract GenMetadataChatModelProvider vertexGeminiChatModelProvider(VertexGeminiChatModelProvider impl);
     }
 }

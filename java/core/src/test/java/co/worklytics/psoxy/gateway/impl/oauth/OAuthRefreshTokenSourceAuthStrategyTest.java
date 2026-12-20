@@ -4,11 +4,15 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import java.io.IOException;
 import java.sql.Date;
 import java.time.Clock;
 import java.time.Instant;
@@ -28,10 +32,13 @@ import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.google.api.client.http.HttpHeaders;
+import com.google.api.client.http.HttpResponseException;
 import com.google.auth.oauth2.AccessToken;
 import co.worklytics.psoxy.PsoxyModule;
 import co.worklytics.psoxy.SourceAuthModule;
 import co.worklytics.psoxy.gateway.ConfigService;
+import co.worklytics.psoxy.gateway.LockService;
 import co.worklytics.psoxy.gateway.SecretStore;
 import co.worklytics.psoxy.gateway.impl.EnvVarsConfigService;
 import co.worklytics.psoxy.utils.RandomNumberGenerator;
@@ -41,6 +48,12 @@ import dagger.Component;
 import lombok.SneakyThrows;
 
 class OAuthRefreshTokenSourceAuthStrategyTest {
+
+    private static OAuthRefreshTokenSourceAuthConfig mockOauthConfig() {
+        OAuthRefreshTokenSourceAuthConfig mock = mock(OAuthRefreshTokenSourceAuthConfig.class);
+        when(mock.getRefreshEndpoint()).thenReturn(Optional.of("https://token.example/oauth/token"));
+        return mock;
+    }
 
     @Inject
     ObjectMapper objectMapper;
@@ -159,10 +172,10 @@ class OAuthRefreshTokenSourceAuthStrategyTest {
     public void serializesAccessTokenDTO() {
         OAuthRefreshTokenSourceAuthStrategy strategy = new OAuthRefreshTokenSourceAuthStrategy();
         strategy.objectMapper = objectMapper;
-        strategy.config = MockModules.provideMock(ConfigService.class);
+        strategy.oauthConfig = mockOauthConfig();
         strategy.secretStore = MockModules.provideMock(SecretStore.class);
-        when(strategy.config.getConfigPropertyAsOptional(OAuthRefreshTokenSourceAuthStrategy.ConfigProperty.USE_SHARED_TOKEN))
-            .thenReturn(Optional.of("true"));
+        when(strategy.oauthConfig.getUseSharedToken())
+            .thenReturn(Optional.of(true));
 
         Instant anyTime = Instant.parse("2021-12-15T00:00:00Z");
         strategy.clock = Clock.fixed(anyTime, ZoneOffset.UTC);
@@ -186,7 +199,7 @@ class OAuthRefreshTokenSourceAuthStrategyTest {
     public void deserializesAccessTokenDTO() {
         OAuthRefreshTokenSourceAuthStrategy strategy = new OAuthRefreshTokenSourceAuthStrategy();
         strategy.objectMapper = objectMapper;
-        strategy.config = MockModules.provideMock(ConfigService.class);
+        strategy.oauthConfig = mockOauthConfig();
         strategy.secretStore = MockModules.provideMock(SecretStore.class);
         when(strategy.secretStore.getAvailableVersions(OAuthRefreshTokenSourceAuthStrategy.ConfigProperty.ACCESS_TOKEN, 5))
             .thenReturn(Arrays.asList(
@@ -196,8 +209,8 @@ class OAuthRefreshTokenSourceAuthStrategyTest {
                     .build()
             ));
 
-        when(strategy.config.getConfigPropertyAsOptional(OAuthRefreshTokenSourceAuthStrategy.ConfigProperty.USE_SHARED_TOKEN))
-            .thenReturn(Optional.of("true"));
+        when(strategy.oauthConfig.getUseSharedToken())
+            .thenReturn(Optional.of(true));
 
         Optional<AccessToken> accessToken = strategy.getSharedAccessTokenIfSupported();
         assertTrue(accessToken.isPresent());
@@ -215,14 +228,14 @@ class OAuthRefreshTokenSourceAuthStrategyTest {
         Instant now = Instant.parse("2025-01-01T00:00:00Z");
 
         OAuthRefreshTokenSourceAuthStrategy strategy = new OAuthRefreshTokenSourceAuthStrategy();
-        strategy.config = MockModules.provideMock(ConfigService.class);
+        strategy.oauthConfig = mockOauthConfig();
         strategy.randomNumberGenerator = this.randomNumberGenerator;
         AccessToken cachedToken =
             new AccessToken("cached-token", Date.from(now.plus(1, ChronoUnit.HOURS)));
         strategy.setCachedToken(cachedToken);
 
-        when(strategy.config.getConfigPropertyAsOptional(OAuthRefreshTokenSourceAuthStrategy.ConfigProperty.USE_SHARED_TOKEN))
-            .thenReturn(Optional.of("false"));
+        when(strategy.oauthConfig.getUseSharedToken())
+            .thenReturn(Optional.of(false));
 
         OAuthRefreshTokenSourceAuthStrategy.TokenRefreshHandlerImpl tokenRefreshHandler =
             new OAuthRefreshTokenSourceAuthStrategy.TokenRefreshHandlerImpl();
@@ -238,11 +251,11 @@ class OAuthRefreshTokenSourceAuthStrategyTest {
     public void choosesTokenByLatestExpiryThenVersion() {
         OAuthRefreshTokenSourceAuthStrategy strategy = new OAuthRefreshTokenSourceAuthStrategy();
         strategy.objectMapper = objectMapper;
-        strategy.config = MockModules.provideMock(ConfigService.class);
+        strategy.oauthConfig = mockOauthConfig();
         strategy.secretStore = MockModules.provideMock(SecretStore.class);
 
-        when(strategy.config.getConfigPropertyAsOptional(OAuthRefreshTokenSourceAuthStrategy.ConfigProperty.USE_SHARED_TOKEN))
-            .thenReturn(Optional.of("true"));
+        when(strategy.oauthConfig.getUseSharedToken())
+            .thenReturn(Optional.of(true));
 
         // Build three versions: 1,2,3 with 2 having the furthest expiration
         long now = Instant.parse("2025-01-01T00:00:00Z").toEpochMilli();
@@ -269,11 +282,11 @@ class OAuthRefreshTokenSourceAuthStrategyTest {
     public void choosesTokenByVersionWhenNoExpiry() {
         OAuthRefreshTokenSourceAuthStrategy strategy = new OAuthRefreshTokenSourceAuthStrategy();
         strategy.objectMapper = objectMapper;
-        strategy.config = MockModules.provideMock(ConfigService.class);
+        strategy.oauthConfig = mockOauthConfig();
         strategy.secretStore = MockModules.provideMock(SecretStore.class);
 
-        when(strategy.config.getConfigPropertyAsOptional(OAuthRefreshTokenSourceAuthStrategy.ConfigProperty.USE_SHARED_TOKEN))
-            .thenReturn(Optional.of("true"));
+        when(strategy.oauthConfig.getUseSharedToken())
+            .thenReturn(Optional.of(true));
 
         // Build three versions: 1,2,3 with no expiration dates -> pick highest version (3)
         String v1Json = objectMapper.writeValueAsString(new AccessTokenDto("t1", null));
@@ -308,12 +321,12 @@ class OAuthRefreshTokenSourceAuthStrategyTest {
     @MethodSource
     public void refreshTokenNotRotated(String originalToken, String newToken, boolean shouldRotate) {
         OAuthRefreshTokenSourceAuthStrategy strategy = new OAuthRefreshTokenSourceAuthStrategy();
-        strategy.config = MockModules.provideMock(ConfigService.class);
+        strategy.oauthConfig = mockOauthConfig();
         strategy.secretStore = MockModules.provideMock(SecretStore.class);
         
         // Create a TokenRefreshHandlerImpl to access the storeRefreshTokenIfRotated method
         OAuthRefreshTokenSourceAuthStrategy.TokenRefreshHandlerImpl tokenRefreshHandler = new OAuthRefreshTokenSourceAuthStrategy.TokenRefreshHandlerImpl();
-        tokenRefreshHandler.config = strategy.config;
+        tokenRefreshHandler.oauthConfig = strategy.oauthConfig;
         tokenRefreshHandler.secretStore = strategy.secretStore;
         tokenRefreshHandler.sourceAuthStrategy = strategy;
         
@@ -338,5 +351,50 @@ class OAuthRefreshTokenSourceAuthStrategyTest {
             assertTrue(proactiveGracePeriodSeconds >= strategy.MIN_PROACTIVE_TOKEN_REFRESH.getSeconds());
             assertTrue(proactiveGracePeriodSeconds <= strategy.MAX_PROACTIVE_TOKEN_REFRESH.getSeconds());
         });
+    }
+
+    @Test
+    void isSourceAuthFailure_httpResponseExceptionFromTokenEndpoint() {
+        OAuthRefreshTokenSourceAuthStrategy strategy = new OAuthRefreshTokenSourceAuthStrategy();
+        HttpResponseException unauthorized = new HttpResponseException.Builder(
+            401, "Unauthorized", new HttpHeaders()).build();
+        assertTrue(strategy.isSourceAuthFailure(unauthorized));
+        assertTrue(strategy.isSourceAuthFailure(new IOException("token refresh failed", unauthorized)));
+        assertFalse(strategy.isSourceAuthFailure(new IOException("unexpected end of stream")));
+    }
+
+    @Test
+    void isSourceAuthFailure_oauthErrorCodes() {
+        OAuthRefreshTokenSourceAuthStrategy strategy = new OAuthRefreshTokenSourceAuthStrategy();
+        assertTrue(strategy.isSourceAuthFailure(new IOException("invalid_grant: refresh token expired")));
+        assertTrue(strategy.isSourceAuthFailure(new IOException("invalid_client")));
+        assertFalse(strategy.isSourceAuthFailure(new IOException("Failed to parse stored access token JSON")));
+    }
+
+    @SneakyThrows
+    @Test
+    void refreshAccessToken_failsFastWhenLockAcquireThrows() {
+        Instant now = Instant.parse("2025-01-01T00:00:00Z");
+
+        OAuthRefreshTokenSourceAuthStrategy strategy = new OAuthRefreshTokenSourceAuthStrategy();
+        strategy.oauthConfig = mockOauthConfig();
+        when(strategy.oauthConfig.getUseSharedToken()).thenReturn(Optional.of(true));
+        when(strategy.oauthConfig.getGrantType())
+            .thenReturn(Optional.of(AccountCredentialsGrantTokenRequestBuilder.GRANT_TYPE));
+
+        LockService lockService = mock(LockService.class);
+        when(lockService.acquire(any(), any()))
+            .thenThrow(new RuntimeException("Permission denied accessing lock secret"));
+
+        OAuthRefreshTokenSourceAuthStrategy.TokenRefreshHandlerImpl tokenRefreshHandler =
+            new OAuthRefreshTokenSourceAuthStrategy.TokenRefreshHandlerImpl();
+        tokenRefreshHandler.envVarsConfigService = MockModules.provideMock(EnvVarsConfigService.class);
+        tokenRefreshHandler.sourceAuthStrategy = strategy;
+        tokenRefreshHandler.clock = Clock.fixed(now, ZoneOffset.UTC);
+        tokenRefreshHandler.lockService = lockService;
+        tokenRefreshHandler.randomNumberGenerator = randomNumberGenerator;
+
+        assertThrows(IOException.class, tokenRefreshHandler::refreshAccessToken);
+        verify(lockService, times(1)).acquire(any(), any());
     }
 }

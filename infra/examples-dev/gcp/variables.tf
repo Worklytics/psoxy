@@ -25,6 +25,17 @@ variable "environment_name" {
   }
 }
 
+variable "aws_account_id" {
+  type        = string
+  description = "AWS account ID that hosts the proxy when Google Workspace connectors use workload identity federation with host_platform_id AWS."
+  default     = null
+
+  validation {
+    condition     = var.aws_account_id == null || can(regex("^\\d{12}$", var.aws_account_id))
+    error_message = "The aws_account_id value should be 12-digit numeric string."
+  }
+}
+
 variable "config_parameter_prefix" {
   type        = string
   description = "A prefix to give to all config parameters (GCP Secret Manager Secrets) created/consumed by this module. If omitted, and `environment_id` provided, that will be used."
@@ -254,6 +265,7 @@ variable "custom_api_connectors" {
     oauth_scopes_needed     = optional(list(string), [])
     environment_variables   = optional(map(string), {})
     enable_async_processing = optional(bool, false)
+    enable_gen_metadata     = optional(bool, false)
     example_api_calls       = optional(list(string), [])
     example_api_requests = optional(list(object({
       method       = optional(string, "GET")
@@ -275,6 +287,8 @@ variable "custom_api_connectors" {
     [])
     settings_to_provide = optional(map(string), {})
     rules_file          = optional(string, null)
+    rules_raw           = optional(string, null)
+    timeout_seconds     = optional(number)
   }))
 
   description = "map of custom API connectors to provision"
@@ -284,6 +298,8 @@ variable "custom_api_connectors" {
     #   source_auth_strategy = "bearer"
     #   target_host          = "api.example.com"
     #   example_api_calls    = ["/v1/users"]
+    #   enable_gen_metadata  = true # ALPHA: !<classify> / !<genMetadata> augments in custom rules (Vertex)
+    #   rules_file           = "custom-api.yaml"
     #   secured_variables = [
     #     { name = "API_KEY" }
     #   ]
@@ -313,6 +329,8 @@ variable "webhook_collectors" {
     output_path_prefix   = optional(string, "")          # optional path prefix to prepend to webhook output files in bucket (e.g., 'events_', 'webhooks/')
     example_payload_file = optional(string, null)        # path to example payload file to use for testing; if provided, will be used in the test script
     example_identity     = optional(string, null)        # example identity to use for testing; if provided, will be used to test the collector
+    enable_gen_metadata   = optional(bool, false)         # ALPHA: !<classify> / !<genMetadata> in webhook rules (Vertex)
+    environment_variables = optional(map(string), {})
   }))
 
   default = {}
@@ -342,11 +360,15 @@ variable "custom_bulk_connectors" {
       })))
     }))
     available_memory_mb = optional(number)
-    timeout_seconds     = optional(number)
-    rules_file          = optional(string)
-    settings_to_provide = optional(map(string), {})
-    example_file        = optional(string)
-    example_files       = optional(list(string), [])
+    timeout_seconds       = optional(number)
+    enable_gen_metadata          = optional(bool, false)
+    parallel_processing_threads  = optional(number)
+    environment_variables        = optional(map(string), {})
+    rules_file            = optional(string)
+    rules_raw             = optional(string, null)
+    settings_to_provide   = optional(map(string), {})
+    example_file          = optional(string)
+    example_files         = optional(list(string), [])
   }))
   description = "specs of custom bulk connectors to create"
 
@@ -419,10 +441,12 @@ variable "custom_side_outputs" {
 }
 
 # build lookup tables to JOIN data you receive back from Worklytics with your original data.
-#   - `join_key_column` should be the column you expect to JOIN on, usually 'employee_id'
-#   - `columns_to_include` is an optional a list of columns to include in the lookup table,
-#                       e.g. if the data you're exporting TO worklytics contains more columns than
-#                       you want to have in the lookup table, you can limit to an explicit list
+#   - `join_key_column` should match the join column name in your HRIS CSV (usually 'EMPLOYEE_ID'); pseudonym output is `{join_key_column}_pseudonym`
+#   - `columns_to_include` when null, lookup output includes all HRIS columns. When set (including []),
+#                       enables columnsToInclude; the module always merges in join_key_column and
+#                       `{join_key_column}_pseudonym`. List only extra HRIS columns to retain; use []
+#                       for join-key pair only (see docs/gcp/guides/lookup-tables.md).
+#   - `pseudonym_format` optional; recommended URL_SAFE_HASH_ONLY for Worklytics export JOINs (see docs).
 #   - `sanitized_accessor_names` is an optional list of GCP principals, by email with qualifier, eg:
 #                       `user:alice@worklytics`, `group:analysts@worklytics.co`, or
 #                        `serviceAccount:sa@worklytics.google-service-accounts.com`
@@ -431,6 +455,7 @@ variable "lookup_tables" {
     source_connector_id           = string
     join_key_column               = string
     columns_to_include            = optional(list(string))
+    pseudonym_format              = optional(string)
     sanitized_accessor_principals = optional(list(string))
     expiration_days               = optional(number)
     output_bucket_name            = optional(string) # allow override of default bucket name
@@ -458,7 +483,7 @@ variable "todos_as_outputs" {
 
 variable "todos_as_local_files" {
   type        = bool
-  description = "whether to render TODOs as flat files"
+  description = "whether to render TODOs as flat files. Default remains true, so apply still writes them. TODO markdown local_file resources are deprecated and will be removed in 0.8; ./generate-todos.sh writes the same files from terraform output. This flag also controls test-script files."
   default     = true
 }
 
@@ -481,7 +506,7 @@ variable "external_api_alb" {
     domain = optional(string)
   })
   description = <<-EOT
-    **beta** When non-null, gcp-host provisions a global external Application Load Balancer in front of API connectors. Use `{}` for self-signed PoC on a reserved IP, or `{ domain = "proxy.example.com" }` for Google-managed TLS. See docs/development/gcp-external-alb.md. Mutually exclusive with passing api_connector_external_lb_host into the module for a customer-owned ALB.
+    **beta** When non-null, gcp-host provisions a global external Application Load Balancer in front of API connectors. Use `{}` for self-signed PoC on a reserved IP, or `{ domain = "proxy.example.com" }` for Google-managed TLS. See docs/gcp/guides/external-alb.md. Mutually exclusive with passing api_connector_external_lb_host into the module for a customer-owned ALB.
   EOT
   default     = null
   nullable    = true
@@ -529,4 +554,10 @@ variable "connector_settings" {
   type        = map(string)
   default     = {}
   description = "Connector-specific settings."
+}
+
+variable "enable_remote_resources" {
+  type        = bool
+  description = "**beta** Load rules / OpenNLP models from the artifacts GCS bucket at runtime. Default false; not required for genMetadata (Vertex). Set true only if rules are too large for Secret Manager / env, or you use textMetadata."
+  default     = false
 }

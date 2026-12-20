@@ -21,7 +21,7 @@ import com.nimbusds.jose.JWSVerifier;
 import com.nimbusds.jose.crypto.RSASSAVerifier;
 import com.nimbusds.jwt.SignedJWT;
 import co.worklytics.psoxy.ControlHeader;
-import co.worklytics.psoxy.gateway.ConfigService;
+import co.worklytics.psoxy.gateway.ProxyConfig;
 import co.worklytics.psoxy.gateway.HttpEventRequest;
 import co.worklytics.psoxy.gateway.HttpEventResponse;
 import co.worklytics.psoxy.gateway.ProcessedContent;
@@ -47,6 +47,8 @@ import lombok.extern.java.Log;
 @Log
 public class InboundWebhookHandler implements JwtAuthorizedResource {
 
+    static final String COLLECTION_DISABLED_BODY = "Webhook collection is disabled.";
+
     // main point of this is to ensure that servers haven't issued super-long-lived tokens by mistake
     // for example, by setting `exp` in milliseconds since epoch, instead of seconds since epoch
     static final Duration MAX_FUTURE_TOKEN_EXPIRATION = Duration.ofDays(365); // 1 year
@@ -56,7 +58,7 @@ public class InboundWebhookHandler implements JwtAuthorizedResource {
 
     private final Output output;
     private final WebhookSanitizer webhookSanitizer;
-    private final ConfigService configService;
+    private final ProxyConfig proxyConfig;
     private final WebhookCollectorModeConfig webhookCollectorModeConfig;
     private final NetworkSecurityUtils networkSecurityUtils;
     private final Set<PublicKeyStoreClient> publicKeyStoreClients;
@@ -65,14 +67,14 @@ public class InboundWebhookHandler implements JwtAuthorizedResource {
     @Inject
     public InboundWebhookHandler(Lazy<WebhookSanitizer> webhookSanitizerProvider,
                                  @Named("forWebhooks") Output output,
-                                 ConfigService configService,
+                                 ProxyConfig proxyConfig,
                                  WebhookCollectorModeConfig webhookCollectorModeConfig,
                                  NetworkSecurityUtils networkSecurityUtils,
                                  Set<PublicKeyStoreClient> publicKeyStoreClients,
                                  Clock clock) {
         this.webhookSanitizer = webhookSanitizerProvider.get(); // avoids trying to instantiate WebhookSanitizerImpl when we don't need one
         this.output = output;
-        this.configService = configService;
+        this.proxyConfig = proxyConfig;
         this.webhookCollectorModeConfig = webhookCollectorModeConfig;
         this.networkSecurityUtils = networkSecurityUtils;
         this.publicKeyStoreClients = publicKeyStoreClients;
@@ -104,7 +106,7 @@ public class InboundWebhookHandler implements JwtAuthorizedResource {
     public HttpEventResponse handle(HttpEventRequest request) {
         Optional<String> authorizationHeader = getAuthorizationHeader(request);
 
-        boolean isDevelopmentMode = configService.getConfigPropertyAsOptional(ProxyConfigProperty.IS_DEVELOPMENT_MODE).map(Boolean::parseBoolean).orElse(false);
+        boolean isDevelopmentMode = proxyConfig.isDevelopmentMode();
         if (isDevelopmentMode) {
             log.info("Development mode enabled; auth header: " + authorizationHeader.orElse("not present"));
             log.info("Request: "  + request.prettyPrint());
@@ -124,6 +126,16 @@ public class InboundWebhookHandler implements JwtAuthorizedResource {
                 .header("Access-Control-Allow-Origin", webhookCollectorModeConfig.getAllowOrigins()) // q: configurable? what's the use-case to restrict this? if auth is based on Authorization header, no way for a malicious site to obtain and forge that, right?
                 .header("Access-Control-Allow-Methods", "POST, OPTIONS") // TODO: make this configurable
                 .header("Access-Control-Allow-Headers", "*")  // TODO: make this explicit?
+                .build();
+        }
+
+        // Well-known discovery is served before this handler. While collection is off, refuse
+        // payloads so a route without a JWT authorizer cannot store unauthenticated data.
+        // Once collection is on, API Gateway (AWS) has already authorized the request.
+        if (!webhookCollectorModeConfig.getCollectionEnabled()) {
+            return HttpEventResponse.builder()
+                .statusCode(HttpStatus.SC_FORBIDDEN)
+                .body(COLLECTION_DISABLED_BODY)
                 .build();
         }
 

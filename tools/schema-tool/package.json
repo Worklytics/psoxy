@@ -25,12 +25,14 @@
   },
   "overrides": {
     "@tootallnate/once": "^3.0.1",
-    "brace-expansion": "^5.0.9",
+    "brace-expansion": "^5.0.12",
+    "deepmerge": "^4.3.1",
     "fast-xml-parser": "^5.10.1",
-    "glob": "^13.0.6",
-    "ip-address": "^10.5.0",
-    "js-yaml": "^4.3.1",
-    "tar": "^7.5.22",
+    "glob": "^14.0.9",
+    "ip-address": "^10.7.4",
+    "js-yaml": "^4.3.2",
+    "tar": "^8.1.10",
+    "minimatch": "^11.0.18",
     "uuid": "^11.1.1"
   }
 }

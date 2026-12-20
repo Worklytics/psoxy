@@ -12,6 +12,7 @@ import co.worklytics.psoxy.RESTApiSanitizerFactory;
 import co.worklytics.psoxy.gateway.ApiModeConfig;
 import co.worklytics.psoxy.gateway.HttpEventRequest;
 import co.worklytics.psoxy.gateway.HttpEventResponse;
+import co.worklytics.psoxy.gateway.ProxyConfig;
 import co.worklytics.psoxy.gateway.ProxyConfigProperty;
 import co.worklytics.psoxy.gateway.output.ApiDataOutputUtils;
 import co.worklytics.psoxy.impl.RESTApiSanitizerImpl;
@@ -77,6 +78,7 @@ class ApiDataRequestHandlerTest {
     @Singleton
     @Component(modules = {
         PsoxyModule.class,
+        TestModules.ForGenMetadataConfig.class,
         MockModules.ForOpenNlp.class,
         MockModules.ForConfigService.class,
         MockModules.ForSecretStore.class,
@@ -661,7 +663,7 @@ class ApiDataRequestHandlerTest {
     void sanitizedApiResponseMetadata_includesOnlyProcessedDataFields() {
         Map<String, String> metadata = Map.of(
             ProcessedDataMetadataFields.RULES_SHA.getMetadataKey(), "abc123",
-            ProcessedDataMetadataFields.PROXY_VERSION.getMetadataKey(), "rc-v0.6.10",
+            ProcessedDataMetadataFields.PROXY_VERSION.getMetadataKey(), "v0.7.4",
             ApiDataOutputUtils.OutputObjectMetadata.REQUEST_BODY.name(), "base64body",
             ApiDataOutputUtils.OutputObjectMetadata.QUERY_STRING.name(), "foo=bar",
             ApiDataOutputUtils.OutputObjectMetadata.PATH.name(), "users/me"
@@ -672,7 +674,7 @@ class ApiDataRequestHandlerTest {
 
         assertEquals("abc123",
             responseMetadata.get(ProcessedDataMetadataFields.RULES_SHA.getHttpHeader()));
-        assertEquals("rc-v0.6.10",
+        assertEquals("v0.7.4",
             responseMetadata.get(ProcessedDataMetadataFields.PROXY_VERSION.getHttpHeader()));
         assertEquals(2, responseMetadata.size());
         assertFalse(responseMetadata.containsKey(
@@ -771,8 +773,7 @@ class ApiDataRequestHandlerTest {
         when(handler.secretStore
             .getConfigPropertyAsOptional(eq(ProxyConfigProperty.PSOXY_SALT)))
             .thenReturn(Optional.of("salt"));
-        when(handler.config.getConfigPropertyOrError(eq(ProxyConfigProperty.SOURCE)))
-            .thenReturn(source);
+        handler.proxyConfig = ProxyConfig.builder().source(source).build();
         handler.apiModeConfig = ApiModeConfig.builder().targetHost(host).build();
 
         reversibleTokenizationStrategy =
@@ -907,9 +908,10 @@ class ApiDataRequestHandlerTest {
     @SneakyThrows
     void handleShouldFollowRedirectManuallyInAsyncMode() {
         setup("gmail", "google.apis.com");
-
-        when(handler.config.getConfigPropertyAsOptional(eq(ProxyConfigProperty.FOLLOW_REDIRECTS)))
-            .thenReturn(Optional.of("false"));
+        handler.apiModeConfig = ApiModeConfig.builder()
+            .targetHost("google.apis.com")
+            .followRedirects(false)
+            .build();
 
         ApiDataRequestHandler spy = spy(handler);
 
@@ -1047,5 +1049,103 @@ class ApiDataRequestHandlerTest {
         assertEquals(redirectedContent, sanitizedBodyCaptor.getValue());
 
         assertEquals(HttpStatus.SC_OK, response.getStatusCode());
+    }
+
+    @Test
+    @SneakyThrows
+    void handle_missingRequiredConfig_returnsPreconditionFailedWithoutSourceCall() {
+        setup("zoom", "api.zoom.us");
+        ApiDataRequestHandler spy = spy(handler);
+
+        when(handler.sourceAuthStrategy.getRequiredConfigProperties()).thenReturn(
+            Set.of(co.worklytics.psoxy.gateway.impl.oauth.AccountCredentialsGrantTokenRequestBuilder.ConfigProperty.CLIENT_ID,
+                co.worklytics.psoxy.gateway.impl.oauth.AccountCredentialsGrantTokenRequestBuilder.ConfigProperty.CLIENT_SECRET));
+
+        HttpEventRequest request = MockModules.provideMock(HttpEventRequest.class);
+        when(request.getHttpMethod()).thenReturn("GET");
+        when(request.getPath()).thenReturn("/v2/users");
+        when(request.getQuery()).thenReturn(Optional.empty());
+        when(request.getHeader(any())).thenReturn(Optional.empty());
+        when(request.getClientIp()).thenReturn(Optional.empty());
+        when(request.isHttps()).thenReturn(Optional.of(true));
+
+        RESTApiSanitizerImpl sanitizer = mock(RESTApiSanitizerImpl.class);
+        when(sanitizer.isAllowed(anyString(), any(), anyString(), any())).thenReturn(true);
+        spy.sanitizer = sanitizer;
+
+        HttpEventResponse response = spy.handle(request,
+            ApiDataRequestHandler.ProcessingContext.synchronous(clock.instant()));
+
+        verify(spy, never()).getRequestFactory(any());
+        assertEquals(HttpStatus.SC_PRECONDITION_FAILED, response.getStatusCode());
+        assertEquals(ErrorCauses.CONNECTION_SETUP.name(),
+            response.getHeaders().get(ProcessedDataMetadataFields.ERROR.getHttpHeader()));
+        assertTrue(response.getBody().contains("CLIENT_ID"));
+        assertTrue(response.getBody().contains("CLIENT_SECRET"));
+    }
+
+    @Test
+    @SneakyThrows
+    void handle_sourceAuthTokenFailure_isUnauthorizedNotInternalParseError() {
+        setup("gmail", "www.googleapis.com");
+        ApiDataRequestHandler spy = spy(handler);
+        when(spy.sourceAuthStrategy.isSourceAuthFailure(any(IOException.class))).thenReturn(true);
+
+        HttpEventRequest request = MockModules.provideMock(HttpEventRequest.class);
+        when(request.getHttpMethod()).thenReturn("GET");
+        when(request.getPath()).thenReturn("/gmail/v1/users/me/messages");
+        when(request.getQuery()).thenReturn(Optional.empty());
+        when(request.getHeader(any())).thenReturn(Optional.empty());
+        when(request.getClientIp()).thenReturn(Optional.empty());
+        when(request.isHttps()).thenReturn(Optional.of(true));
+
+        HttpRequestFactory requestFactory = mock(HttpRequestFactory.class);
+        when(requestFactory.buildRequest(anyString(), any(), any()))
+            .thenThrow(new IOException(
+                "Error getting access token for service account: 401 Unauthorized\nPOST https://oauth2.googleapis.com/token, iss: sa@example.iam.gserviceaccount.com"));
+        doReturn(requestFactory).when(spy).getRequestFactory(any());
+
+        RESTApiSanitizerImpl sanitizer = mock(RESTApiSanitizerImpl.class);
+        when(sanitizer.isAllowed(anyString(), any(), anyString(), any())).thenReturn(true);
+        spy.sanitizer = sanitizer;
+
+        HttpEventResponse response = spy.handle(request,
+            ApiDataRequestHandler.ProcessingContext.synchronous(clock.instant()));
+
+        assertEquals(HttpStatus.SC_UNAUTHORIZED, response.getStatusCode());
+        assertEquals(ErrorCauses.CONNECTION_SETUP.name(),
+            response.getHeaders().get(ProcessedDataMetadataFields.ERROR.getHttpHeader()));
+        assertTrue(response.getBody().contains("access token"));
+        assertFalse(response.getBody().contains("Failed to parse request"));
+    }
+
+    @Test
+    @SneakyThrows
+    void handle_unclassifiedIoException_isStillParseError() {
+        setup("gmail", "www.googleapis.com");
+        ApiDataRequestHandler spy = spy(handler);
+
+        HttpEventRequest request = MockModules.provideMock(HttpEventRequest.class);
+        when(request.getHttpMethod()).thenReturn("GET");
+        when(request.getPath()).thenReturn("/gmail/v1/users/me/messages");
+        when(request.getQuery()).thenReturn(Optional.empty());
+        when(request.getHeader(any())).thenReturn(Optional.empty());
+        when(request.getClientIp()).thenReturn(Optional.empty());
+        when(request.isHttps()).thenReturn(Optional.of(true));
+
+        HttpRequestFactory requestFactory = mock(HttpRequestFactory.class);
+        when(requestFactory.buildRequest(anyString(), any(), any()))
+            .thenThrow(new IOException("unexpected end of stream"));
+        doReturn(requestFactory).when(spy).getRequestFactory(any());
+
+        RESTApiSanitizerImpl sanitizer = mock(RESTApiSanitizerImpl.class);
+        when(sanitizer.isAllowed(anyString(), any(), anyString(), any())).thenReturn(true);
+        spy.sanitizer = sanitizer;
+
+        HttpEventResponse response = spy.handle(request,
+            ApiDataRequestHandler.ProcessingContext.synchronous(clock.instant()));
+
+        assertEquals(HttpStatus.SC_INTERNAL_SERVER_ERROR, response.getStatusCode());
+        assertTrue(response.getBody().contains("Failed to parse request"));
     }
 }

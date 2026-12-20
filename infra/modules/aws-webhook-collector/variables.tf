@@ -122,6 +122,12 @@ variable "environment_variables" {
   default     = {}
 }
 
+variable "enable_bedrock" {
+  type        = bool
+  description = "Grant this Lambda Bedrock InvokeModel/Converse for genMetadata/classify augments, and set GEN_METADATA_BACKEND=bedrock."
+  default     = false
+}
+
 variable "new_relic_account_id" {
   type        = string
   description = "**beta** New Relic account ID to enable New Relic instrumentation."
@@ -180,6 +186,12 @@ variable "http_methods" {
   type        = list(string)
   description = "HTTP methods to expose; NOTE: 'OPTIONS' is always added to this list, so you don't need to include it; if you want to allow all methods, use ['*']"
   default     = ["POST"]
+}
+
+variable "collection_enabled" {
+  type        = bool
+  description = "Whether this collector accepts webhook payloads. Leave false for the first apply so the OpenID discovery route exists before the JWT authorizer is created. Set true and apply again to create the authorizer and start collection."
+  default     = false
 }
 
 # examples:
@@ -242,6 +254,12 @@ variable "todos_as_local_files" {
   type        = bool
   description = "whether to render TODOs as flat files"
   default     = true
+}
+
+variable "todo_step" {
+  type        = number
+  description = "of all todos, where does this one logically fall in sequence"
+  default     = 2
 }
 
 variable "example_payload" {

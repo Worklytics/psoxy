@@ -21,13 +21,31 @@
         {
           "type": "text",
           "text": "Can you help me draft requirements for our new dashboard feature?"
+        },
+        {
+          "type": "text",
+          "text": "Project knowledge: dashboard style guide v2",
+          "added_as_context": true
         }
       ],
       "files": [
         {
           "id": "claude_file_xyz789",
           "filename": "dashboard_mockup_v1.pdf",
-          "mime_type": "application/pdf"
+          "mime_type": "application/pdf",
+          "md5": "9e107d9d372bb6826bd81d3542a419d6",
+          "size_bytes": 482133,
+          "purview_sensitivity_labels": {
+            "type": "microsoft_purview",
+            "labels": [
+              {
+                "label_id": "f42aa342-8706-4288-bd11-ebb85995028c",
+                "entra_tenant_id": "72f988bf-86f1-41af-91ab-2d7cd011db47",
+                "has_protection": false,
+                "set_at": "2025-06-07T08:00:00Z"
+              }
+            ]
+          }
         }
       ]
     },
@@ -36,6 +54,10 @@
       "role": "assistant",
       "created_at": "2025-06-07T08:09:11Z",
       "content": [
+        {
+          "type": "thinking",
+          "thinking_redacted": true
+        },
         {
           "type": "text",
           "text": "I'd be happy to help you draft requirements for your dashboard feature..."

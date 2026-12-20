@@ -8,11 +8,11 @@ You'll provision the following to host Psoxy in AWS:
 - [IAM Roles and Policies](https://docs.aws.amazon.com/IAM/latest/UserGuide/introduction.html)
 - [System Manager Parameter Store Parameters](https://docs.aws.amazon.com/systems-manager/latest/userguide/systems-manager-parameter-store.html)
 - [CloudWatch Log Groups](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/WhatIsCloudWatch.html)
-- S3 buckets, if using the 'bulk' mode to sanitize file data (such as CSVs); [async API connectors](../configuration/async-api-data.md), [webhook collection mode](../development/alpha-features/webhook-collectors.md), or if bundling proxy code yourself. see [S3 docs](https://docs.aws.amazon.com/AmazonS3/latest/userguide/Welcome.html)
+- S3 buckets, if using the 'bulk' mode to sanitize file data (such as CSVs); [async API connectors](../configuration/async-api-data.md), [webhook collection mode](../configuration/webhook-collectors.md), or if bundling proxy code yourself. see [S3 docs](https://docs.aws.amazon.com/AmazonS3/latest/userguide/Welcome.html)
 - [Cognito Pools and Identities](https://docs.aws.amazon.com/cognito/latest/developerguide/cognito-identity.html), if connecting to Microsoft 365 data sources
-- [Simple Query Service (SQS) queues](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/welcome.html), if using [webhook collection mode](../development/alpha-features/webhook-collectors.md) *or* [async API connectors](../configuration/async-api-data.md)
-- [KMS Keys and Aliases](https://docs.aws.amazon.com/kms/latest/developerguide/overview.html), if using [webhook collection mode](../../docs/development/alpha-features/webhook-collectors.md)
-- [API Gateway](https://docs.aws.amazon.com/apigateway/latest/developerguide/welcome.html), if using [webhook collection mode](../../docs/development/alpha-features/webhook-collectors.md); or if desired for API connectors
+- [Simple Query Service (SQS) queues](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/welcome.html), if using [webhook collection mode](../configuration/webhook-collectors.md) *or* [async API connectors](../configuration/async-api-data.md)
+- [KMS Keys and Aliases](https://docs.aws.amazon.com/kms/latest/developerguide/overview.html), if using [webhook collection mode](../configuration/webhook-collectors.md)
+- [API Gateway](https://docs.aws.amazon.com/apigateway/latest/developerguide/welcome.html), if using [webhook collection mode](../configuration/webhook-collectors.md); or if desired for API connectors
 
 The diagram below provides an architecture overview of the 'API' and 'Bulk' mode use-cases.
 
@@ -61,7 +61,16 @@ The diagram below provides an architecture overview of the 'API' and 'Bulk' mode
 aws sts assume-role --role-arn arn:aws:iam::123456789012:role/PsoxyProvisioningRole --role-session-name tf_session
 ```
 
-    If not, use `aws sts get-caller-identity` to confirm how your CLI is authenticated.
+   If not, use `aws sts get-caller-identity` to confirm how your CLI is authenticated.
+
+## genMetadata via Bedrock
+
+If any connector sets `enable_gen_metadata = true`:
+
+1. Confirm Bedrock is usable in this AWS account and region. The default model id is `us.amazon.nova-2-lite-v1:0` (US cross-region inference profile). Use a CRIS id (`us.amazon.nova-2-lite-v1:0`), not the bare foundation-model id (`amazon.nova-2-lite-v1:0`).
+2. Prefer a **US** Lambda region when using that default `us.*` profile. To use another geography, set `GEN_METADATA_MODEL` (for example `eu.amazon.nova-2-lite-v1:0`).
+
+See [genMetadata](../development/alpha-features/gen-metadata-augment.md). If invokes fail with `AccessDeniedException` / `not authorized to perform bedrock:InvokeModel`, check [troubleshooting](troubleshooting.md#bedrock-genmetadata-access-denied).
 
 ## Provisioning Environment
 

@@ -26,6 +26,7 @@ locals {
     ATLASSIAN_ORGANIZATION_ID = "Atlassian Organization Id"
     GITHUB_ORGANIZATION       = "GitHub Organization",
     WORKSPACE_ID              = "Workspace Id"
+    ORGANIZATION_ID           = "Organization Id"
   }
 
   query_params = [for param_name, ux_name in local.autofilled_settings : "${param_name}=${urlencode(var.settings_to_provide[ux_name])}"
@@ -47,6 +48,7 @@ locals {
     "AWS Psoxy Role ARN"        = "IAM role Worklytics assumes to call the proxy and read the bucket"
     "AWS Psoxy Region"          = "AWS region of the proxy deployment"
     "Workspace Id"              = "ChatGPT Enterprise workspace id"
+    "Organization Id"           = "ChatGPT organization id (optional, for cost/usage data)"
     "Parser"                    = "bulk import parser id"
     "Atlassian Organization Id" = "Atlassian organization id"
     "GitHub Organization"       = "GitHub organization"
@@ -106,10 +108,16 @@ EOT
 
 }
 
+locals {
+  todo_filename = "TODO ${var.todo_step} - connect ${local.instance_id} in Worklytics.md"
+}
+
+# DEPRECATED: this local_file TODO is deprecated and will be removed in 0.8.
+# Write the same file with ./generate-todos.sh, which reads it from terraform output.
 resource "local_file" "todo_worklytics_connection" {
   count = var.todos_as_local_files ? 1 : 0
 
-  filename = "TODO ${var.todo_step} - connect ${local.instance_id} in Worklytics.md"
+  filename = local.todo_filename
   content  = local.todo_content
 }
 
@@ -119,4 +127,11 @@ output "next_todo_step" {
 
 output "todo" {
   value = local.todo_content
+}
+
+output "todo_files" {
+  description = "TODO markdown files (filename => content) for ./generate-todos.sh. The local_file copy is deprecated and will be removed in 0.8."
+  value = {
+    (local.todo_filename) = local.todo_content
+  }
 }

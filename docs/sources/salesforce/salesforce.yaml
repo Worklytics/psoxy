@@ -1,242 +1,217 @@
 ---
 endpoints:
-  - pathRegex: "^/services/data/v(\\d*.\\d{1})/composite$"
-    allowedMethods:
-      - "POST"
-    allowedQueryParams: []
-    transforms:
-      - !<pseudonymize>
-        jsonPaths:
-          - "$..records[*].CreatedById"
-          - "$..records[*].ContactId"
-          - "$..records[*].ManagerId"
-          - "$..records[*].Email"
-          - "$..records[*].LastModifiedById"
-          - "$..records[*].OwnerId"
-          - "$..records[*].WhoId"
-          - "$..records[*].eventWhoIds"
-          - "$..records[*].acceptedEventInviteeIds"
-          - "$..records[*].declinedEventInviteeIds"
-          - "$..records[*].taskWhoIds"
-          - "$..records[*].undecidedEventInviteeIds"
-        encoding: "URL_SAFE_TOKEN"
-      - !<redact>
-        jsonPaths:
-          - "$..records[*].Description"
-          - "$..records[*].Subject"
-          - "$..records[*].CallResult"
-    responseSchema:
-      type: "object"
-      properties:
-        compositeResponse:
-          type: "array"
-          items:
-            $ref: "#/definitions/CompositeResult(Response)"
-  - pathRegex: "^/services/data/v(\\d*.\\d{1})/composite/sobjects/Account[?][^/]*"
-    allowedQueryParams:
-      - "ids"
-      - "fields"
-    transforms:
-      - !<pseudonymize>
-        jsonPaths:
-          - "$..CreatedById"
-          - "$..LastModifiedById"
-          - "$..OwnerId"
-        encoding: "URL_SAFE_TOKEN"
-      - !<redact>
-        jsonPaths:
-          - "$..attributes"
-    responseSchema:
-      type: "array"
-      items:
-        $ref: "#/definitions/Account"
-  - pathRegex: "^/services/data/v(\\d*.\\d{1})/query/[^?]+$"
-    allowedQueryParams: []
-    transforms:
-      - !<pseudonymize>
-        jsonPaths:
-          - "$.records[*].CreatedById"
-          - "$.records[*].ContactId"
-          - "$.records[*].ManagerId"
-          - "$.records[*].Email"
-          - "$.records[*].LastModifiedById"
-          - "$.records[*].OwnerId"
-          - "$.records[*].WhoId"
-          - "$.records[*].eventWhoIds"
-          - "$.records[*].acceptedEventInviteeIds"
-          - "$.records[*].declinedEventInviteeIds"
-          - "$.records[*].taskWhoIds"
-          - "$.records[*].undecidedEventInviteeIds"
-        encoding: "URL_SAFE_TOKEN"
-      - !<pseudonymize>
-        jsonPaths:
-          - "$.records[*].Id"
-        applyOnlyWhen: "$.records[?(@.attributes.type == \"User\")]"
-        includeReversible: true
-        encoding: "URL_SAFE_TOKEN"
-      - !<redact>
-        jsonPaths:
-          - "$..attributes"
-      - !<redact>
-        jsonPaths:
-          - "$.records[*].Description"
-          - "$.records[*].Subject"
-          - "$.records[*].CallResult"
-    responseSchema:
-      type: "object"
-      properties:
-        done:
-          type: "boolean"
-        nextRecordsUrl:
-          type: "string"
-        records:
-          type: "array"
-          items:
-            $ref: "#/definitions/Response"
-        totalSize:
-          type: "integer"
-  - pathRegex: "^/services/data/v(\\d*.\\d{1})/queryAll[?]q=SELECT.*FROM(%20|\\+)*Event(%20|\\\
+- pathRegex: "^/services/data/v(\\d*.\\d{1})/composite/sobjects/Account[?][^/]*"
+  allowedQueryParams:
+  - "ids"
+  - "fields"
+  transforms:
+  - !<pseudonymize>
+    jsonPaths:
+    - "$..CreatedById"
+    - "$..LastModifiedById"
+    - "$..OwnerId"
+  - !<redact>
+    jsonPaths:
+    - "$..attributes"
+  responseSchema:
+    type: "array"
+    items:
+      $ref: "#/definitions/Account"
+- pathRegex: "^/services/data/v(\\d*.\\d{1})/query/[^?]+$"
+  allowedQueryParams: []
+  allowedRequestHeaders:
+  - "Sforce-Limit-Info"
+  - "Sforce-Query-Options"
+  transforms:
+  - !<pseudonymize>
+    jsonPaths:
+    - "$.records[*].CreatedById"
+    - "$.records[*].ContactId"
+    - "$.records[*].ManagerId"
+    - "$.records[*].Email"
+    - "$.records[*].LastModifiedById"
+    - "$.records[*].OwnerId"
+    - "$.records[*].WhoId"
+    - "$.records[*].eventWhoIds"
+    - "$.records[*].acceptedEventInviteeIds"
+    - "$.records[*].declinedEventInviteeIds"
+    - "$.records[*].taskWhoIds"
+    - "$.records[*].undecidedEventInviteeIds"
+  - !<pseudonymize>
+    jsonPaths:
+    - "$.records[*].Id"
+    applyOnlyWhen: "$.records[?(@.attributes.type == \"User\")]"
+    includeEncrypted: true
+  - !<redact>
+    jsonPaths:
+    - "$..attributes"
+  - !<redact>
+    jsonPaths:
+    - "$.records[*].Description"
+    - "$.records[*].Subject"
+    - "$.records[*].CallResult"
+  responseSchema:
+    type: "object"
+    properties:
+      done:
+        type: "boolean"
+      nextRecordsUrl:
+        type: "string"
+      records:
+        type: "array"
+        items:
+          $ref: "#/definitions/Response"
+      totalSize:
+        type: "integer"
+- pathRegex: "^/services/data/v(\\d*.\\d{1})/queryAll[?]q=SELECT.*FROM(%20|\\+)*Event(%20|\\\
     +)*.*$"
-    allowedQueryParams:
-      - "q"
-    transforms:
-      - !<pseudonymize>
-        jsonPaths:
-          - "$..records[*].OwnerId"
-          - "$..records[*].WhoId"
-          - "$..records[*].CreatedById"
-          - "$..records[*].LastModifiedById"
-          - "$..records[*].eventWhoIds"
-          - "$..records[*].acceptedEventInviteeIds"
-          - "$..records[*].declinedEventInviteeIds"
-          - "$..records[*].undecidedEventInviteeIds"
-        encoding: "URL_SAFE_TOKEN"
-      - !<redact>
-        jsonPaths:
-          - "$..records[*].Description"
-          - "$..records[*].Subject"
-          - "$..records[*].CallResult"
-    responseSchema:
-      type: "object"
-      properties:
-        done:
-          type: "boolean"
-        nextRecordsUrl:
-          type: "string"
-        records:
-          type: "array"
-          items:
-            $ref: "#/definitions/Event"
-        totalSize:
-          type: "integer"
-  - pathRegex: "^/services/data/v(\\d*.\\d{1})/queryAll[?]q=SELECT.*FROM(%20|\\+)*Task(%20|\\\
+  allowedQueryParams:
+  - "q"
+  allowedRequestHeaders:
+  - "Sforce-Limit-Info"
+  - "Sforce-Query-Options"
+  transforms:
+  - !<pseudonymize>
+    jsonPaths:
+    - "$..records[*].OwnerId"
+    - "$..records[*].WhoId"
+    - "$..records[*].CreatedById"
+    - "$..records[*].LastModifiedById"
+    - "$..records[*].eventWhoIds"
+    - "$..records[*].acceptedEventInviteeIds"
+    - "$..records[*].declinedEventInviteeIds"
+    - "$..records[*].undecidedEventInviteeIds"
+  - !<redact>
+    jsonPaths:
+    - "$..records[*].Description"
+    - "$..records[*].Subject"
+    - "$..records[*].CallResult"
+  responseSchema:
+    type: "object"
+    properties:
+      done:
+        type: "boolean"
+      nextRecordsUrl:
+        type: "string"
+      records:
+        type: "array"
+        items:
+          $ref: "#/definitions/Event"
+      totalSize:
+        type: "integer"
+- pathRegex: "^/services/data/v(\\d*.\\d{1})/queryAll[?]q=SELECT.*FROM(%20|\\+)*Task(%20|\\\
     +)*.*$"
-    allowedQueryParams:
-      - "q"
-    transforms:
-      - !<pseudonymize>
-        jsonPaths:
-          - "$..records[*].OwnerId"
-          - "$..records[*].WhoId"
-          - "$..records[*].CreatedById"
-          - "$..records[*].LastModifiedById"
-          - "$..records[*].taskWhoIds"
-        encoding: "URL_SAFE_TOKEN"
-      - !<redact>
-        jsonPaths:
-          - "$..records[*].Description"
-          - "$..records[*].Subject"
-          - "$..records[*].CallResult"
-    responseSchema:
-      type: "object"
-      properties:
-        done:
-          type: "boolean"
-        nextRecordsUrl:
-          type: "string"
-        records:
-          type: "array"
-          items:
-            $ref: "#/definitions/Task"
-        totalSize:
-          type: "integer"
-  - pathRegex: "^/services/data/v(\\d*.\\d{1})/sobjects/(Account|User|Task|Event)/describe$"
-    allowedQueryParams: []
-    responseSchema:
-      type: "object"
-      properties:
-        childRelationships:
-          type: "array"
-          items:
-            $ref: "#/definitions/ChildRelationship"
-        deprecatedAndHidden:
-          type: "boolean"
-        fields:
-          type: "array"
-          items:
-            $ref: "#/definitions/Field"
-        name:
-          type: "string"
-        queryable:
-          type: "boolean"
-        retrieveable:
-          type: "boolean"
-        searchable:
-          type: "boolean"
-  - pathRegex: "^/services/data/v(\\d+\\.\\d+)/query[?]q=SELECT.*FROM(%20|\\+)*Account(%20|\\\
+  allowedQueryParams:
+  - "q"
+  allowedRequestHeaders:
+  - "Sforce-Limit-Info"
+  - "Sforce-Query-Options"
+  transforms:
+  - !<pseudonymize>
+    jsonPaths:
+    - "$..records[*].OwnerId"
+    - "$..records[*].WhoId"
+    - "$..records[*].CreatedById"
+    - "$..records[*].LastModifiedById"
+    - "$..records[*].taskWhoIds"
+  - !<redact>
+    jsonPaths:
+    - "$..records[*].Description"
+    - "$..records[*].Subject"
+    - "$..records[*].CallResult"
+  responseSchema:
+    type: "object"
+    properties:
+      done:
+        type: "boolean"
+      nextRecordsUrl:
+        type: "string"
+      records:
+        type: "array"
+        items:
+          $ref: "#/definitions/Task"
+      totalSize:
+        type: "integer"
+- pathRegex: "^/services/data/v(\\d*.\\d{1})/sobjects/(Account|User|Task|Event)/describe$"
+  allowedQueryParams: []
+  responseSchema:
+    type: "object"
+    properties:
+      childRelationships:
+        type: "array"
+        items:
+          $ref: "#/definitions/ChildRelationship"
+      deprecatedAndHidden:
+        type: "boolean"
+      fields:
+        type: "array"
+        items:
+          $ref: "#/definitions/Field"
+      name:
+        type: "string"
+      queryable:
+        type: "boolean"
+      retrieveable:
+        type: "boolean"
+      searchable:
+        type: "boolean"
+- pathRegex: "^/services/data/v(\\d+\\.\\d+)/query[?]q=SELECT.*FROM(%20|\\+)*Account(%20|\\\
     +|\\b).*"
-    allowedQueryParams:
-      - "q"
-    transforms:
-      - !<pseudonymize>
-        jsonPaths:
-          - "$.records[*].CreatedById"
-          - "$.records[*].LastModifiedById"
-          - "$.records[*].OwnerId"
-        encoding: "URL_SAFE_TOKEN"
-    responseSchema:
-      type: "object"
-      properties:
-        done:
-          type: "boolean"
-        nextRecordsUrl:
-          type: "string"
-        records:
-          type: "array"
-          items:
-            $ref: "#/definitions/Account"
-        totalSize:
-          type: "integer"
-  - pathRegex: "^/services/data/v(\\d+\\.\\d+)/query[?]q=SELECT.*FROM(%20|\\+)*User(%20|\\\
+  allowedQueryParams:
+  - "q"
+  allowedRequestHeaders:
+  - "Sforce-Limit-Info"
+  - "Sforce-Query-Options"
+  transforms:
+  - !<pseudonymize>
+    jsonPaths:
+    - "$.records[*].CreatedById"
+    - "$.records[*].LastModifiedById"
+    - "$.records[*].OwnerId"
+  responseSchema:
+    type: "object"
+    properties:
+      done:
+        type: "boolean"
+      nextRecordsUrl:
+        type: "string"
+      records:
+        type: "array"
+        items:
+          $ref: "#/definitions/Account"
+      totalSize:
+        type: "integer"
+- pathRegex: "^/services/data/v(\\d+\\.\\d+)/query[?]q=SELECT.*FROM(%20|\\+)*User(%20|\\\
     +|\\b).*"
-    allowedQueryParams:
-      - "q"
-    transforms:
-      - !<pseudonymize>
-        jsonPaths:
-          - "$.records[*].ContactId"
-          - "$.records[*].CreatedById"
-          - "$.records[*].ManagerId"
-          - "$.records[*].Email"
-        encoding: "URL_SAFE_TOKEN"
-      - !<pseudonymize>
-        jsonPaths:
-          - "$.records[*].Id"
-        includeReversible: true
-        encoding: "URL_SAFE_TOKEN"
-    responseSchema:
-      type: "object"
-      properties:
-        done:
-          type: "boolean"
-        nextRecordsUrl:
-          type: "string"
-        records:
-          type: "array"
-          items:
-            $ref: "#/definitions/User"
-        totalSize:
-          type: "integer"
+  allowedQueryParams:
+  - "q"
+  allowedRequestHeaders:
+  - "Sforce-Limit-Info"
+  - "Sforce-Query-Options"
+  transforms:
+  - !<pseudonymize>
+    jsonPaths:
+    - "$.records[*].ContactId"
+    - "$.records[*].CreatedById"
+    - "$.records[*].ManagerId"
+    - "$.records[*].Email"
+  - !<pseudonymize>
+    jsonPaths:
+    - "$.records[*].Id"
+    includeEncrypted: true
+  responseSchema:
+    type: "object"
+    properties:
+      done:
+        type: "boolean"
+      nextRecordsUrl:
+        type: "string"
+      records:
+        type: "array"
+        items:
+          $ref: "#/definitions/User"
+      totalSize:
+        type: "integer"
 definitions:
   Account:
     type: "object"
@@ -289,32 +264,6 @@ definitions:
       field:
         type: "string"
       relationshipName:
-        type: "string"
-  CompositeResult(Response):
-    type: "object"
-    properties:
-      body:
-        $ref: "#/definitions/NestedQueryResult(Response)"
-      errorBody:
-        type: "array"
-        items:
-          $ref: "#/definitions/ErrorBody"
-      httpHeaders:
-        type: "object"
-      httpStatusCode:
-        type: "integer"
-      referenceId:
-        type: "string"
-  ErrorBody:
-    type: "object"
-    properties:
-      errorCode:
-        type: "string"
-      extendedErrorDetails:
-        type: "array"
-        items:
-          $ref: "#/definitions/ExtendedErrorDetails"
-      message:
         type: "string"
   Event:
     type: "object"
@@ -453,13 +402,6 @@ definitions:
         type: "integer"
       WhoId:
         type: "string"
-  ExtendedErrorDetails:
-    type: "object"
-    properties:
-      extendedErrorCode:
-        type: "string"
-      message:
-        type: "string"
   Field:
     type: "object"
     properties:
@@ -477,22 +419,6 @@ definitions:
         type: "boolean"
       sortable:
         type: "boolean"
-  NestedQueryResult(Response):
-    type: "object"
-    properties:
-      done:
-        type: "boolean"
-      nextRecordsUrl:
-        type: "string"
-      records:
-        type: "array"
-        items:
-          $ref: "#/definitions/Response"
-      totalSize:
-        type: "integer"
-  Object:
-    type: "object"
-    properties: {}
   Response:
     type: "object"
     properties:

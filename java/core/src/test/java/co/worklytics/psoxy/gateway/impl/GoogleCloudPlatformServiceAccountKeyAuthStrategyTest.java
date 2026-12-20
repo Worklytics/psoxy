@@ -1,17 +1,21 @@
 package co.worklytics.psoxy.gateway.impl;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.when;
 import java.io.ByteArrayInputStream;
+import java.io.IOException;
 import java.util.Base64;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
 import java.util.stream.Collectors;
 import javax.inject.Inject;
 import javax.inject.Singleton;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import com.google.auth.Credentials;
@@ -68,6 +72,13 @@ class GoogleCloudPlatformServiceAccountKeyAuthStrategyTest {
         container.inject(this);
     }
 
+    @Test
+    void getRequiredConfigProperties_excludesOptionalServiceAccountKey() {
+        assertEquals(
+            Set.of(GoogleCloudPlatformServiceAccountKeyAuthStrategy.ConfigProperty.OAUTH_SCOPES),
+            authStrategy.getRequiredConfigProperties());
+    }
+
     @SneakyThrows
     @ValueSource(strings = {
         "single",
@@ -80,8 +91,9 @@ class GoogleCloudPlatformServiceAccountKeyAuthStrategyTest {
 
         MockModules.ForHttpTransportFactory.mockResponse(authStrategy.httpTransportFactory, FAKE_TOKEN_RESPONSE);
 
-        when(authStrategy.config.getConfigPropertyOrError(GoogleCloudPlatformServiceAccountKeyAuthStrategy.ConfigProperty.OAUTH_SCOPES))
-            .thenReturn(oauthScopes);
+        authStrategy.authConfig = GoogleCloudPlatformServiceAccountKeyAuthConfig.builder()
+            .oauthScopes(oauthScopes)
+            .build();
         when(authStrategy.secretStore.getConfigPropertyAsOptional(GoogleCloudPlatformServiceAccountKeyAuthStrategy.ConfigProperty.SERVICE_ACCOUNT_KEY))
             .thenReturn(Optional.of(new String(Base64.getEncoder().encode(KEY.getBytes()))));
 
@@ -185,8 +197,9 @@ class GoogleCloudPlatformServiceAccountKeyAuthStrategyTest {
         // Test that credentials work with plain JSON key format
         MockModules.ForHttpTransportFactory.mockResponse(authStrategy.httpTransportFactory, FAKE_TOKEN_RESPONSE);
 
-        when(authStrategy.config.getConfigPropertyOrError(GoogleCloudPlatformServiceAccountKeyAuthStrategy.ConfigProperty.OAUTH_SCOPES))
-            .thenReturn(oauthScopes);
+        authStrategy.authConfig = GoogleCloudPlatformServiceAccountKeyAuthConfig.builder()
+            .oauthScopes(oauthScopes)
+            .build();
         when(authStrategy.secretStore.getConfigPropertyAsOptional(GoogleCloudPlatformServiceAccountKeyAuthStrategy.ConfigProperty.SERVICE_ACCOUNT_KEY))
             .thenReturn(Optional.of(KEY)); // Plain JSON format
 
@@ -194,6 +207,16 @@ class GoogleCloudPlatformServiceAccountKeyAuthStrategyTest {
 
         assertEquals("123-abc.apps.googleusercontent.com", ((ServiceAccountCredentials) credentials).getClientId());
         assertEquals("http://localhost:8080/token", ((ServiceAccountCredentials) credentials).getTokenServerUri().toString());
+    }
+
+    @org.junit.jupiter.api.Test
+    void isSourceAuthFailure_googleAccessTokenMessage() {
+        GoogleCloudPlatformServiceAccountKeyAuthStrategy strategy =
+            new GoogleCloudPlatformServiceAccountKeyAuthStrategy();
+        assertTrue(strategy.isSourceAuthFailure(new IOException(
+            "Error getting access token for service account: 401 Unauthorized\nPOST https://oauth2.googleapis.com/token, iss: sa@example.iam.gserviceaccount.com")));
+        assertFalse(strategy.isSourceAuthFailure(
+            new IOException("unexpected end of stream")));
     }
 
 }

@@ -9,7 +9,6 @@ endpoints:
         jsonPaths:
           - "$.data[*].email"
           - "$.data[*].userId"
-        encoding: "URL_SAFE_TOKEN"
     responseSchema:
       type: "object"
       properties:
@@ -29,7 +28,10 @@ endpoints:
       - !<pseudonymize>
         jsonPaths:
           - "$.usageEvents[*].userEmail"
-        encoding: "URL_SAFE_TOKEN"
+          - "$.usageEvents[*].serviceAccountId"
+          - "$.usageEvents[*].serviceAccountName"
+          - "$.usageEvents[*].prAuthor"
+          - "$.usageEvents[*].projectName"
     responseSchema:
       type: "object"
       properties:
@@ -52,8 +54,7 @@ endpoints:
         jsonPaths:
           - "$.teamMembers[*].email"
           - "$.teamMembers[*].id"
-        includeReversible: true
-        encoding: "URL_SAFE_TOKEN"
+        includeEncrypted: true
     responseSchema:
       type: "object"
       properties:
@@ -171,29 +172,57 @@ definitions:
         type: "integer"
       cacheWriteTokens:
         type: "integer"
+      discountPercentOff:
+        type: "number"
       inputTokens:
         type: "integer"
       outputTokens:
         type: "integer"
       totalCents:
-        type: "integer"
+        type: "number"
   UsageEvent:
     type: "object"
     properties:
+      automationId:
+        type: "string"
       chargedCents:
-        type: "integer"
-      isFreeBugbot:
+        type: "number"
+      cloudAgentId:
+        type: "string"
+      conversationId:
+        type: "string"
+      cursorTokenFee:
+        type: "number"
+      isChargeable:
+        type: "boolean"
+      isHeadless:
         type: "boolean"
       isTokenBasedCall:
         type: "boolean"
-      kindLabel:
+      kind:
         type: "string"
       maxMode:
         type: "boolean"
       model:
         type: "string"
+      prAuthor:
+        type: "string"
+      prNumber:
+        type: "integer"
+      product:
+        type: "string"
+      projectId:
+        type: "string"
+      projectName:
+        type: "string"
+      repo:
+        type: "string"
       requestsCosts:
         type: "number"
+      serviceAccountId:
+        type: "string"
+      serviceAccountName:
+        type: "string"
       timestamp:
         type: "string"
       tokenUsage:

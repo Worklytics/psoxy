@@ -195,6 +195,18 @@ variable "psoxy_base_dir" {
   default     = "../../.."
 }
 
+variable "extra_lambda_role_iam_statements" {
+  type        = list(any)
+  description = "Additional IAM statements to add to the bulk Lambda execution role."
+  default     = []
+}
+
+variable "enable_bedrock" {
+  type        = bool
+  description = "Grant this Lambda Bedrock InvokeModel/Converse for genMetadata/classify augments, and set GEN_METADATA_BACKEND=bedrock."
+  default     = false
+}
+
 variable "environment_variables" {
   type        = map(string)
   description = "Non-sensitive values to add to functions environment variables"
@@ -334,4 +346,25 @@ variable "remote_resource_shared_path" {
   type        = string
   description = "**beta** Path prefix within remote_resource_bucket for shared resources (NLP models, etc.). Used to scope IAM grants."
   default     = null
+}
+
+variable "file_prefix" {
+  type        = string
+  description = "Optional S3 object key prefix filter for the input bucket notification that invokes this Lambda. Only `s3:ObjectCreated` events for keys starting with this prefix will trigger processing. Omit or leave null to invoke on all new objects. Cannot be combined with `file_pattern`."
+  default     = null
+  nullable    = true
+}
+
+variable "file_suffix" {
+  type        = string
+  description = "Optional S3 object key suffix filter for the input bucket notification that invokes this Lambda. Only `s3:ObjectCreated` events for keys ending with this suffix will trigger processing. Omit or leave null to invoke on all new objects. Cannot be combined with `file_pattern`."
+  default     = null
+  nullable    = true
+}
+
+variable "file_pattern" {
+  type        = string
+  description = "Optional EventBridge wildcard pattern for S3 object keys that should invoke this Lambda (e.g. `exports/*/psoxy/*.csv`). When set, the module enables S3 EventBridge notifications and invokes the Lambda via an EventBridge rule instead of a direct S3→Lambda notification. Cannot be combined with `file_prefix` or `file_suffix`."
+  default     = null
+  nullable    = true
 }

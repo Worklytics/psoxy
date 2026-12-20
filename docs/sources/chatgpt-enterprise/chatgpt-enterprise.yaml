@@ -1,525 +1,877 @@
 ---
 endpoints:
-  - pathTemplate: "/v1/compliance/workspaces/{workspaceId}/automations"
-    allowedQueryParams:
-      - "after"
-      - "limit"
-    transforms:
-      - !<textDigest>
-        jsonPaths:
-          - "$.data[*].title"
-          - "$.data[*].prompt"
-    responseSchema:
-      type: "object"
-      properties:
-        data:
-          type: "array"
-          items:
-            $ref: "#/definitions/ExportAutomation"
-        has_more:
-          type: "boolean"
-        last_end_time:
-          type: "string"
-          format: "date-time"
-        last_id:
-          type: "string"
-        object:
-          type: "string"
-  - pathTemplate: "/v1/compliance/workspaces/{workspaceId}/conversations"
-    allowedQueryParams:
-      - "since_timestamp"
-      - "after"
-      - "limit"
-      - "users"
-      - "file_format"
-    transforms:
-      - !<pseudonymize>
-        jsonPaths:
-          - "$.data[*].user_email"
-          - "$.data[*].user_id"
-        encoding: "URL_SAFE_TOKEN"
-      - !<redact>
-        jsonPaths:
-          - "$.data[*]..files[*].name"
-          - "$.data[*]..files[*].download_url"
-      - !<textDigest>
-        jsonPaths:
-          - "$.data[*]..title"
-          - "$.data[*]..messages.data[?(@.author.role == 'user')]..content.value"
-        keywords:
-          - "write"
-          - "draft"
-          - "compose"
-          - "create"
-          - "generate"
-          - "craft"
-          - "prepare"
-          - "edit"
-          - "revise"
-          - "rewrite"
-          - "reword"
-          - "rephrase"
-          - "paraphrase"
-          - "improve"
-          - "refine"
-          - "polish"
-          - "fix"
-          - "correct"
-          - "update"
-          - "modify"
-          - "analyze"
-          - "calculate"
-          - "compute"
-          - "summarize"
-          - "condense"
-          - "extract"
-          - "explain"
-          - "describe"
-          - "compare"
-          - "brainstorm"
-          - "suggest"
-          - "explore"
-          - "automate"
-          - "organize"
-          - "prioritize"
-          - "email"
-          - "e-mail"
-          - "reply"
-          - "respond"
-          - "response"
-          - "follow up"
-          - "cold outreach"
-          - "subject line"
-          - "recipient"
-          - "cc"
-          - "bcc"
-          - "dear"
-          - "hi"
-          - "hello"
-          - "regards"
-          - "sincerely"
-          - "inbox"
-          - "send"
-          - "forward"
-          - "message"
-          - "slack"
-          - "chat"
-          - "memo"
-          - "letter"
-          - "report"
-          - "proposal"
-          - "blog post"
-          - "article"
-          - "presentation"
-          - "slides"
-          - "job posting"
-          - "social media post"
-          - "newsletter"
-          - "announcement"
-          - "documentation"
-          - "resume"
-          - "copy"
-          - "script"
-          - "speech"
-          - "agenda"
-          - "pitch"
-          - "proofread"
-          - "concise"
-          - "formal"
-          - "casual"
-          - "professional"
-          - "friendly"
-          - "tone"
-          - "grammar"
-          - "spelling"
-          - "translate"
-          - "restructure"
-          - "summary"
-          - "key points"
-          - "key takeaways"
-          - "highlights"
-          - "TLDR"
-          - "recap"
-          - "overview"
-          - "boil down"
-          - "digest"
-          - "distill"
-          - "what is"
-          - "how to"
-          - "ideas"
-          - "options"
-          - "alternatives"
-          - "approaches"
-          - "best practices"
-          - "pros and cons"
-          - "analysis"
-          - "formula"
-          - "spreadsheet"
-          - "pivot"
-          - "chart"
-          - "graph"
-          - "trend"
-          - "pattern"
-          - "correlation"
-          - "statistics"
-          - "metrics"
-          - "KPI"
-          - "forecast"
-          - "dataset"
-          - "data cleaning"
-          - "code"
-          - "function"
-          - "program"
-          - "debug"
-          - "error"
-          - "bug"
-          - "compile"
-          - "runtime"
-          - "refactor"
-          - "optimize"
-          - "test"
-          - "deploy"
-          - "algorithm"
-          - "API"
-          - "SQL"
-          - "Python"
-          - "JavaScript"
-          - "Codex"
-          - "Terminal"
-          - "Git"
-          - "workflow"
-          - "process"
-          - "checklist"
-          - "task list"
-          - "action items"
-          - "schedule"
-          - "timeline"
-          - "milestones"
-          - "project plan"
-          - "delegate"
-          - "SOP"
-          - "runbook"
-      - !<textDigest>
-        jsonPaths:
-          - "$.data[*]..messages.data[?(@.author.role != 'user')]..content.value"
-    responseSchema:
-      type: "object"
-      properties:
-        data:
-          type: "array"
-          items:
-            $ref: "#/definitions/Conversation"
-        has_more:
-          type: "boolean"
-        last_end_time:
-          type: "string"
-          format: "date-time"
-        last_id:
-          type: "string"
-        object:
-          type: "string"
-  - pathTemplate: "/v1/compliance/workspaces/{workspaceId}/conversations/{conversationId}/messages"
-    allowedQueryParams:
-      - "after"
-      - "limit"
-    transforms:
-      - !<pseudonymize>
-        jsonPaths:
-          - "$.data[*].user_email"
-        encoding: "URL_SAFE_TOKEN"
-      - !<textDigest>
-        jsonPaths:
-          - "$.data[*].content.value"
-    responseSchema:
-      type: "object"
-      properties:
-        data:
-          type: "array"
-          items:
-            $ref: "#/definitions/Message"
-        has_more:
-          type: "boolean"
-        last_end_time:
-          type: "string"
-          format: "date-time"
-        last_id:
-          type: "string"
-        object:
-          type: "string"
-  - pathTemplate: "/v1/compliance/workspaces/{workspaceId}/logs"
-    allowedQueryParams:
-      - "event_type"
-      - "limit"
-      - "after"
-      - "before"
-    responseSchema:
-      type: "object"
-      properties:
-        data:
-          type: "array"
-          items:
-            $ref: "#/definitions/LogFile"
-        has_more:
-          type: "boolean"
-        last_end_time:
-          type: "string"
-          format: "date-time"
-        last_id:
-          type: "string"
-        object:
-          type: "string"
-  - pathTemplate: "/v1/compliance/workspaces/{workspaceId}/logs/{logFileId}"
-    allowedQueryParams: []
-    transforms:
-      - !<pseudonymize>
-        jsonPaths:
-          - "$.principal.id"
-          - "$..email"
-          - "$..user_id"
-          - "$..user_email"
-          - "$.event_details.created_by_user_id"
-          - "$.event_details.plugin_creator_account_user_id"
-        encoding: "URL_SAFE_TOKEN"
-      - !<textDigest>
-        jsonPaths:
-          - "$.conversation.title"
-          - "$[?(@.actor.type =~ /account_user/i || @.message.author.type == 'user' || @.message.author.role == 'user')].message.content.value"
-          - "$[?(@.actor.type =~ /account_user/i || @.message.author.type == 'user' || @.message.author.role == 'user')].message.annotations[*].quote_text"
-          - "$.message.content.quote"
-          - "$.event_details.prompt_text"
-        keywords:
-          - "generate image"
-          - "create image"
-          - "draw image"
-          - "make image"
-          - "design image"
-          - "picture of"
-          - "illustration of"
-          - "visual of"
-          - "render"
-          - "generate graphic"
-          - "create graphic"
-          - "dall-e"
-          - "dalle"
-          - "draw"
-          - "python"
-          - "javascript"
-          - "typescript"
-          - "java"
-          - "sql"
-          - "code"
-          - "function"
-          - "debug"
-          - "api"
-          - "html"
-          - "react"
-          - "bash"
-          - "css"
-          - "docker"
-          - "ruby"
-          - "golang"
-          - "kotlin"
-          - "php"
-          - "node"
-          - "angular"
-          - "vue"
-          - "swift"
-          - "npm"
-          - "github"
-          - "git"
-          - "implement"
-          - "bug"
-          - "deploy"
-          - "script"
-          - "class"
-          - "method"
-          - "array"
-          - "exception"
-          - "refactor"
-          - "compile"
-          - "callback"
-          - "const"
-          - "async"
-          - "await"
-          - "pull request"
-          - "code review"
-          - "unit test"
-          - "stack trace"
-          - "error"
-          - "what is"
-          - "what are"
-          - "how does"
-          - "explain"
-          - "difference between"
-          - "compared"
-          - "how do"
-          - "how to"
-          - "explain how"
-          - "explain why"
-          - "explain what"
-          - "why does"
-          - "why is"
-          - "best practices"
-          - "compared to"
-          - "brainstorm"
-          - "alternatives"
-          - "versus"
-          - "tradeoffs"
-          - "outline"
-          - "nda"
-          - "write"
-          - "draft"
-          - "compose"
-          - "email"
-          - "rewrite"
-          - "proofread"
-          - "blog"
-          - "article"
-          - "e-mail"
-          - "mail"
-          - "redline"
-          - "review"
-          - "summarise"
-          - "summary"
-          - "translate to"
-          - "report"
-          - "proposal"
-          - "presentation"
-          - "slides"
-          - "brief"
-          - "newsletter"
-          - "contract"
-          - "financials"
-          - "accounting"
-          - "payroll"
-          - "breakeven"
-          - "cashflow"
-          - "nps"
-          - "data analysis"
-          - "analyze"
-          - "pivot"
-          - "chart"
-          - "tableau"
-          - "summarize"
-          - "pivot table"
-          - "bar chart"
-          - "line chart"
-          - "pie chart"
-          - "vlookup"
-          - "snowflake"
-          - "memo"
-          - "deck"
-          - "craft"
-          - "design"
-          - "linkedin"
-      - !<textDigest>
-        jsonPaths:
-          - "$[?(@.message.author.type != 'user' && @.message.author.role != 'user')].message.content.value"
-    responseSchema:
-      type: "object"
-      properties:
-        actor:
-          $ref: "#/definitions/Actor"
-        client_id:
-          type: "string"
-        conversation:
-          $ref: "#/definitions/ConversationRef"
-        event_details:
-          $ref: "#/definitions/CodexEventDetails"
-        event_id:
-          type: "string"
-        event_type:
-          type: "string"
-        message:
-          $ref: "#/definitions/LogMessage"
-        principal:
-          $ref: "#/definitions/Principal"
-        timestamp:
-          type: "string"
-          format: "date-time"
-        type:
-          type: "string"
-        workspace_id:
-          type: "string"
-  - pathTemplate: "/v1/compliance/workspaces/{workspaceId}/projects"
-    allowedQueryParams:
-      - "after"
-      - "limit"
-    transforms:
-      - !<pseudonymize>
-        jsonPaths:
-          - "$.data[*].owner_email"
-          - "$.data[*].owner_id"
-          - "$..email"
-          - "$.data[*].sharing.recipients[*].id"
-        encoding: "URL_SAFE_TOKEN"
-      - !<redact>
-        jsonPaths:
-          - "$.data[*].latest_config[*].name"
-          - "$.data[*].latest_config[*].description"
-      - !<textDigest>
-        jsonPaths:
-          - "$..conversation_starters[*]"
-          - "$..instructions"
-    responseSchema:
-      type: "object"
-      properties:
-        data:
-          type: "array"
-          items:
-            $ref: "#/definitions/Project"
-        has_more:
-          type: "boolean"
-        last_end_time:
-          type: "string"
-          format: "date-time"
-        last_id:
-          type: "string"
-        object:
-          type: "string"
-  - pathTemplate: "/v1/compliance/workspaces/{workspaceId}/users"
-    allowedQueryParams:
-      - "after"
-      - "limit"
-    transforms:
-      - !<pseudonymize>
-        jsonPaths:
-          - "$.data[*].email"
-        encoding: "URL_SAFE_TOKEN"
-      - !<pseudonymize>
-        jsonPaths:
-          - "$.data[*].id"
-        includeReversible: true
-        encoding: "URL_SAFE_TOKEN"
-      - !<redact>
-        jsonPaths:
-          - "$.data[*].display_name"
-    responseSchema:
-      type: "object"
-      properties:
-        data:
-          type: "array"
-          items:
-            $ref: "#/definitions/WorkspaceUser"
-        has_more:
-          type: "boolean"
-        last_end_time:
-          type: "string"
-          format: "date-time"
-        last_id:
-          type: "string"
-        object:
-          type: "string"
+- pathTemplate: "/v1/compliance/organizations/{organizationId}/logs"
+  allowedQueryParams:
+  - "event_type"
+  - "limit"
+  - "after"
+  - "before"
+  responseSchema:
+    type: "object"
+    properties:
+      data:
+        type: "array"
+        items:
+          $ref: "#/definitions/LogFile"
+      has_more:
+        type: "boolean"
+      last_end_time:
+        type: "string"
+        format: "date-time"
+      last_id:
+        type: "string"
+      object:
+        type: "string"
+- pathTemplate: "/v1/compliance/organizations/{organizationId}/logs/{logFileId}"
+  allowedQueryParams: []
+  transforms:
+  - !<pseudonymize>
+    jsonPaths:
+    - "$..email"
+    - "$..user_id"
+  responseSchema:
+    type: "object"
+    properties:
+      actor:
+        $ref: "#/definitions/Actor"
+      event_id:
+        type: "string"
+      payload:
+        $ref: "#/definitions/Payload"
+      principal:
+        $ref: "#/definitions/Principal"
+      timestamp:
+        type: "string"
+        format: "date-time"
+      type:
+        type: "string"
+- pathTemplate: "/v1/compliance/workspaces/{workspaceId}/automations"
+  allowedQueryParams:
+  - "after"
+  - "limit"
+  transforms:
+  - !<textDigest>
+    jsonPaths:
+    - "$.data[*].title"
+    - "$.data[*].prompt"
+    keywords:
+    - "python"
+    - "javascript"
+    - "typescript"
+    - "java"
+    - "sql"
+    - "html"
+    - "react"
+    - "bash"
+    - "css"
+    - "docker"
+    - "ruby"
+    - "golang"
+    - "kotlin"
+    - "php"
+    - "node"
+    - "angular"
+    - "vue"
+    - "swift"
+    - "npm"
+    - "github"
+    - "git"
+    - "function"
+    - "error"
+    - "api"
+    - "debug"
+    - "implement"
+    - "bug"
+    - "deploy"
+    - "script"
+    - "class"
+    - "method"
+    - "array"
+    - "exception"
+    - "refactor"
+    - "compile"
+    - "callback"
+    - "const"
+    - "async"
+    - "await"
+    - "pull request"
+    - "code review"
+    - "unit test"
+    - "stack trace"
+    - "code"
+    - "generate image"
+    - "create image"
+    - "draw image"
+    - "make image"
+    - "design image"
+    - "picture of"
+    - "illustration of"
+    - "visual of"
+    - "render"
+    - "generate graphic"
+    - "create graphic"
+    - "dall-e"
+    - "dalle"
+    - "email"
+    - "e-mail"
+    - "mail"
+    - "summarize"
+    - "summarise"
+    - "summary"
+    - "pivot table"
+    - "bar chart"
+    - "line chart"
+    - "pie chart"
+    - "data analysis"
+    - "vlookup"
+    - "financials"
+    - "accounting"
+    - "payroll"
+    - "breakeven"
+    - "cashflow"
+    - "nps"
+    - "tableau"
+    - "snowflake"
+    - "analyze"
+    - "chart"
+    - "pivot"
+    - "write"
+    - "draft"
+    - "compose"
+    - "craft"
+    - "design"
+    - "draw"
+    - "rewrite"
+    - "proofread"
+    - "redline"
+    - "review"
+    - "translate to"
+    - "report"
+    - "proposal"
+    - "blog"
+    - "article"
+    - "presentation"
+    - "slides"
+    - "brief"
+    - "newsletter"
+    - "linkedin"
+    - "memo"
+    - "deck"
+    - "outline"
+    - "contract"
+    - "nda"
+    - "what is"
+    - "what are"
+    - "how does"
+    - "how do"
+    - "how to"
+    - "explain how"
+    - "explain why"
+    - "explain what"
+    - "why does"
+    - "why is"
+    - "difference between"
+    - "best practices"
+    - "compared to"
+    - "brainstorm"
+    - "alternatives"
+    - "versus"
+    - "tradeoffs"
+    - "explain"
+    - "compared"
+  responseSchema:
+    type: "object"
+    properties:
+      data:
+        type: "array"
+        items:
+          $ref: "#/definitions/ExportAutomation"
+      has_more:
+        type: "boolean"
+      last_end_time:
+        type: "string"
+        format: "date-time"
+      last_id:
+        type: "string"
+      object:
+        type: "string"
+- pathTemplate: "/v1/compliance/workspaces/{workspaceId}/gpts"
+  allowedQueryParams:
+  - "after"
+  - "limit"
+  transforms:
+  - !<pseudonymize>
+    jsonPaths:
+    - "$.data[*].owner_email"
+    - "$.data[*].owner_id"
+    - "$.data[*].builder_name"
+    - "$..email"
+    - "$.data[*].sharing.recipients[*].id"
+    - "$.data[*].latest_config[*].version_author.id"
+  - !<redact>
+    jsonPaths:
+    - "$.data[*].latest_config[*].name"
+    - "$.data[*].latest_config[*].description"
+  - !<textDigest>
+    jsonPaths:
+    - "$..conversation_starters[*]"
+    - "$..instructions"
+    keywords:
+    - "python"
+    - "javascript"
+    - "typescript"
+    - "java"
+    - "sql"
+    - "html"
+    - "react"
+    - "bash"
+    - "css"
+    - "docker"
+    - "ruby"
+    - "golang"
+    - "kotlin"
+    - "php"
+    - "node"
+    - "angular"
+    - "vue"
+    - "swift"
+    - "npm"
+    - "github"
+    - "git"
+    - "function"
+    - "error"
+    - "api"
+    - "debug"
+    - "implement"
+    - "bug"
+    - "deploy"
+    - "script"
+    - "class"
+    - "method"
+    - "array"
+    - "exception"
+    - "refactor"
+    - "compile"
+    - "callback"
+    - "const"
+    - "async"
+    - "await"
+    - "pull request"
+    - "code review"
+    - "unit test"
+    - "stack trace"
+    - "code"
+    - "generate image"
+    - "create image"
+    - "draw image"
+    - "make image"
+    - "design image"
+    - "picture of"
+    - "illustration of"
+    - "visual of"
+    - "render"
+    - "generate graphic"
+    - "create graphic"
+    - "dall-e"
+    - "dalle"
+    - "email"
+    - "e-mail"
+    - "mail"
+    - "summarize"
+    - "summarise"
+    - "summary"
+    - "pivot table"
+    - "bar chart"
+    - "line chart"
+    - "pie chart"
+    - "data analysis"
+    - "vlookup"
+    - "financials"
+    - "accounting"
+    - "payroll"
+    - "breakeven"
+    - "cashflow"
+    - "nps"
+    - "tableau"
+    - "snowflake"
+    - "analyze"
+    - "chart"
+    - "pivot"
+    - "write"
+    - "draft"
+    - "compose"
+    - "craft"
+    - "design"
+    - "draw"
+    - "rewrite"
+    - "proofread"
+    - "redline"
+    - "review"
+    - "translate to"
+    - "report"
+    - "proposal"
+    - "blog"
+    - "article"
+    - "presentation"
+    - "slides"
+    - "brief"
+    - "newsletter"
+    - "linkedin"
+    - "memo"
+    - "deck"
+    - "outline"
+    - "contract"
+    - "nda"
+    - "what is"
+    - "what are"
+    - "how does"
+    - "how do"
+    - "how to"
+    - "explain how"
+    - "explain why"
+    - "explain what"
+    - "why does"
+    - "why is"
+    - "difference between"
+    - "best practices"
+    - "compared to"
+    - "brainstorm"
+    - "alternatives"
+    - "versus"
+    - "tradeoffs"
+    - "explain"
+    - "compared"
+  responseSchema:
+    type: "object"
+    properties:
+      data:
+        type: "array"
+        items:
+          $ref: "#/definitions/GPT"
+      has_more:
+        type: "boolean"
+      last_end_time:
+        type: "string"
+        format: "date-time"
+      last_id:
+        type: "string"
+      object:
+        type: "string"
+- pathTemplate: "/v1/compliance/workspaces/{workspaceId}/logs"
+  allowedQueryParams:
+  - "event_type"
+  - "limit"
+  - "after"
+  - "before"
+  responseSchema:
+    type: "object"
+    properties:
+      data:
+        type: "array"
+        items:
+          $ref: "#/definitions/LogFile"
+      has_more:
+        type: "boolean"
+      last_end_time:
+        type: "string"
+        format: "date-time"
+      last_id:
+        type: "string"
+      object:
+        type: "string"
+- pathTemplate: "/v1/compliance/workspaces/{workspaceId}/logs/{logFileId}"
+  allowedQueryParams: []
+  transforms:
+  - !<pseudonymize>
+    jsonPaths:
+    - "$.principal.id"
+    - "$..email"
+    - "$..user_id"
+    - "$..user_email"
+    - "$.event_details.created_by_user_id"
+    - "$.event_details.plugin_creator_account_user_id"
+    - "$.action_data.requester_account_user_id"
+    - "$.action_data.slack_user_id"
+    - "$.action_data.microsoft_teams_user_aad_object_id"
+    - "$.event_details.scan_configuration_fields.owner_id"
+    - "$.event_details.updated_fields.owner_id"
+    - "$.event_details.updated_fields.assignee_user_email"
+  - !<redact>
+    jsonPaths:
+    - "$.message.content.annotations[*].urls[*]"
+  - !<textDigest>
+    jsonPaths:
+    - "$.conversation.title"
+    - "$[?(@.actor.type =~ /account_user/i)].message.content.value"
+    - "$[?(@.actor.type =~ /account_user/i)].message.annotations[*].quote_text"
+    - "$.message.content.quote"
+    - "$.message.content.file_name"
+    - "$.message.content.annotations[*].files[*].name"
+    - "$.message.author.applied_custom_instructions"
+    - "$.event_details.prompt_text"
+    - "$.event_details.response_text"
+    - "$.event_details.tool_input"
+    - "$.event_details.result_preview"
+    - "$.input.query"
+    - "$.output[*].display_title"
+    - "$.event_details.invoker.user_message_text"
+    - "$.event_details.text"
+    - "$.event_details.release_description"
+    - "$.event_details.release_name"
+    - "$.event_details.failure_message"
+    - "$.event_details.agent_fields.prompt"
+    - "$.event_details.agent_fields.description"
+    - "$.event_details.agent_fields.tagline"
+    - "$.event_details.trigger_fields.instructions"
+    - "$.action_data.failure_reason"
+    - "$.payload.resourceSpans[*].scopeSpans[*].spans[*].name"
+    - "$.payload.resourceSpans[*].scopeSpans[*].spans[*].status.message"
+    - "$.event_details.updated_fields.resolution_reason"
+    - "$.event_details.updated_fields.criticality_reason"
+    keywords:
+    - "python"
+    - "javascript"
+    - "typescript"
+    - "java"
+    - "sql"
+    - "html"
+    - "react"
+    - "bash"
+    - "css"
+    - "docker"
+    - "ruby"
+    - "golang"
+    - "kotlin"
+    - "php"
+    - "node"
+    - "angular"
+    - "vue"
+    - "swift"
+    - "npm"
+    - "github"
+    - "git"
+    - "function"
+    - "error"
+    - "api"
+    - "debug"
+    - "implement"
+    - "bug"
+    - "deploy"
+    - "script"
+    - "class"
+    - "method"
+    - "array"
+    - "exception"
+    - "refactor"
+    - "compile"
+    - "callback"
+    - "const"
+    - "async"
+    - "await"
+    - "pull request"
+    - "code review"
+    - "unit test"
+    - "stack trace"
+    - "code"
+    - "generate image"
+    - "create image"
+    - "draw image"
+    - "make image"
+    - "design image"
+    - "picture of"
+    - "illustration of"
+    - "visual of"
+    - "render"
+    - "generate graphic"
+    - "create graphic"
+    - "dall-e"
+    - "dalle"
+    - "email"
+    - "e-mail"
+    - "mail"
+    - "summarize"
+    - "summarise"
+    - "summary"
+    - "pivot table"
+    - "bar chart"
+    - "line chart"
+    - "pie chart"
+    - "data analysis"
+    - "vlookup"
+    - "financials"
+    - "accounting"
+    - "payroll"
+    - "breakeven"
+    - "cashflow"
+    - "nps"
+    - "tableau"
+    - "snowflake"
+    - "analyze"
+    - "chart"
+    - "pivot"
+    - "write"
+    - "draft"
+    - "compose"
+    - "craft"
+    - "design"
+    - "draw"
+    - "rewrite"
+    - "proofread"
+    - "redline"
+    - "review"
+    - "translate to"
+    - "report"
+    - "proposal"
+    - "blog"
+    - "article"
+    - "presentation"
+    - "slides"
+    - "brief"
+    - "newsletter"
+    - "linkedin"
+    - "memo"
+    - "deck"
+    - "outline"
+    - "contract"
+    - "nda"
+    - "what is"
+    - "what are"
+    - "how does"
+    - "how do"
+    - "how to"
+    - "explain how"
+    - "explain why"
+    - "explain what"
+    - "why does"
+    - "why is"
+    - "difference between"
+    - "best practices"
+    - "compared to"
+    - "brainstorm"
+    - "alternatives"
+    - "versus"
+    - "tradeoffs"
+    - "explain"
+    - "compared"
+  responseSchema:
+    type: "object"
+    properties:
+      action:
+        type: "string"
+      action_data:
+        $ref: "#/definitions/ActionData"
+      actor:
+        $ref: "#/definitions/Actor"
+      agent:
+        $ref: "#/definitions/AgentAttribution"
+      app_id:
+        type: "string"
+      app_name:
+        type: "string"
+      app_type:
+        type: "string"
+      client_id:
+        type: "string"
+      conversation:
+        $ref: "#/definitions/ConversationRef"
+      conversation_id:
+        type: "string"
+      event_details:
+        $ref: "#/definitions/AnyLogEventDetails"
+      event_id:
+        type: "string"
+      event_type:
+        type: "string"
+      input:
+        $ref: "#/definitions/AppInput"
+      log_type:
+        type: "string"
+      message:
+        $ref: "#/definitions/LogMessage"
+      output:
+        type: "array"
+        items:
+          $ref: "#/definitions/AppOutputItem"
+      payload:
+        $ref: "#/definitions/ExtendedPayload"
+      previous_message_id:
+        type: "string"
+      principal:
+        $ref: "#/definitions/Principal"
+      timestamp:
+        type: "string"
+        format: "date-time"
+      type:
+        type: "string"
+      workspace_id:
+        type: "string"
+- pathTemplate: "/v1/compliance/workspaces/{workspaceId}/projects"
+  allowedQueryParams:
+  - "after"
+  - "limit"
+  transforms:
+  - !<pseudonymize>
+    jsonPaths:
+    - "$.data[*].owner_email"
+    - "$.data[*].owner_id"
+    - "$..email"
+    - "$.data[*].sharing.recipients[*].id"
+  - !<redact>
+    jsonPaths:
+    - "$.data[*].latest_config[*].name"
+    - "$.data[*].latest_config[*].description"
+  - !<textDigest>
+    jsonPaths:
+    - "$..conversation_starters[*]"
+    - "$..instructions"
+    keywords:
+    - "python"
+    - "javascript"
+    - "typescript"
+    - "java"
+    - "sql"
+    - "html"
+    - "react"
+    - "bash"
+    - "css"
+    - "docker"
+    - "ruby"
+    - "golang"
+    - "kotlin"
+    - "php"
+    - "node"
+    - "angular"
+    - "vue"
+    - "swift"
+    - "npm"
+    - "github"
+    - "git"
+    - "function"
+    - "error"
+    - "api"
+    - "debug"
+    - "implement"
+    - "bug"
+    - "deploy"
+    - "script"
+    - "class"
+    - "method"
+    - "array"
+    - "exception"
+    - "refactor"
+    - "compile"
+    - "callback"
+    - "const"
+    - "async"
+    - "await"
+    - "pull request"
+    - "code review"
+    - "unit test"
+    - "stack trace"
+    - "code"
+    - "generate image"
+    - "create image"
+    - "draw image"
+    - "make image"
+    - "design image"
+    - "picture of"
+    - "illustration of"
+    - "visual of"
+    - "render"
+    - "generate graphic"
+    - "create graphic"
+    - "dall-e"
+    - "dalle"
+    - "email"
+    - "e-mail"
+    - "mail"
+    - "summarize"
+    - "summarise"
+    - "summary"
+    - "pivot table"
+    - "bar chart"
+    - "line chart"
+    - "pie chart"
+    - "data analysis"
+    - "vlookup"
+    - "financials"
+    - "accounting"
+    - "payroll"
+    - "breakeven"
+    - "cashflow"
+    - "nps"
+    - "tableau"
+    - "snowflake"
+    - "analyze"
+    - "chart"
+    - "pivot"
+    - "write"
+    - "draft"
+    - "compose"
+    - "craft"
+    - "design"
+    - "draw"
+    - "rewrite"
+    - "proofread"
+    - "redline"
+    - "review"
+    - "translate to"
+    - "report"
+    - "proposal"
+    - "blog"
+    - "article"
+    - "presentation"
+    - "slides"
+    - "brief"
+    - "newsletter"
+    - "linkedin"
+    - "memo"
+    - "deck"
+    - "outline"
+    - "contract"
+    - "nda"
+    - "what is"
+    - "what are"
+    - "how does"
+    - "how do"
+    - "how to"
+    - "explain how"
+    - "explain why"
+    - "explain what"
+    - "why does"
+    - "why is"
+    - "difference between"
+    - "best practices"
+    - "compared to"
+    - "brainstorm"
+    - "alternatives"
+    - "versus"
+    - "tradeoffs"
+    - "explain"
+    - "compared"
+  responseSchema:
+    type: "object"
+    properties:
+      data:
+        type: "array"
+        items:
+          $ref: "#/definitions/Project"
+      has_more:
+        type: "boolean"
+      last_end_time:
+        type: "string"
+        format: "date-time"
+      last_id:
+        type: "string"
+      object:
+        type: "string"
+- pathTemplate: "/v1/compliance/workspaces/{workspaceId}/users"
+  allowedQueryParams:
+  - "after"
+  - "limit"
+  transforms:
+  - !<pseudonymize>
+    jsonPaths:
+    - "$.data[*].email"
+  - !<pseudonymize>
+    jsonPaths:
+    - "$.data[*].id"
+    includeEncrypted: true
+  - !<redact>
+    jsonPaths:
+    - "$.data[*].display_name"
+  responseSchema:
+    type: "object"
+    properties:
+      data:
+        type: "array"
+        items:
+          $ref: "#/definitions/WorkspaceUser"
+      has_more:
+        type: "boolean"
+      last_end_time:
+        type: "string"
+        format: "date-time"
+      last_id:
+        type: "string"
+      object:
+        type: "string"
 definitions:
+  ActionData:
+    type: "object"
+    properties:
+      delegated_task_id:
+        type: "string"
+      delegated_workflow_id:
+        type: "string"
+      delegation_request_id:
+        type: "string"
+      delegation_status:
+        type: "string"
+      environment_access_id:
+        type: "string"
+      environment_name:
+        type: "string"
+      environment_status:
+        type: "string"
+      environment_type:
+        type: "string"
+      execution_backend:
+        type: "string"
+      failure_reason:
+        type: "string"
+      flow_id:
+        type: "string"
+      microsoft_teams_channel_id:
+        type: "string"
+      microsoft_teams_event_id:
+        type: "string"
+      microsoft_teams_team_id:
+        type: "string"
+      microsoft_teams_tenant_id:
+        type: "string"
+      microsoft_teams_user_aad_object_id:
+        type: "string"
+      requester_account_user_id:
+        type: "string"
+      slack_channel_id:
+        type: "string"
+      slack_event_id:
+        type: "string"
+      slack_team_id:
+        type: "string"
+      slack_user_id:
+        type: "string"
   Actor:
     type: "object"
     properties:
+      agent_runtime:
+        $ref: "#/definitions/AgentRuntime"
       type:
         type: "string"
       user_email:
         type: "string"
       user_id:
         type: "string"
+  Agent:
+    type: "object"
+    properties:
+      id:
+        type: "string"
+  AgentAttribution:
+    type: "object"
+    properties:
+      id:
+        type: "string"
+      name:
+        type: "string"
+      type:
+        type: "string"
+  AgentRuntime:
+    type: "object"
+    properties:
+      delegator:
+        $ref: "#/definitions/Actor"
   Annotation:
     type: "object"
     properties:
@@ -529,16 +881,156 @@ definitions:
         type: "string"
       type:
         type: "string"
+  AnyLogEventDetails:
+    type: "object"
+    properties:
+      access_method:
+        type: "string"
+      access_token_id:
+        type: "string"
+      access_token_name:
+        type: "string"
+      agent_id:
+        type: "string"
+      call_id:
+        type: "string"
+      connector_id:
+        type: "string"
+      connector_name:
+        type: "string"
+      created_by_user_id:
+        type: "string"
+      decision:
+        type: "string"
+      deployment_id:
+        type: "string"
+      detail_type:
+        type: "string"
+      environment_id:
+        type: "string"
+      environment_revision:
+        type: "string"
+      expires_at:
+        type: "string"
+      failure_message:
+        type: "string"
+      finding_id:
+        type: "string"
+      invoker:
+        $ref: "#/definitions/LeanInvoker"
+      launch_span_id:
+        type: "string"
+      launch_trace_id:
+        type: "string"
+      memory_path:
+        type: "string"
+      model:
+        type: "string"
+      plugin_creator_account_user_id:
+        type: "string"
+      plugin_display_name:
+        type: "string"
+      plugin_id:
+        type: "string"
+      plugin_name:
+        type: "string"
+      plugin_release_id:
+        type: "string"
+      plugin_scope:
+        type: "string"
+      plugin_version:
+        type: "string"
+      pr_url:
+        type: "string"
+      project_id:
+        type: "string"
+      prompt_text:
+        type: "string"
+      reasoning_effort:
+        type: "string"
+      release_name:
+        type: "string"
+      response_text:
+        type: "string"
+      result_preview:
+        type: "string"
+      run_id:
+        type: "string"
+      scan_configuration_fields:
+        $ref: "#/definitions/ScanConfigurationFields"
+      scan_configuration_id:
+        type: "string"
+      service_tier:
+        type: "string"
+      session_id:
+        type: "string"
+      site_url:
+        type: "string"
+      skill_id:
+        type: "string"
+      skill_name:
+        type: "string"
+      slug:
+        type: "string"
+      source:
+        type: "string"
+      status:
+        type: "string"
+      text:
+        type: "string"
+      token_usage:
+        $ref: "#/definitions/TokenUsage"
+      tool_call_id:
+        type: "string"
+      tool_input:
+        type: "string"
+      tool_name:
+        type: "string"
+      tool_type:
+        type: "string"
+      trigger_id:
+        type: "string"
+      turn_id:
+        type: "string"
+      updated_fields:
+        $ref: "#/definitions/UpdatedFields"
+      version_id:
+        type: "string"
+      version_number:
+        type: "integer"
+  AppInput:
+    type: "object"
+    properties:
+      query:
+        type: "string"
+  AppOutputItem:
+    type: "object"
+    properties:
+      display_title:
+        type: "string"
+  ArtifactAction:
+    type: "object"
+    properties:
+      action:
+        type: "string"
+      action_count:
+        type: "integer"
+      artifact_kind:
+        type: "string"
   Author:
     type: "object"
     properties:
-      client_type:
+      applied_custom_instructions:
         type: "string"
-      role:
+      client_type:
         type: "string"
       model:
         type: "string"
       skills_used:
+        type: "array"
+        items:
+          type: "string"
+      skills_used_names:
         type: "array"
         items:
           type: "string"
@@ -557,61 +1049,32 @@ definitions:
         type: "string"
       object:
         type: "string"
+  BillingEntry:
+    type: "object"
+    properties:
+      cost:
+        $ref: "#/definitions/Cost"
+      estimated_cost_usd:
+        $ref: "#/definitions/Cost"
+      quantity:
+        $ref: "#/definitions/Quantity"
+      sku:
+        type: "string"
   CitedFile:
     type: "object"
     properties:
       id:
         type: "string"
-  CodexEventDetails:
+      name:
+        type: "string"
+  Classification:
     type: "object"
     properties:
-      access_token_id:
+      level_1:
         type: "string"
-      access_token_name:
+      level_2:
         type: "string"
-      call_id:
-        type: "string"
-      created_by_user_id:
-        type: "string"
-      detail_type:
-        type: "string"
-      environment_id:
-        type: "string"
-      expires_at:
-        type: "string"
-      model:
-        type: "string"
-      plugin_creator_account_user_id:
-        type: "string"
-      plugin_display_name:
-        type: "string"
-      plugin_id:
-        type: "string"
-      plugin_name:
-        type: "string"
-      plugin_release_id:
-        type: "string"
-      plugin_scope:
-        type: "string"
-      plugin_version:
-        type: "string"
-      prompt_text:
-        type: "string"
-      reasoning_effort:
-        type: "string"
-      service_tier:
-        type: "string"
-      session_id:
-        type: "string"
-      status:
-        type: "string"
-      token_usage:
-        $ref: "#/definitions/TokenUsage"
-      tool_name:
-        type: "string"
-      tool_type:
-        type: "string"
-      turn_id:
+      taxonomy_version:
         type: "string"
   Content:
     type: "object"
@@ -621,6 +1084,8 @@ definitions:
         items:
           $ref: "#/definitions/ContentAnnotation"
       file_id:
+        type: "string"
+      file_name:
         type: "string"
       quote:
         type: "string"
@@ -641,27 +1106,10 @@ definitions:
           $ref: "#/definitions/CitedFile"
       type:
         type: "string"
-  Conversation:
-    type: "object"
-    properties:
-      created_at:
-        type: "number"
-      id:
-        type: "string"
-      last_active_at:
-        type: "number"
-      messages:
-        $ref: "#/definitions/MessageList"
-      object:
-        type: "string"
-      title:
-        type: "string"
-      user_email:
-        type: "string"
-      user_id:
-        type: "string"
-      workspace_id:
-        type: "string"
+      urls:
+        type: "array"
+        items:
+          type: "string"
   ConversationRef:
     type: "object"
     properties:
@@ -674,16 +1122,27 @@ definitions:
         type: "string"
       id:
         type: "string"
+      is_locked_chat:
+        type: "boolean"
       is_pinned:
         type: "boolean"
       is_temporary_chat:
         type: "boolean"
+      mode:
+        type: "string"
       project_id:
         type: "string"
       project_name:
         type: "string"
       title:
         type: "string"
+  Cost:
+    type: "object"
+    properties:
+      unit:
+        type: "string"
+      value:
+        type: "number"
   ExportAutomation:
     type: "object"
     properties:
@@ -694,6 +1153,162 @@ definitions:
       prompt:
         type: "string"
       schedule:
+        type: "string"
+  ExtendedPayload:
+    type: "object"
+    properties:
+      artifact_actions:
+        type: "array"
+        items:
+          $ref: "#/definitions/ArtifactAction"
+      classification:
+        $ref: "#/definitions/Classification"
+      completed_at:
+        type: "string"
+        format: "date-time"
+      cost_usd:
+        type: "number"
+      credits:
+        type: "number"
+      duration_ms:
+        type: "integer"
+      estimated_cost_usd:
+        type: "number"
+      hour_partition:
+        type: "string"
+      model:
+        type: "string"
+      plugins:
+        type: "array"
+        items:
+          $ref: "#/definitions/Plugin"
+      product_client_id:
+        type: "string"
+      reasoning_effort:
+        type: "string"
+      resourceSpans:
+        type: "array"
+        items:
+          $ref: "#/definitions/OtlpResourceSpans"
+      response_count:
+        type: "integer"
+      session_id:
+        type: "string"
+      skills:
+        type: "array"
+        items:
+          $ref: "#/definitions/Skill"
+      speed:
+        type: "string"
+      started_at:
+        type: "string"
+        format: "date-time"
+      tags:
+        type: "array"
+        items:
+          type: "string"
+      thread_id:
+        type: "string"
+      token_usage:
+        $ref: "#/definitions/TokenUsage"
+      turn_id:
+        type: "string"
+      turn_key:
+        type: "string"
+  GPT:
+    type: "object"
+    properties:
+      builder_name:
+        type: "string"
+      created_at:
+        type: "number"
+      id:
+        type: "string"
+      latest_config:
+        type: "array"
+        items:
+          $ref: "#/definitions/GPTConfig"
+      object:
+        type: "string"
+      owner_email:
+        type: "string"
+      owner_id:
+        type: "string"
+      sharing:
+        $ref: "#/definitions/Sharing"
+  GPTConfig:
+    type: "object"
+    properties:
+      categories:
+        type: "array"
+        items:
+          type: "string"
+      conversation_starters:
+        type: "array"
+        items:
+          type: "string"
+      created_at:
+        type: "number"
+      files:
+        type: "array"
+        items:
+          $ref: "#/definitions/BaseFile"
+      id:
+        type: "string"
+      instructions:
+        type: "string"
+      object:
+        type: "string"
+      tools:
+        type: "array"
+        items:
+          $ref: "#/definitions/GPTTool"
+      version_author:
+        $ref: "#/definitions/GPTVersionAuthor"
+  GPTTool:
+    type: "object"
+    properties:
+      action_domain:
+        type: "string"
+      auth_type:
+        type: "string"
+      created_at:
+        type: "number"
+      type:
+        type: "string"
+  GPTVersionAuthor:
+    type: "object"
+    properties:
+      email:
+        type: "string"
+      id:
+        type: "string"
+      object:
+        type: "string"
+  Group:
+    type: "object"
+    properties:
+      id:
+        type: "string"
+  Identity:
+    type: "object"
+    properties:
+      agent:
+        $ref: "#/definitions/Agent"
+      email:
+        type: "string"
+      groups:
+        type: "array"
+        items:
+          $ref: "#/definitions/Group"
+      user_id:
+        type: "string"
+  LeanInvoker:
+    type: "object"
+    properties:
+      type:
+        type: "string"
+      user_message_text:
         type: "string"
   LogFile:
     type: "object"
@@ -722,59 +1337,87 @@ definitions:
         type: "string"
       parent_id:
         type: "string"
-  Message:
+  Measures:
     type: "object"
     properties:
-      author:
-        $ref: "#/definitions/MessageAuthor"
-      content:
-        $ref: "#/definitions/MessageContent"
-      created_at:
-        type: "number"
-      files:
+      billing:
         type: "array"
         items:
-          $ref: "#/definitions/BaseFile"
-      gpt_id:
-        type: "string"
-      id:
-        type: "string"
-      object:
-        type: "string"
-      parent_id:
-        type: "string"
-      project_id:
-        type: "string"
-  MessageAuthor:
+          $ref: "#/definitions/BillingEntry"
+      usage:
+        $ref: "#/definitions/Usage"
+  OtlpInstrumentationScope:
     type: "object"
     properties:
-      object:
+      name:
         type: "string"
-      role:
-        type: "string"
-      tool_name:
-        type: "string"
-  MessageContent:
+  OtlpResourceSpans:
     type: "object"
     properties:
-      object:
-        type: "string"
-      type:
-        type: "string"
-      value:
-        type: "string"
-  MessageList:
-    type: "object"
-    properties:
-      data:
+      scopeSpans:
         type: "array"
         items:
-          $ref: "#/definitions/Message"
-      has_more:
-        type: "boolean"
-      last_id:
+          $ref: "#/definitions/OtlpScopeSpans"
+  OtlpScopeSpans:
+    type: "object"
+    properties:
+      scope:
+        $ref: "#/definitions/OtlpInstrumentationScope"
+      spans:
+        type: "array"
+        items:
+          $ref: "#/definitions/OtlpSpan"
+  OtlpSpan:
+    type: "object"
+    properties:
+      endTimeUnixNano:
         type: "string"
-      object:
+      kind:
+        type: "integer"
+      name:
+        type: "string"
+      parentSpanId:
+        type: "string"
+      spanId:
+        type: "string"
+      startTimeUnixNano:
+        type: "string"
+      status:
+        $ref: "#/definitions/OtlpStatus"
+      traceId:
+        type: "string"
+  OtlpStatus:
+    type: "object"
+    properties:
+      code:
+        type: "integer"
+      message:
+        type: "string"
+  Payload:
+    type: "object"
+    properties:
+      client:
+        type: "string"
+      day:
+        type: "string"
+        format: "date"
+      hour:
+        type: "integer"
+      identity:
+        $ref: "#/definitions/Identity"
+      measures:
+        $ref: "#/definitions/Measures"
+      model:
+        type: "string"
+      organization_id:
+        type: "string"
+      product:
+        type: "string"
+      reasoning:
+        type: "string"
+      service_tier:
+        type: "string"
+      surface:
         type: "string"
   Permissions:
     type: "object"
@@ -786,6 +1429,17 @@ definitions:
       can_write:
         type: "boolean"
       object:
+        type: "string"
+  Plugin:
+    type: "object"
+    properties:
+      call_count:
+        type: "integer"
+      marketplace_name:
+        type: "string"
+      plugin_category:
+        type: "string"
+      plugin_id:
         type: "string"
   Principal:
     type: "object"
@@ -851,6 +1505,13 @@ definitions:
         type: "number"
       type:
         type: "string"
+  Quantity:
+    type: "object"
+    properties:
+      unit:
+        type: "string"
+      value:
+        type: "number"
   Recipient:
     type: "object"
     properties:
@@ -862,6 +1523,29 @@ definitions:
         type: "string"
       permissions:
         $ref: "#/definitions/Permissions"
+  ScanConfigurationFields:
+    type: "object"
+    properties:
+      environment_id:
+        type: "string"
+      lookback_days:
+        type: "integer"
+      notification_rules_created_count:
+        type: "integer"
+      notification_rules_deleted_count:
+        type: "integer"
+      notification_rules_updated_count:
+        type: "integer"
+      owner_id:
+        type: "string"
+      repo_id:
+        type: "string"
+      scan_type:
+        type: "string"
+      state:
+        type: "string"
+      workspace_id:
+        type: "string"
   Sharing:
     type: "object"
     properties:
@@ -875,6 +1559,15 @@ definitions:
           $ref: "#/definitions/Recipient"
       visibility:
         type: "string"
+  Skill:
+    type: "object"
+    properties:
+      call_count:
+        type: "integer"
+      skill_id:
+        type: "string"
+      skill_scope:
+        type: "string"
   TokenUsage:
     type: "object"
     properties:
@@ -885,6 +1578,70 @@ definitions:
       output_tokens:
         type: "integer"
       reasoning_output_tokens:
+        type: "integer"
+      uncached_input_tokens:
+        type: "integer"
+  UpdatedFields:
+    type: "object"
+    properties:
+      assignee_user_email:
+        type: "string"
+      criticality:
+        type: "string"
+      criticality_reason:
+        type: "string"
+      criticality_reason_updated:
+        type: "boolean"
+      environment_id:
+        type: "string"
+      lookback_days:
+        type: "integer"
+      notification_rules_created_count:
+        type: "integer"
+      notification_rules_deleted_count:
+        type: "integer"
+      notification_rules_updated_count:
+        type: "integer"
+      owner_id:
+        type: "string"
+      project_overview_length:
+        type: "integer"
+      project_overview_updated:
+        type: "boolean"
+      resolution_reason:
+        type: "string"
+      resolution_reason_updated:
+        type: "boolean"
+      state:
+        type: "string"
+      status:
+        type: "string"
+  Usage:
+    type: "object"
+    properties:
+      audio_cached_input_tokens:
+        type: "integer"
+      audio_input_tokens:
+        type: "integer"
+      audio_output_tokens:
+        type: "integer"
+      audio_total_tokens:
+        type: "integer"
+      image_cached_input_tokens:
+        type: "integer"
+      image_input_tokens:
+        type: "integer"
+      image_output_tokens:
+        type: "integer"
+      image_total_tokens:
+        type: "integer"
+      text_cached_input_tokens:
+        type: "integer"
+      text_input_tokens:
+        type: "integer"
+      text_output_tokens:
+        type: "integer"
+      text_total_tokens:
         type: "integer"
   WorkspaceUser:
     type: "object"

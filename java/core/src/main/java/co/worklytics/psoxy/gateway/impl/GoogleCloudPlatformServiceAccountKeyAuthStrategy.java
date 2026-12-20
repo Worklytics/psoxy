@@ -4,6 +4,7 @@ import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.util.Arrays;
 import java.util.Base64;
+import java.util.Locale;
 import java.util.Optional;
 import java.util.Set;
 import java.util.logging.Level;
@@ -30,6 +31,18 @@ import lombok.SneakyThrows;
 import lombok.extern.java.Log;
 
 
+/**
+ * Domain-wide delegation using a downloaded GCP service-account JSON key and
+ * {@link GoogleCredentials#createDelegated(String)}, or—when {@link ConfigProperty#SERVICE_ACCOUNT_KEY}
+ * is unset—{@link GoogleCredentials#getApplicationDefault()} (typical on GCP-hosted proxies).
+ *
+ * <p>New Google Workspace deployments should prefer {@code api_client_auth_method =
+ * workload_identity_federation} in Terraform, which selects {@link GcpIamSignJwtAuthStrategy}
+ * instead of this strategy. This class remains for the legacy {@code service_account_key} path
+ * (downloaded JSON in the secret store, common on AWS Lambda).
+ *
+ * @see GcpIamSignJwtAuthStrategy keyless DWD via IAM {@code signJwt}
+ */
 @Log
 @NoArgsConstructor(onConstructor_ = @Inject)
 public class GoogleCloudPlatformServiceAccountKeyAuthStrategy implements SourceAuthStrategy {
@@ -48,7 +61,7 @@ public class GoogleCloudPlatformServiceAccountKeyAuthStrategy implements SourceA
         SERVICE_ACCOUNT_KEY,
     }
 
-    @Inject ConfigService config;
+    @Inject GoogleCloudPlatformServiceAccountKeyAuthConfig authConfig;
     @Inject SecretStore secretStore;
     @Inject HttpTransportFactory httpTransportFactory;
     @Inject ObjectMapper objectMapper;
@@ -73,6 +86,12 @@ public class GoogleCloudPlatformServiceAccountKeyAuthStrategy implements SourceA
         .build(CacheLoader.from(this::buildImpersonatedCredentials));
 
 
+    /**
+     * google-auth-library type thrown on JWT/token-exchange failure; package-private, so we
+     * match by class name rather than {@code instanceof}.
+     */
+    private static final String GOOGLE_AUTH_EXCEPTION_CLASS = "com.google.auth.oauth2.GoogleAuthException";
+
     @Override
     public Credentials getCredentials(Optional<String> userToImpersonate) {
         return userToImpersonate.map(credentialsCache::getUnchecked)
@@ -80,11 +99,31 @@ public class GoogleCloudPlatformServiceAccountKeyAuthStrategy implements SourceA
     }
 
     @Override
+    public boolean isSourceAuthFailure(IOException e) {
+        Throwable cause = e;
+        while (cause != null) {
+            if (GOOGLE_AUTH_EXCEPTION_CLASS.equals(cause.getClass().getName())) {
+                return true;
+            }
+            String message = cause.getMessage();
+            if (message != null) {
+                String lower = message.toLowerCase(Locale.ROOT);
+                if (lower.contains("access token")
+                    || lower.contains("oauth2.googleapis.com/token")) {
+                    return true;
+                }
+            }
+            cause = cause.getCause();
+        }
+        return false;
+    }
+
+    @Override
     public Set<ConfigService.ConfigProperty> getRequiredConfigProperties() {
-        return Set.of(
-            ConfigProperty.SERVICE_ACCOUNT_KEY,
-            ConfigProperty.OAUTH_SCOPES
-        );
+        // SERVICE_ACCOUNT_KEY is optional: getBaseCredentials() falls back to ADC when absent.
+        // Requiring it here would fail health checks and API preflight on GCP-hosted deploys that
+        // rely on the runtime service account instead of a stored JSON key.
+        return Set.of(ConfigProperty.OAUTH_SCOPES);
     }
 
     @Override
@@ -138,7 +177,7 @@ public class GoogleCloudPlatformServiceAccountKeyAuthStrategy implements SourceA
 
     private synchronized Set<String> getScopes() {
         if (scopes == null) {
-            scopes = Arrays.stream(config.getConfigPropertyOrError(ConfigProperty.OAUTH_SCOPES).split(" "))
+            scopes = Arrays.stream(authConfig.getOauthScopesOrError().split(" "))
                 .collect(Collectors.toSet());
         }
         return scopes;

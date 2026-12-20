@@ -33,6 +33,14 @@ locals {
   bucket_name_instance_id_max_length = local.bucket_provisioning_required ? 40 - length(local.bucket_name_environment_id_prefix) - length(local.bucket_name_prefix_random_suffix) : 0
   bucket_name_instance_id            = local.bucket_provisioning_required ? trim(substr(var.instance_id, 0, max(0, local.bucket_name_instance_id_max_length)), "-") : ""
   bucket_name_prefix                 = local.bucket_provisioning_required ? "${local.bucket_name_environment_id_prefix}${local.bucket_name_instance_id}${local.bucket_name_prefix_random_suffix}" : null
+
+  # Missing offset with an allowlist defaults to -1 (last hop on a direct Cloud Run URL).
+  # CLIENT_IP_X_FORWARDED_FOR_OFFSET is reserved and cannot be set via environment_variables.
+  # A later release will require an explicit offset when an allowlist is set.
+  client_ip_x_forwarded_for_offset = (
+    var.client_ip_x_forwarded_for_offset != null ? var.client_ip_x_forwarded_for_offset :
+    (var.allowed_data_access_ip_blocks != null ? -1 : null)
+  )
 }
 
 resource "random_string" "bucket_name_random_sequence" {
@@ -244,6 +252,8 @@ resource "google_cloudfunctions2_function" "function" {
         object = var.deployment_bundle_object_name
       }
     }
+
+    automatic_update_policy {}
   }
 
   service_config {
@@ -283,6 +293,7 @@ resource "google_cloudfunctions2_function" "function" {
       var.config_parameter_prefix == null ? {} : { PATH_TO_SHARED_CONFIG = var.config_parameter_prefix },
       var.config_parameter_prefix == null ? {} : { PATH_TO_INSTANCE_CONFIG = "${var.config_parameter_prefix}${replace(upper(var.instance_id), "-", "_")}_" },
       var.allowed_data_access_ip_blocks != null ? { ALLOWED_DATA_ACCESS_IP_BLOCKS = join(",", var.allowed_data_access_ip_blocks) } : {},
+      local.client_ip_x_forwarded_for_offset != null ? { CLIENT_IP_X_FORWARDED_FOR_OFFSET = tostring(local.client_ip_x_forwarded_for_offset) } : {},
       local.side_output_env_vars,
       var.enable_async_processing ? { ASYNC_OUTPUT_DESTINATION = "gs://${module.async_output[0].bucket_name}" } : {},
       var.remote_resource_bucket != null ? { REMOTE_RESOURCE_BUCKET = var.remote_resource_bucket } : {},
@@ -471,6 +482,18 @@ locals {
 
   test_script_filename = "test-${trimprefix(var.instance_id, var.environment_id_prefix)}.sh"
   default_header_flags = length(local.example_api_get_requests_for_script) > 0 ? local.example_api_get_requests_for_script[0].header_flags : ""
+  # Keep content on a local so outputs/other files never interpolate local_file.test_script
+  # (that dependency causes a content replace to delete the file just written).
+  test_script = templatefile("${path.module}/test_script.tftpl", {
+    proxy_endpoint_url        = local.proxy_endpoint_url,
+    function_name             = var.instance_id,
+    impersonation_param       = local.impersonation_param,
+    command_cli_call          = local.command_cli_call,
+    default_header_flags      = local.default_header_flags,
+    example_api_get_requests  = local.example_api_get_requests_for_script,
+    example_api_post_requests = local.example_api_post_requests_for_script,
+    enable_async_processing   = var.enable_async_processing
+  })
 
   # Generate test calls from all example requests
   command_test_calls = [for request in local.all_example_api_requests :
@@ -488,7 +511,7 @@ Review the deployed Cloud function in GCP console:
 [Function in GCP Console](https://console.cloud.google.com/functions/details/${google_cloudfunctions2_function.function.location}/${google_cloudfunctions2_function.function.name}?project=${google_cloudfunctions2_function.function.project})
 
 We provide some Node.js scripts to easily validate the deployment. To be able
-to run the test commands below, you need Node.js (>=20) and npm (v >=8)
+to run the test commands below, you need Node.js (>=22) and npm (v >=10)
 installed. Then, ensure all dependencies are installed by running:
 
 ```shell
@@ -544,27 +567,26 @@ Contact support@worklytics.co for assistance modifying the rules as needed.
 EOT
 }
 
+# DEPRECATED: this local_file test script is deprecated and will be removed in 0.8.
+# Example todos.tf writes the same file from the test_script_files output.
 resource "local_file" "test_script" {
   count = var.todos_as_local_files ? 1 : 0
 
   filename        = local.test_script_filename
   file_permission = "755"
-  content = templatefile("${path.module}/test_script.tftpl", {
-    proxy_endpoint_url        = local.proxy_endpoint_url,
-    function_name             = var.instance_id,
-    impersonation_param       = local.impersonation_param,
-    command_cli_call          = local.command_cli_call,
-    default_header_flags      = local.default_header_flags,
-    example_api_get_requests  = local.example_api_get_requests_for_script,
-    example_api_post_requests = local.example_api_post_requests_for_script,
-    enable_async_processing   = var.enable_async_processing
-  })
+  content         = local.test_script
 }
 
+locals {
+  todo_filename = "TODO ${var.todo_step} - test ${google_cloudfunctions2_function.function.name}.md"
+}
+
+# DEPRECATED: this local_file TODO is deprecated and will be removed in 0.8.
+# Write the same file with ./generate-todos.sh, which reads it from terraform output.
 resource "local_file" "review" {
   count = var.todos_as_local_files ? 1 : 0
 
-  filename = "TODO ${var.todo_step} - test ${google_cloudfunctions2_function.function.name}.md"
+  filename = local.todo_filename
   content  = local.todo_content
 }
 
@@ -606,7 +628,19 @@ output "test_script_filename" {
 }
 
 output "test_script" {
-  value = try(local_file.test_script[0].filename, null)
+  # Do not interpolate local_file.test_script (content replace then deletes the file).
+  value = var.todos_as_local_files ? local.test_script_filename : null
+}
+
+output "test_script_content" {
+  value = local.test_script
+}
+
+output "test_script_files" {
+  description = "Test script filename => content. Independent of the local_file resource, so a root module can write the file when todos_as_local_files is false."
+  value = {
+    (local.test_script_filename) = local.test_script
+  }
 }
 
 output "async_output_bucket_id" {
@@ -631,6 +665,13 @@ output "async_output_bucket_name" {
 
 output "todo" {
   value = local.todo_content
+}
+
+output "todo_files" {
+  description = "TODO markdown files (filename => content) for ./generate-todos.sh. The local_file copy is deprecated and will be removed in 0.8."
+  value = {
+    (local.todo_filename) = local.todo_content
+  }
 }
 
 output "next_todo_step" {

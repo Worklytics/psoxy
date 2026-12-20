@@ -220,6 +220,7 @@ locals {
     ALLOW_ORIGINS      = "*" # TODO make configurable
     # AUTH_ISSUER                  = ""  # TODO: URL to collector itself, to be used to produce OpenID Connect Discovery Document
     REQUIRE_AUTHORIZATION_HEADER     = "true"
+    COLLECTION_ENABLED               = "true" # GCP authorizes inside the function, so collection stays on.
     WEBHOOK_OUTPUT                   = "https://pubsub.googleapis.com/${google_pubsub_topic.webhook_topic.id}"
     BATCH_MERGE_SUBSCRIPTION         = google_pubsub_subscription.webhook_subscription.id
     BATCH_SIZE                       = local.batch_size
@@ -322,6 +323,8 @@ resource "google_cloudfunctions2_function" "function" {
         object = var.deployment_bundle_object_name
       }
     }
+
+    automatic_update_policy {}
   }
 
   service_config {
@@ -356,6 +359,10 @@ resource "google_cloudfunctions2_function" "function" {
         PATH_TO_INSTANCE_CONFIG = local.path_to_instance_config_parameters
       },
       var.allowed_webhook_ip_blocks != null ? { ALLOWED_WEBHOOK_IP_BLOCKS = join(",", var.allowed_webhook_ip_blocks) } : {},
+      # Reserved. Null with an allowlist is -1. Not taken from environment_variables.
+      var.client_ip_x_forwarded_for_offset != null || var.allowed_webhook_ip_blocks != null ? {
+        CLIENT_IP_X_FORWARDED_FOR_OFFSET = tostring(var.client_ip_x_forwarded_for_offset != null ? var.client_ip_x_forwarded_for_offset : -1)
+      } : {},
       local.side_output_env_vars,
       var.remote_resource_bucket != null ? { REMOTE_RESOURCE_BUCKET = var.remote_resource_bucket } : {},
       var.remote_resource_instance_path != null ? { INSTANCE_RESOURCE_PATH = var.remote_resource_instance_path } : {},
@@ -474,6 +481,17 @@ locals {
   signing_key_id       = var.provision_auth_key == null ? null : google_kms_crypto_key.webhook_auth_key[0].id
   command_test_logs    = "node ${var.path_to_repo_root}tools/psoxy-test/cli-logs.js -p \"${google_cloudfunctions2_function.function.project}\" -f \"${google_cloudfunctions2_function.function.name}\""
   test_script_filename = "test-${trimprefix(var.instance_id, var.environment_id_prefix)}.sh"
+  test_script = templatefile("${path.module}/test_script.tftpl", {
+    collector_endpoint_url = local.proxy_endpoint_url,
+    function_name          = var.instance_id,
+    command_cli_call       = local.command_cli_call,
+    signing_key_id         = local.signing_key_id,
+    example_payload        = coalesce(var.example_payload, "{\"test\": \"data\"}")
+    example_identity       = var.example_identity
+    collection_path        = "/"
+    scheduler_job_name     = google_cloud_scheduler_job.trigger_batch_processing.id
+    bucket_name            = module.sanitized_webhook_output.bucket_name
+  })
 }
 
 locals {
@@ -485,7 +503,7 @@ Review the deployed Cloud function in GCP console:
 [Function in GCP Console](https://console.cloud.google.com/functions/details/${google_cloudfunctions2_function.function.location}/${google_cloudfunctions2_function.function.name}?project=${google_cloudfunctions2_function.function.project})
 
 We provide some Node.js scripts to easily validate the deployment. To be able
-to run the test commands below, you need Node.js (>=20) and npm (v >=8)
+to run the test commands below, you need Node.js (>=22) and npm (v >=10)
 installed. Then, ensure all dependencies are installed by running:
 
 ```shell
@@ -504,7 +522,9 @@ Then, based on your configuration, these are some example test calls you can try
 ```shell
 ${local.command_cli_call} --method POST \
  -u ${local.proxy_endpoint_url} \
+%{if local.signing_key_id != null~}
  --signing-key "gcp-kms:${local.signing_key_id}" \
+%{endif~}
  --identity-issuer ${local.proxy_endpoint_url} \
  --identity-subject '${var.example_identity}' \
  --body '${coalesce(var.example_payload, "{\"test\": \"body\"}")}' 
@@ -532,28 +552,26 @@ Contact support@worklytics.co for assistance modifying the rules as needed.
 EOT
 }
 
+# DEPRECATED: this local_file test script is deprecated and will be removed in 0.8.
+# Example todos.tf writes the same file from the test_script_files output.
 resource "local_file" "test_script" {
   count = var.todos_as_local_files ? 1 : 0
 
   filename        = local.test_script_filename
   file_permission = "755"
-  content = templatefile("${path.module}/test_script.tftpl", {
-    collector_endpoint_url = local.proxy_endpoint_url,
-    function_name          = var.instance_id,
-    command_cli_call       = local.command_cli_call,
-    signing_key_id         = local.signing_key_id,
-    example_payload        = coalesce(var.example_payload, "{\"test\": \"data\"}")
-    example_identity       = var.example_identity
-    collection_path        = "/"
-    scheduler_job_name     = google_cloud_scheduler_job.trigger_batch_processing.id
-    bucket_name            = module.sanitized_webhook_output.bucket_name
-  })
+  content         = local.test_script
 }
 
+locals {
+  todo_filename = "TODO ${var.todo_step} - test ${google_cloudfunctions2_function.function.name}.md"
+}
+
+# DEPRECATED: this local_file TODO is deprecated and will be removed in 0.8.
+# Write the same file with ./generate-todos.sh, which reads it from terraform output.
 resource "local_file" "test_todo" {
   count = var.todos_as_local_files ? 1 : 0
 
-  filename = "TODO ${var.todo_step} - test ${google_cloudfunctions2_function.function.name}.md"
+  filename = local.todo_filename
   content  = local.todo_content
 }
 
@@ -583,7 +601,15 @@ output "test_script_filename" {
 }
 
 output "test_script" {
-  value = try(local_file.test_script[0].filename, null)
+  # Do not interpolate local_file.test_script (content replace then deletes the file).
+  value = var.todos_as_local_files ? local.test_script_filename : null
+}
+
+output "test_script_files" {
+  description = "Test script filename => content. Independent of the local_file resource, so a root module can write the file when todos_as_local_files is false."
+  value = {
+    (local.test_script_filename) = local.test_script
+  }
 }
 
 output "output_sanitized_bucket_id" {
@@ -608,7 +634,7 @@ output "provisioned_auth_key_pairs" {
 }
 
 output "test_examples" {
-  value = try(var.example_payload, null) != null ? [{
+  value = (try(var.example_payload, null) != null || length(local.auth_key_ids_sorted) > 0 || try(var.example_identity, null) != null) ? [{
     content_base64 = try(var.example_payload, null) != null ? base64encode(var.example_payload) : null
     signing_key_id = length(local.auth_key_ids_sorted) > 0 ? "gcp-kms:${element(local.auth_key_ids_sorted, 0)}" : null
     identity       = try(var.example_identity, null)
@@ -616,6 +642,18 @@ output "test_examples" {
   description = "Array of test examples with base64-encoded content, signing key, and identity"
 }
 
+output "batch_scheduler_job_id" {
+  description = "Cloud Scheduler job ID used to trigger webhook batch processing (for test scripts)."
+  value       = google_cloud_scheduler_job.trigger_batch_processing.id
+}
+
 output "todo" {
   value = local.todo_content
+}
+
+output "todo_files" {
+  description = "TODO markdown files (filename => content) for ./generate-todos.sh. The local_file copy is deprecated and will be removed in 0.8."
+  value = {
+    (local.todo_filename) = local.todo_content
+  }
 }

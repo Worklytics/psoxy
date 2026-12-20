@@ -100,6 +100,7 @@ resource "aws_lambda_function" "instance" {
       var.remote_resource_bucket != null ? { REMOTE_RESOURCE_BUCKET = var.remote_resource_bucket } : {},
       var.remote_resource_bucket != null && var.remote_resource_instance_path != null ? { INSTANCE_RESOURCE_PATH = var.remote_resource_instance_path } : {},
       var.remote_resource_bucket != null && var.remote_resource_shared_path != null ? { SHARED_RESOURCE_PATH = var.remote_resource_shared_path } : {},
+      var.enable_bedrock ? { GEN_METADATA_BACKEND = "bedrock" } : {},
     )
   }
 
@@ -328,20 +329,45 @@ locals {
     Resource = var.aws_kms_public_keys
   }] : []
 
-  policy_statements = concat(
-    local.global_ssm_param_statements,
-    local.global_secretsmanager_statements,
-    local.local_ssm_param_statements,
-    local.local_secrets_manager_statements,
-    local.key_statements,
-    local.sqs_consume_statements,
-    local.sqs_send_statements,
-    local.s3_write_statements,
-    local.remote_resource_bucket_statements,
-    local.aws_kms_public_key_statements,
-    flatten(values(module.side_output_iam_statements)[*].iam_statements),
-    var.lambda_role_iam_statements,
-  )
+  bedrock_invoke_statements = var.enable_bedrock ? [{
+    Sid    = "InvokeBedrockForGenMetadata"
+    Effect = "Allow"
+    Action = [
+      "bedrock:InvokeModel",
+      "bedrock:Converse",
+      "bedrock:InvokeModelWithResponseStream",
+      "bedrock:ConverseStream",
+    ]
+    Resource = [
+      "arn:aws:bedrock:*::foundation-model/*",
+      "arn:aws:bedrock:*:*:inference-profile/*",
+    ]
+  }] : []
+
+  # Action/Resource tuple lengths differ across groups (for example S3 Resource
+  # has two ARNs, SSM has one). Terraform 1.14 concat() panics on that.
+  policy_statements = flatten([
+    for statements in [
+      local.global_ssm_param_statements,
+      local.global_secretsmanager_statements,
+      local.local_ssm_param_statements,
+      local.local_secrets_manager_statements,
+      local.key_statements,
+      local.sqs_consume_statements,
+      local.sqs_send_statements,
+      local.s3_write_statements,
+      local.remote_resource_bucket_statements,
+      local.aws_kms_public_key_statements,
+      local.bedrock_invoke_statements,
+      flatten(values(module.side_output_iam_statements)[*].iam_statements),
+      var.lambda_role_iam_statements,
+      ] : [
+      for stmt in statements : merge(stmt, {
+        Action   = tolist(stmt.Action)
+        Resource = tolist(stmt.Resource)
+      })
+    ]
+  ])
 }
 
 # what the lambda function needs to operate (fulfill its use-case)

@@ -2,7 +2,7 @@
   "organization_id": "org_xyz",
   "data": [
     {
-      "actor": { "type": "user_actor", "user_id": "user_abc123", "email": "alice@example.com", "deleted": false },
+      "actor": { "type": "user_actor", "user_id": "user_abc123", "email_address": "alice@example.com", "deleted": false },
       "product": null,
       "model": null,
       "context_window": null,
@@ -16,12 +16,13 @@
       "requests": 47
     },
     {
-      "actor": { "type": "user_actor", "user_id": "user_def456", "email": "bob@example.com", "deleted": false },
+      "actor": { "type": "user_actor", "user_id": "user_def456", "email_address": "bob@example.com", "deleted": false },
       "product": null,
       "model": null,
       "context_window": null,
       "inference_geo": null,
       "speed": null,
+      "starting_at": "2026-06-01T20:00:00Z",
       "currency": "USD",
       "amount": "82.30",
       "list_amount": "97.50",
