@@ -273,10 +273,12 @@ endpoints:
     jsonPaths:
     - "$..sessionId"
     - "$..attachments[*].attachmentId"
+    includeEncrypted: true
   - !<tokenize>
     jsonPaths:
     - "$.['@odata.nextLink', '@odata.prevLink', 'sessions@odata.nextLink']"
     regex: "^https://graph.microsoft.com/beta/copilot/users/([a-zA-Z0-9_-]+)/.*$"
+    includeEncrypted: true
   - !<redact>
     jsonPaths:
     - "$..body.content"

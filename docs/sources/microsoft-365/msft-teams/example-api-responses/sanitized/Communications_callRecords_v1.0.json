@@ -20,8 +20,7 @@
         "identity":{
           "user":{
             "id":"821809f5-0000-0000-0000-3b5136c0e777",
-            "tenantId":"dc368399-474c-4d40-900c-6265431fd81f",
-            "userPrincipalName":"t~DMenrVJ4oR_ItE9uwpbzQg8a03d451YKiTL-RvgvtFQ@contoso.com"
+            "tenantId":"dc368399-474c-4d40-900c-6265431fd81f"
           }
         }
       },
@@ -30,8 +29,7 @@
           "identity":{
             "user":{
               "id":"821809f5-0000-0000-0000-3b5136c0e777",
-              "tenantId":"dc368399-474c-4d40-900c-6265431fd81f",
-              "userPrincipalName":"t~DMenrVJ4oR_ItE9uwpbzQg8a03d451YKiTL-RvgvtFQ@contoso.com"
+              "tenantId":"dc368399-474c-4d40-900c-6265431fd81f"
             }
           }
         }

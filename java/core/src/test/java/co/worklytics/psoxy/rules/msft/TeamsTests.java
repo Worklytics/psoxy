@@ -337,6 +337,9 @@ public class TeamsTests extends JavaRulesTestBaseCase {
         assertRedacted(sanitized,
                 "Abbie Wilkins",
                 "Owen Franklin",
+                // identity.user.userPrincipalName isn't in the response schema, so it's dropped
+                "AbbieW@contoso.com",
+                "OwenF@contoso.com",
 
                 "machineName_",
                 "Default input device",

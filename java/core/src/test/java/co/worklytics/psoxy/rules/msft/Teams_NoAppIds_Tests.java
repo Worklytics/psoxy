@@ -219,6 +219,8 @@ public class Teams_NoAppIds_Tests extends JavaRulesTestBaseCase {
         String sanitized = sanitize(endpoint, jsonResponse);
         assertPseudonymized(sanitized, "821809f5-0000-0000-0000-3b5136c0e777", "f69e2c00-0000-0000-0000-185e5f5f5d8a");
         assertRedacted(sanitized,
+                // identity.user.userPrincipalName isn't in the response schema, so it's dropped
+                "AbbieW@contoso.com", "OwenF@contoso.com",
                 "@odata.context", "https://graph.microsoft.com/v1.0/$metadata#communications/callRecords(sessions(segments()))/$entity",
                 "@odata.type", "#microsoft.graph.callRecords.participantEndpoint",
                 "#microsoft.graph.callRecords.clientUserAgent",

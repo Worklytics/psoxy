@@ -21,18 +21,17 @@
         "identity":{
           "user":{
             "id":"t~_NMipkQ9Oebtrm7A33WQtT_wp1HCdXFRkhibMxTZGpU",
-            "tenantId":"dc368399-474c-4d40-900c-6265431fd81f",
-            "userPrincipalName":"t~DMenrVJ4oR_ItE9uwpbzQg8a03d451YKiTL-RvgvtFQ@contoso.com"
+            "tenantId":"dc368399-474c-4d40-900c-6265431fd81f"
           }
         }
       },
       "participants_v2":[
         {
+          "id":"t~_NMipkQ9Oebtrm7A33WQtT_wp1HCdXFRkhibMxTZGpU",
           "identity":{
             "user":{
               "id":"t~_NMipkQ9Oebtrm7A33WQtT_wp1HCdXFRkhibMxTZGpU",
-              "tenantId":"dc368399-474c-4d40-900c-6265431fd81f",
-              "userPrincipalName":"t~DMenrVJ4oR_ItE9uwpbzQg8a03d451YKiTL-RvgvtFQ@contoso.com"
+              "tenantId":"dc368399-474c-4d40-900c-6265431fd81f"
             }
           }
         }

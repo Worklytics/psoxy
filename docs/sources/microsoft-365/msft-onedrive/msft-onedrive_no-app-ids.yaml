@@ -199,6 +199,7 @@ endpoints:
     jsonPaths:
     - "$.['@odata.nextLink']"
     regex: "^https://graph.microsoft.com/v1.0/users/([a-zA-Z0-9_-]+)/.*$"
+    includeEncrypted: true
   pathParameterSchemas:
     userId:
       anyOf:
