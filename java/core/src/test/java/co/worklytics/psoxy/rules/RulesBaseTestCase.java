@@ -332,6 +332,11 @@ abstract public class RulesBaseTestCase {
         public Boolean getIncludeReversible() {
             return true;
         }
+
+        @Override
+        public Boolean getIncludeEncrypted() {
+            return false;
+        }
     };
 
     protected void assertPseudonymized(String content, Collection<String> shouldBePseudonymized) {

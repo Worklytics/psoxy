@@ -105,7 +105,7 @@ public class Calendar_NoAppIds_Tests extends EntraIDTests {
 
         assertUrlAllowed(endpoint);
         assertUrlWithQueryParamsAllowed(endpoint);
-        assertUrlWithSubResourcesBlocked(endpoint);
+        assertUrlWithSubResourcesBlocked(endpoint.split("\\?")[0]);
 
         String jsonResponse = asJson("CalendarView_" + "v1.0" + ".json");
 

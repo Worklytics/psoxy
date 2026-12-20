@@ -121,7 +121,7 @@ public class CalendarTests extends EntraIDTests {
 
         assertUrlAllowed(endpoint);
         assertUrlWithQueryParamsAllowed(endpoint);
-        assertUrlWithSubResourcesBlocked(endpoint);
+        assertUrlWithSubResourcesBlocked(endpoint.split("\\?")[0]);
 
         String jsonResponse = asJson("CalendarView_" + apiVersion + ".json");
 

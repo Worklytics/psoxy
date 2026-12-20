@@ -1,673 +1,660 @@
 ---
 endpoints:
-  - pathTemplate: "/v1.0/communications/callRecords/getDirectRoutingCalls(fromDateTime={startDate},toDateTime={endDate})"
-    allowedQueryParams:
-      - "$skip"
-    transforms:
-      - !<pseudonymize>
-        jsonPaths:
-          - "$..user.id"
-          - "$..userId"
-        encoding: "URL_SAFE_TOKEN"
-    responseSchema:
-      type: "object"
-      properties:
-        '@microsoft.graph.hasMoreData':
-          type: "boolean"
-        '@odata.deltaLink':
+- pathTemplate: "/v1.0/chats/{chatId}/messages"
+  augments:
+  - !<textDigest>
+    jsonPaths:
+    - "$..body.content"
+  transforms:
+  - !<pseudonymize>
+    jsonPaths:
+    - "$..emailAddress"
+    - "$..email"
+  - !<pseudonymize>
+    jsonPaths:
+    - "$..user.id"
+    - "$..userId"
+  - !<pseudonymize>
+    jsonPaths:
+    - "$..chatId"
+    includeEncrypted: true
+  - !<pseudonymizeRegexMatches>
+    jsonPaths:
+    - "$.['@odata.nextLink', '@odata.prevLink', 'sessions@odata.nextLink']"
+    includeEncrypted: true
+    regex: "^https://graph.microsoft.com/v1.0/chats/(.*)/messages(\\?.*).*$"
+  - !<redact>
+    jsonPaths:
+    - "$..body.content"
+  responseSchema:
+    type: "object"
+    properties:
+      '@microsoft.graph.hasMoreData':
+        type: "boolean"
+      '@odata.deltaLink':
+        type: "string"
+      '@odata.nextLink':
+        type: "string"
+      value:
+        type: "array"
+        items:
+          $ref: "#/definitions/ChatMessage"
+- pathTemplate: "/v1.0/communications/callRecords"
+  allowedQueryParams:
+  - "$select"
+  - "$expand"
+  - "$filter"
+  transforms:
+  - !<pseudonymize>
+    jsonPaths:
+    - "$..user.id"
+    - "$..userId"
+    - "$..guest.id"
+    - "$..phone.id"
+    - "$..organizer_v2.id"
+    - "$..participants_v2[*].id"
+  responseSchema:
+    type: "object"
+    properties:
+      '@microsoft.graph.hasMoreData':
+        type: "boolean"
+      '@odata.deltaLink':
+        type: "string"
+      '@odata.nextLink':
+        type: "string"
+      value:
+        type: "array"
+        items:
+          $ref: "#/definitions/CallRecord"
+- pathTemplate: "/v1.0/communications/callRecords/getDirectRoutingCalls(fromDateTime={startDate},toDateTime={endDate})"
+  allowedQueryParams:
+  - "$skip"
+  transforms:
+  - !<pseudonymize>
+    jsonPaths:
+    - "$..user.id"
+    - "$..userId"
+  responseSchema:
+    type: "object"
+    properties:
+      '@microsoft.graph.hasMoreData':
+        type: "boolean"
+      '@odata.deltaLink':
+        type: "string"
+      '@odata.nextLink':
+        type: "string"
+      value:
+        type: "array"
+        items:
+          $ref: "#/definitions/DirectRoutingCall"
+- pathTemplate: "/v1.0/communications/callRecords/getPstnCalls(fromDateTime={startDate},toDateTime={endDate})"
+  allowedQueryParams:
+  - "$skip"
+  transforms:
+  - !<pseudonymize>
+    jsonPaths:
+    - "$..user.id"
+    - "$..userId"
+  - !<pseudonymize>
+    jsonPaths:
+    - "$..callId"
+    includeEncrypted: true
+  responseSchema:
+    type: "object"
+    properties:
+      '@microsoft.graph.hasMoreData':
+        type: "boolean"
+      '@odata.deltaLink':
+        type: "string"
+      '@odata.nextLink':
+        type: "string"
+      value:
+        type: "array"
+        items:
+          $ref: "#/definitions/PSTNCall"
+- pathTemplate: "/v1.0/communications/callRecords/{callId}"
+  allowedQueryParams:
+  - "$select"
+  - "$expand"
+  - "$filter"
+  transforms:
+  - !<pseudonymize>
+    jsonPaths:
+    - "$..user.id"
+    - "$..userId"
+    - "$..guest.id"
+    - "$..phone.id"
+    - "$..organizer_v2.id"
+    - "$..participants_v2[*].id"
+  pathParameterSchemas:
+    callId:
+      pattern: "^[({]?[a-fA-F0-9]{8}[-]?([a-fA-F0-9]{4}[-]?){3}[a-fA-F0-9]{12}[})]?$"
+  responseSchema:
+    type: "object"
+    properties:
+      endDateTime:
+        type: "string"
+        format: "date-time"
+      id:
+        type: "string"
+      joinWebUrl:
+        type: "string"
+      lastModifiedDateTime:
+        type: "string"
+        format: "date-time"
+      modalities:
+        type: "array"
+        items:
           type: "string"
-        '@odata.nextLink':
-          type: "string"
-        value:
-          type: "array"
-          items:
-            $ref: "#/definitions/DirectRoutingCall"
-  - pathTemplate: "/v1.0/communications/callRecords/getPstnCalls(fromDateTime={startDate},toDateTime={endDate})"
-    allowedQueryParams:
-      - "$skip"
-    transforms:
-      - !<pseudonymize>
-        jsonPaths:
-          - "$..user.id"
-          - "$..userId"
-        encoding: "URL_SAFE_TOKEN"
-      - !<tokenize>
-        jsonPaths:
-          - "$..callId"
-    responseSchema:
-      type: "object"
-      properties:
-        '@microsoft.graph.hasMoreData':
-          type: "boolean"
-        '@odata.deltaLink':
-          type: "string"
-        '@odata.nextLink':
-          type: "string"
-        value:
-          type: "array"
-          items:
-            $ref: "#/definitions/PSTNCall"
-  - pathTemplate: "/v1.0/communications/calls/{callId}"
-    allowedQueryParams:
-      - "$select"
-      - "$top"
-      - "$expand"
-    transforms:
-      - !<pseudonymize>
-        jsonPaths:
-          - "$..user.id"
-          - "$..userId"
-        encoding: "URL_SAFE_TOKEN"
-    responseSchema:
-      type: "object"
-      properties:
-        callChainId:
-          type: "string"
-        chatInfo:
-          $ref: "#/definitions/ChatInfo"
-        direction:
-          type: "string"
-        id:
-          type: "string"
-        mediaState:
-          type: "string"
-        meetingInfo:
-          $ref: "#/definitions/MeetingInfo"
-        myParticipantId:
-          type: "string"
-        requestModalities:
-          type: "array"
-          items:
-            type: "string"
-        source:
-          $ref: "#/definitions/ParticipantInfo"
-        state:
-          type: "string"
-        targets:
-          type: "array"
-          items:
-            $ref: "#/definitions/ParticipantInfo"
-  - pathTemplate: "/v1.0/teams"
-    allowedQueryParams:
-      - "$select"
-      - "$top"
-      - "$skiptoken"
-      - "$filter"
-      - "$count"
-    transforms:
-      - !<pseudonymize>
-        jsonPaths:
-          - "$..user.id"
-          - "$..userId"
-        encoding: "URL_SAFE_TOKEN"
-    responseSchema:
-      type: "object"
-      properties:
-        '@microsoft.graph.hasMoreData':
-          type: "boolean"
-        '@odata.deltaLink':
-          type: "string"
-        '@odata.nextLink':
-          type: "string"
-        value:
-          type: "array"
-          items:
-            $ref: "#/definitions/Team"
-  - pathTemplate: "/v1.0/teams/{teamId}/allChannels"
-    allowedQueryParams:
-      - "$select"
-      - "$filter"
-    transforms:
-      - !<pseudonymize>
-        jsonPaths:
-          - "$..user.id"
-          - "$..userId"
-        encoding: "URL_SAFE_TOKEN"
-    responseSchema:
-      type: "object"
-      properties:
-        '@microsoft.graph.hasMoreData':
-          type: "boolean"
-        '@odata.deltaLink':
-          type: "string"
-        '@odata.nextLink':
-          type: "string"
-        value:
-          type: "array"
-          items:
-            $ref: "#/definitions/Channel"
-  - pathTemplate: "/v1.0/teams/{teamId}/channels/{channelId}/messages"
-    allowedQueryParams:
-      - "$select"
-      - "$top"
-      - "$skiptoken"
-      - "$expand"
-    augments:
-      - !<textDigest>
-        jsonPaths:
-          - "$..body.content"
-    transforms:
-      - !<pseudonymize>
-        jsonPaths:
-          - "$..user.id"
-          - "$..userId"
-        encoding: "URL_SAFE_TOKEN"
-      - !<redact>
-        jsonPaths:
-          - "$..body.content"
-    responseSchema:
-      type: "object"
-      properties:
-        '@microsoft.graph.hasMoreData':
-          type: "boolean"
-        '@odata.deltaLink':
-          type: "string"
-        '@odata.nextLink':
-          type: "string"
-        value:
-          type: "array"
-          items:
-            $ref: "#/definitions/ChatMessage"
-  - pathTemplate: "/v1.0/teams/{teamId}/channels/{channelId}/messages/delta"
-    allowedQueryParams:
-      - "$select"
-      - "$top"
-      - "$skiptoken"
-      - "$expand"
-      - "$deltatoken"
-      - "$filter"
-    augments:
-      - !<textDigest>
-        jsonPaths:
-          - "$..body.content"
-    transforms:
-      - !<pseudonymize>
-        jsonPaths:
-          - "$..user.id"
-          - "$..userId"
-        encoding: "URL_SAFE_TOKEN"
-      - !<redact>
-        jsonPaths:
-          - "$..body.content"
-    responseSchema:
-      type: "object"
-      properties:
-        '@microsoft.graph.hasMoreData':
-          type: "boolean"
-        '@odata.deltaLink':
-          type: "string"
-        '@odata.nextLink':
-          type: "string"
-        value:
-          type: "array"
-          items:
-            $ref: "#/definitions/ChatMessage"
-  - pathRegex: "^/v1.0/chats/(/p~[a-zA-Z0-9_-]+?)?[^/]*/messages(\\?.*)?"
-    augments:
-      - !<textDigest>
-        jsonPaths:
-          - "$..body.content"
-    transforms:
-      - !<pseudonymize>
-        jsonPaths:
-          - "$..emailAddress"
-        encoding: "URL_SAFE_TOKEN"
-      - !<pseudonymize>
-        jsonPaths:
-          - "$..user.id"
-          - "$..userId"
-        encoding: "URL_SAFE_TOKEN"
-      - !<tokenize>
-        jsonPaths:
-          - "$..chatId"
-      - !<tokenize>
-        jsonPaths:
-          - "$.['@odata.nextLink', '@odata.prevLink', 'sessions@odata.nextLink']"
-        regex: "^https://graph.microsoft.com/v1.0/chats/(.*)/messages(\\?.*).*$"
-      - !<redact>
-        jsonPaths:
-          - "$..body.content"
-    responseSchema:
-      type: "object"
-      properties:
-        '@microsoft.graph.hasMoreData':
-          type: "boolean"
-        '@odata.deltaLink':
-          type: "string"
-        '@odata.nextLink':
-          type: "string"
-        value:
-          type: "array"
-          items:
-            $ref: "#/definitions/ChatMessage"
-  - pathRegex: "^/v1.0/communications/callRecords(\\?.*)?$"
-    allowedQueryParams:
-      - "$select"
-      - "$expand"
-      - "$filter"
-    transforms:
-      - !<pseudonymize>
-        jsonPaths:
-          - "$..user.id"
-          - "$..userId"
-          - "$..guest.id"
-          - "$..phone.id"
-          - "$..organizer_v2.id"
-          - "$..participants_v2[*].id"
-        encoding: "URL_SAFE_TOKEN"
-    responseSchema:
-      type: "object"
-      properties:
-        '@microsoft.graph.hasMoreData':
-          type: "boolean"
-        '@odata.deltaLink':
-          type: "string"
-        '@odata.nextLink':
-          type: "string"
-        value:
-          type: "array"
-          items:
-            $ref: "#/definitions/CallRecord"
-  - pathRegex: "^/v1.0/communications/callRecords/[({]?[a-fA-F0-9]{8}[-]?([a-fA-F0-9]{4}[-]?){3}[a-fA-F0-9]{12}[})]?(\\\
-    ?.*)?$"
-    allowedQueryParams:
-      - "$select"
-      - "$expand"
-      - "$filter"
-    transforms:
-      - !<pseudonymize>
-        jsonPaths:
-          - "$..user.id"
-          - "$..userId"
-          - "$..guest.id"
-          - "$..phone.id"
-          - "$..organizer_v2.id"
-          - "$..participants_v2[*].id"
-        encoding: "URL_SAFE_TOKEN"
-    responseSchema:
-      type: "object"
-      properties:
-        endDateTime:
-          type: "string"
-          format: "date-time"
-        id:
-          type: "string"
-        joinWebUrl:
-          type: "string"
-        lastModifiedDateTime:
-          type: "string"
-          format: "date-time"
-        modalities:
-          type: "array"
-          items:
-            type: "string"
-        organizer:
+      organizer:
+        $ref: "#/definitions/IdentitySet"
+      organizer_v2:
+        $ref: "#/definitions/Organizer"
+      participants:
+        type: "array"
+        items:
           $ref: "#/definitions/IdentitySet"
-        organizer_v2:
-          $ref: "#/definitions/Organizer"
-        participants:
-          type: "array"
-          items:
-            $ref: "#/definitions/IdentitySet"
-        participants_v2:
-          type: "array"
-          items:
-            $ref: "#/definitions/Participant"
-        sessions:
-          type: "array"
-          items:
-            $ref: "#/definitions/Session"
-        startDateTime:
+      participants_v2:
+        type: "array"
+        items:
+          $ref: "#/definitions/Participant"
+      sessions:
+        type: "array"
+        items:
+          $ref: "#/definitions/Session"
+      startDateTime:
+        type: "string"
+        format: "date-time"
+      type:
+        type: "string"
+      version:
+        type: "integer"
+- pathTemplate: "/v1.0/communications/calls/{callId}"
+  allowedQueryParams:
+  - "$select"
+  - "$top"
+  - "$expand"
+  transforms:
+  - !<pseudonymize>
+    jsonPaths:
+    - "$..user.id"
+    - "$..userId"
+  responseSchema:
+    type: "object"
+    properties:
+      callChainId:
+        type: "string"
+      chatInfo:
+        $ref: "#/definitions/ChatInfo"
+      direction:
+        type: "string"
+      id:
+        type: "string"
+      mediaState:
+        type: "string"
+      meetingInfo:
+        $ref: "#/definitions/MeetingInfo"
+      myParticipantId:
+        type: "string"
+      requestModalities:
+        type: "array"
+        items:
           type: "string"
-          format: "date-time"
-        type:
+      source:
+        $ref: "#/definitions/ParticipantInfo"
+      state:
+        type: "string"
+      targets:
+        type: "array"
+        items:
+          $ref: "#/definitions/ParticipantInfo"
+- pathTemplate: "/v1.0/teams"
+  allowedQueryParams:
+  - "$select"
+  - "$top"
+  - "$skiptoken"
+  - "$filter"
+  - "$count"
+  transforms:
+  - !<pseudonymize>
+    jsonPaths:
+    - "$..user.id"
+    - "$..userId"
+  responseSchema:
+    type: "object"
+    properties:
+      '@microsoft.graph.hasMoreData':
+        type: "boolean"
+      '@odata.deltaLink':
+        type: "string"
+      '@odata.nextLink':
+        type: "string"
+      value:
+        type: "array"
+        items:
+          $ref: "#/definitions/Team"
+- pathTemplate: "/v1.0/teams/{teamId}/allChannels"
+  allowedQueryParams:
+  - "$select"
+  - "$filter"
+  transforms:
+  - !<pseudonymize>
+    jsonPaths:
+    - "$..user.id"
+    - "$..userId"
+  responseSchema:
+    type: "object"
+    properties:
+      '@microsoft.graph.hasMoreData':
+        type: "boolean"
+      '@odata.deltaLink':
+        type: "string"
+      '@odata.nextLink':
+        type: "string"
+      value:
+        type: "array"
+        items:
+          $ref: "#/definitions/Channel"
+- pathTemplate: "/v1.0/teams/{teamId}/channels/{channelId}/messages"
+  allowedQueryParams:
+  - "$select"
+  - "$top"
+  - "$skiptoken"
+  - "$expand"
+  augments:
+  - !<textDigest>
+    jsonPaths:
+    - "$..body.content"
+  transforms:
+  - !<pseudonymize>
+    jsonPaths:
+    - "$..user.id"
+    - "$..userId"
+  - !<redact>
+    jsonPaths:
+    - "$..body.content"
+  responseSchema:
+    type: "object"
+    properties:
+      '@microsoft.graph.hasMoreData':
+        type: "boolean"
+      '@odata.deltaLink':
+        type: "string"
+      '@odata.nextLink':
+        type: "string"
+      value:
+        type: "array"
+        items:
+          $ref: "#/definitions/ChatMessage"
+- pathTemplate: "/v1.0/teams/{teamId}/channels/{channelId}/messages/delta"
+  allowedQueryParams:
+  - "$select"
+  - "$top"
+  - "$skiptoken"
+  - "$expand"
+  - "$deltatoken"
+  - "$filter"
+  augments:
+  - !<textDigest>
+    jsonPaths:
+    - "$..body.content"
+  transforms:
+  - !<pseudonymize>
+    jsonPaths:
+    - "$..user.id"
+    - "$..userId"
+  - !<redact>
+    jsonPaths:
+    - "$..body.content"
+  responseSchema:
+    type: "object"
+    properties:
+      '@microsoft.graph.hasMoreData':
+        type: "boolean"
+      '@odata.deltaLink':
+        type: "string"
+      '@odata.nextLink':
+        type: "string"
+      value:
+        type: "array"
+        items:
+          $ref: "#/definitions/ChatMessage"
+- pathTemplate: "/v1.0/users"
+  allowedQueryParams:
+  - "$top"
+  - "$select"
+  - "$skiptoken"
+  - "$orderBy"
+  - "$count"
+  - "$filter"
+  allowedRequestHeaders:
+  - "ConsistencyLevel"
+  transforms:
+  - !<pseudonymize>
+    jsonPaths:
+    - "$..employeeId"
+    - "$..userPrincipalName"
+    - "$..imAddresses[*]"
+    - "$..mail"
+    - "$..otherMails[*]"
+    - "$..onPremisesSamAccountName"
+    - "$..onPremisesUserPrincipalName"
+    - "$..onPremisesDistinguishedName"
+    - "$..onPremisesImmutableId"
+    - "$..identities[*].issuerAssignedId"
+  - !<pseudonymize>
+    jsonPaths:
+    - "$..id"
+    includeEncrypted: true
+  - !<pseudonymizeRegexMatches>
+    jsonPaths:
+    - "$..proxyAddresses[*]"
+    regex: "(?i)^smtp:(.*)$"
+  - !<redact>
+    jsonPaths:
+    - "$..displayName"
+    - "$..aboutMe"
+    - "$..mySite"
+    - "$..preferredName"
+    - "$..givenName"
+    - "$..surname"
+    - "$..jobTitle"
+    - "$..mailNickname"
+    - "$..responsibilities"
+    - "$..skills"
+    - "$..faxNumber"
+    - "$..mobilePhone"
+    - "$..businessPhones[*]"
+    - "$..onPremisesExtensionAttributes"
+    - "$..onPremisesSecurityIdentifier"
+    - "$..securityIdentifier"
+  responseSchema:
+    type: "object"
+    properties:
+      '@microsoft.graph.hasMoreData':
+        type: "boolean"
+      '@odata.deltaLink':
+        type: "string"
+      '@odata.nextLink':
+        type: "string"
+      value:
+        type: "array"
+        items:
+          $ref: "#/definitions/TeamsGraphUser"
+- pathTemplate: "/v1.0/users/{userId}"
+  allowedQueryParams:
+  - "$select"
+  allowedRequestHeaders:
+  - "ConsistencyLevel"
+  transforms:
+  - !<pseudonymize>
+    jsonPaths:
+    - "$..employeeId"
+    - "$..userPrincipalName"
+    - "$..imAddresses[*]"
+    - "$..mail"
+    - "$..otherMails[*]"
+    - "$..onPremisesSamAccountName"
+    - "$..onPremisesUserPrincipalName"
+    - "$..onPremisesDistinguishedName"
+    - "$..onPremisesImmutableId"
+    - "$..identities[*].issuerAssignedId"
+  - !<pseudonymize>
+    jsonPaths:
+    - "$..id"
+    includeEncrypted: true
+  - !<pseudonymizeRegexMatches>
+    jsonPaths:
+    - "$..proxyAddresses[*]"
+    regex: "(?i)^smtp:(.*)$"
+  pathParameterSchemas:
+    userId:
+      pattern: "^p~[a-zA-Z0-9_-]+$"
+  responseSchema:
+    type: "object"
+    properties:
+      accountEnabled:
+        type: "boolean"
+      employeeId:
+        type: "string"
+      hireDate:
+        type: "string"
+        format: "date-time"
+      id:
+        type: "string"
+      isResourceAccount:
+        type: "boolean"
+      mail:
+        type: "string"
+      mailboxSettings:
+        $ref: "#/definitions/MailboxSettings"
+      otherMails:
+        type: "array"
+        items:
           type: "string"
-        version:
-          type: "integer"
-  - pathRegex: "^/v1.0/users(/p~[a-zA-Z0-9_-]+?)?[^/]*/chats(\\?.*)?"
-    allowedRequestHeaders:
-      - "ConsistencyLevel"
-    transforms:
-      - !<pseudonymize>
-        jsonPaths:
-          - "$..emailAddress"
-        encoding: "URL_SAFE_TOKEN"
-      - !<pseudonymize>
-        jsonPaths:
-          - "$..user.id"
-          - "$..userId"
-        encoding: "URL_SAFE_TOKEN"
-      - !<tokenize>
-        jsonPaths:
-          - "$..id"
-      - !<tokenize>
-        jsonPaths:
-          - "$.['@odata.nextLink', '@odata.prevLink', 'sessions@odata.nextLink']"
-        regex: "^https://graph.microsoft.com/v1.0/users/([a-zA-Z0-9_-]+)/.*$"
-      - !<redactExceptPhrases>
-        jsonPaths:
-          - "$..topic"
-        allowedPhrases:
-          - "Focus Time"
-          - "Focus"
-          - "No Meetings"
-          - "No Meeting"
-          - "no mtg"
-          - "Prep"
-          - "OOO"
-          - "Out of Office"
-          - "Out of the Office"
-          - "call"
-          - "brainstorm"
-          - "brainstorming"
-          - "brain storm"
-          - "check in"
-          - "check-in"
-          - "checkin"
-          - "coffee"
-          - "food"
-          - "happy hour"
-          - "lunch"
-          - "office hours"
-          - "onsite"
-          - "on-site"
-          - "social"
-          - "stand up"
-          - "stand-up"
-          - "standup"
-          - "team building"
-          - "teambuilding"
-          - "daily"
-          - "bi-weekly"
-          - "biweekly"
-          - "weekly"
-          - "monthly"
-          - "quarterly"
-          - "1:1"
-          - "1-on-1"
-          - "one-on-one"
-          - "all-hands"
-          - "all hands"
-          - "allhands"
-          - "team meeting"
-          - "decision making"
-          - "decision"
-          - "hand off"
-          - "hand-off"
-          - "handoff"
-          - "handover"
-          - "information sharing"
-          - "problem solving"
-          - "retro"
-          - "review"
-          - "sprint"
-    responseSchema:
-      type: "object"
-      properties:
-        '@microsoft.graph.hasMoreData':
-          type: "boolean"
-        '@odata.deltaLink':
+      proxyAddresses:
+        type: "array"
+        items:
           type: "string"
-        '@odata.nextLink':
-          type: "string"
-        value:
-          type: "array"
-          items:
-            $ref: "#/definitions/Chat"
-  - pathRegex: "^/v1.0/users(/p~[a-zA-Z0-9_-]+?)?[^/]*/onlineMeetings(\\?.*)?"
-    transforms:
-      - !<pseudonymize>
-        jsonPaths:
-          - "$..user.id"
-          - "$..userId"
-        encoding: "URL_SAFE_TOKEN"
-      - !<pseudonymize>
-        jsonPaths:
-          - "$..emailAddress"
-        encoding: "URL_SAFE_TOKEN"
-      - !<pseudonymize>
-        jsonPaths:
-          - "$..identity.id"
-        encoding: "URL_SAFE_TOKEN"
-      - !<tokenize>
-        jsonPaths:
-          - "$.['@odata.nextLink', '@odata.prevLink', 'sessions@odata.nextLink']"
-        regex: "^https://graph.microsoft.com/v1.0/users/([a-zA-Z0-9_-]+)/.*$"
-    responseSchema:
-      type: "object"
-      properties:
-        allowAttendeeToEnableCamera:
-          type: "boolean"
-        allowAttendeeToEnableMic:
-          type: "boolean"
-        allowMeetingChat:
-          type: "string"
-        allowParticipantsToChangeName:
-          type: "boolean"
-        allowTeamworkReactions:
-          type: "boolean"
-        allowedPresenters:
-          type: "string"
-        chatInfo:
-          $ref: "#/definitions/ChatInfo"
-        creationDateTime:
-          type: "string"
-          format: "date-time"
-        endDateTime:
-          type: "string"
-          format: "date-time"
-        id:
-          type: "string"
-        joinWebUrl:
-          type: "string"
-        lobbyBypassSettings:
-          $ref: "#/definitions/LobbyBypassSettings"
-        participants:
-          $ref: "#/definitions/MeetingParticipant"
-        shareMeetingChatHistoryDefault:
-          type: "string"
-        startDateTime:
-          type: "string"
-          format: "date-time"
-        videoTeleconferenceId:
-          type: "string"
-        watermarkProtection:
-          $ref: "#/definitions/WatermarkProtection"
-  - pathRegex: "^/v1.0/users(/p~[a-zA-Z0-9_-]+?)?[^/]*/onlineMeetings/[a-zA-Z0-9_-]+/attendanceReports(\\\
-    ?.*)?"
-    transforms:
-      - !<pseudonymize>
-        jsonPaths:
-          - "$..emailAddress"
-        encoding: "URL_SAFE_TOKEN"
-      - !<pseudonymize>
-        jsonPaths:
-          - "$..identity.id"
-        encoding: "URL_SAFE_TOKEN"
-      - !<pseudonymize>
-        jsonPaths:
-          - "$..user.id"
-          - "$..userId"
-        encoding: "URL_SAFE_TOKEN"
-      - !<tokenize>
-        jsonPaths:
-          - "$.['@odata.nextLink', '@odata.prevLink', 'sessions@odata.nextLink']"
-        regex: "^https://graph.microsoft.com/v1.0/users/([a-zA-Z0-9_-]+)/.*$"
-    responseSchema:
-      type: "object"
-      properties:
-        '@microsoft.graph.hasMoreData':
-          type: "boolean"
-        '@odata.deltaLink':
-          type: "string"
-        '@odata.nextLink':
-          type: "string"
-        value:
-          type: "array"
-          items:
-            $ref: "#/definitions/MeetingAttendanceReport"
-  - pathRegex: "^/v1.0/users(/p~[a-zA-Z0-9_-]+?)?[^/]*/onlineMeetings/[a-zA-Z0-9_-]+/attendanceReports/[a-zA-Z0-9_-]+(\\\
-    ?.*)?"
-    transforms:
-      - !<pseudonymize>
-        jsonPaths:
-          - "$..emailAddress"
-        encoding: "URL_SAFE_TOKEN"
-      - !<pseudonymize>
-        jsonPaths:
-          - "$..identity.id"
-        encoding: "URL_SAFE_TOKEN"
-      - !<pseudonymize>
-        jsonPaths:
-          - "$..user.id"
-          - "$..userId"
-        encoding: "URL_SAFE_TOKEN"
-      - !<tokenize>
-        jsonPaths:
-          - "$.['@odata.nextLink', '@odata.prevLink', 'sessions@odata.nextLink']"
-        regex: "^https://graph.microsoft.com/v1.0/users/([a-zA-Z0-9_-]+)/.*$"
-    responseSchema:
-      type: "object"
-      properties:
-        attendanceRecords:
-          type: "array"
-          items:
-            $ref: "#/definitions/AttendanceReport"
-        id:
-          type: "string"
-        meetingEndDateTime:
-          type: "string"
-          format: "date-time"
-        meetingStartDateTime:
-          type: "string"
-          format: "date-time"
-        totalParticipantCount:
-          type: "integer"
-  - pathRegex: "^/v1.0/users(\\?.*)?$"
-    allowedQueryParams:
-      - "$top"
-      - "$select"
-      - "$skiptoken"
-      - "$orderBy"
-      - "$count"
-      - "$filter"
-    allowedRequestHeaders:
-      - "ConsistencyLevel"
-    transforms:
-      - !<pseudonymize>
-        jsonPaths:
-          - "$..employeeId"
-          - "$..userPrincipalName"
-          - "$..imAddresses[*]"
-          - "$..mail"
-          - "$..otherMails[*]"
-          - "$..onPremisesSamAccountName"
-          - "$..onPremisesUserPrincipalName"
-          - "$..onPremisesDistinguishedName"
-          - "$..onPremisesImmutableId"
-          - "$..identities[*].issuerAssignedId"
-        encoding: "URL_SAFE_TOKEN"
-      - !<pseudonymize>
-        jsonPaths:
-          - "$..id"
-        includeReversible: true
-        encoding: "URL_SAFE_TOKEN"
-      - !<pseudonymizeRegexMatches>
-        jsonPaths:
-          - "$..proxyAddresses[*]"
-        regex: "(?i)^smtp:(.*)$"
-    responseSchema:
-      type: "object"
-      properties:
-        '@microsoft.graph.hasMoreData':
-          type: "boolean"
-        '@odata.deltaLink':
-          type: "string"
-        '@odata.nextLink':
-          type: "string"
-        value:
-          type: "array"
-          items:
-            $ref: "#/definitions/GraphUser"
-  - pathRegex: "^/v1.0/users/p~[a-zA-Z0-9_-]+(\\?.*)?$"
-    allowedQueryParams:
-      - "$select"
-    allowedRequestHeaders:
-      - "ConsistencyLevel"
-    transforms:
-      - !<pseudonymize>
-        jsonPaths:
-          - "$..employeeId"
-          - "$..userPrincipalName"
-          - "$..imAddresses[*]"
-          - "$..mail"
-          - "$..otherMails[*]"
-          - "$..onPremisesSamAccountName"
-          - "$..onPremisesUserPrincipalName"
-          - "$..onPremisesDistinguishedName"
-          - "$..onPremisesImmutableId"
-          - "$..identities[*].issuerAssignedId"
-        encoding: "URL_SAFE_TOKEN"
-      - !<pseudonymize>
-        jsonPaths:
-          - "$..id"
-        includeReversible: true
-        encoding: "URL_SAFE_TOKEN"
-      - !<pseudonymizeRegexMatches>
-        jsonPaths:
-          - "$..proxyAddresses[*]"
-        regex: "(?i)^smtp:(.*)$"
-    responseSchema:
-      type: "object"
-      properties:
-        accountEnabled:
-          type: "boolean"
-        employeeId:
-          type: "string"
-        hireDate:
-          type: "string"
-          format: "date-time"
-        id:
-          type: "string"
-        isResourceAccount:
-          type: "boolean"
-        mail:
-          type: "string"
-        mailboxSettings:
-          $ref: "#/definitions/MailboxSettings"
-        otherMails:
-          type: "array"
-          items:
-            type: "string"
-        proxyAddresses:
-          type: "array"
-          items:
-            type: "string"
-        userType:
-          type: "string"
+      userType:
+        type: "string"
+- pathTemplate: "/v1.0/users/{userId}/chats"
+  allowedRequestHeaders:
+  - "ConsistencyLevel"
+  transforms:
+  - !<pseudonymize>
+    jsonPaths:
+    - "$..emailAddress"
+    - "$..email"
+  - !<pseudonymize>
+    jsonPaths:
+    - "$..user.id"
+    - "$..userId"
+  - !<pseudonymize>
+    jsonPaths:
+    - "$..id"
+    includeEncrypted: true
+  - !<pseudonymizeRegexMatches>
+    jsonPaths:
+    - "$.['@odata.nextLink', '@odata.prevLink', 'sessions@odata.nextLink']"
+    includeEncrypted: true
+    regex: "^https://graph.microsoft.com/v1.0/users/([a-zA-Z0-9_-]+)/.*$"
+  - !<redactExceptPhrases>
+    jsonPaths:
+    - "$..topic"
+    allowedPhrases:
+    - "Focus Time"
+    - "Focus"
+    - "No Meetings"
+    - "No Meeting"
+    - "no mtg"
+    - "Prep"
+    - "OOO"
+    - "Out of Office"
+    - "Out of the Office"
+    - "call"
+    - "brainstorm"
+    - "brainstorming"
+    - "brain storm"
+    - "check in"
+    - "check-in"
+    - "checkin"
+    - "coffee"
+    - "food"
+    - "happy hour"
+    - "lunch"
+    - "office hours"
+    - "onsite"
+    - "on-site"
+    - "social"
+    - "stand up"
+    - "stand-up"
+    - "standup"
+    - "team building"
+    - "teambuilding"
+    - "daily"
+    - "bi-weekly"
+    - "biweekly"
+    - "weekly"
+    - "monthly"
+    - "quarterly"
+    - "1:1"
+    - "1-on-1"
+    - "one-on-one"
+    - "all-hands"
+    - "all hands"
+    - "allhands"
+    - "team meeting"
+    - "decision making"
+    - "decision"
+    - "hand off"
+    - "hand-off"
+    - "handoff"
+    - "handover"
+    - "information sharing"
+    - "problem solving"
+    - "retro"
+    - "review"
+    - "sprint"
+  pathParameterSchemas:
+    userId:
+      pattern: "^p~[a-zA-Z0-9_-]+$"
+  responseSchema:
+    type: "object"
+    properties:
+      '@microsoft.graph.hasMoreData':
+        type: "boolean"
+      '@odata.deltaLink':
+        type: "string"
+      '@odata.nextLink':
+        type: "string"
+      value:
+        type: "array"
+        items:
+          $ref: "#/definitions/Chat"
+- pathTemplate: "/v1.0/users/{userId}/onlineMeetings"
+  transforms:
+  - !<pseudonymize>
+    jsonPaths:
+    - "$..user.id"
+    - "$..userId"
+  - !<pseudonymize>
+    jsonPaths:
+    - "$..emailAddress"
+    - "$..email"
+  - !<pseudonymize>
+    jsonPaths:
+    - "$..identity.id"
+  - !<pseudonymizeRegexMatches>
+    jsonPaths:
+    - "$.['@odata.nextLink', '@odata.prevLink', 'sessions@odata.nextLink']"
+    includeEncrypted: true
+    regex: "^https://graph.microsoft.com/v1.0/users/([a-zA-Z0-9_-]+)/.*$"
+  - !<redact>
+    jsonPaths:
+    - "$..displayName"
+    - "$..subject"
+    - "$..joinInformation"
+    - "$..joinMeetingIdSettings.isPasscodeRequired"
+    - "$..joinMeetingIdSettings.passcode"
+    - "$..upn"
+    - "$..['@odata.context']"
+    - "$..['@odata.type']"
+  pathParameterSchemas:
+    userId:
+      pattern: "^p~[a-zA-Z0-9_-]+$"
+  responseSchema:
+    type: "object"
+    properties:
+      '@microsoft.graph.hasMoreData':
+        type: "boolean"
+      '@odata.deltaLink':
+        type: "string"
+      '@odata.nextLink':
+        type: "string"
+      value:
+        type: "array"
+        items:
+          $ref: "#/definitions/OnlineMeeting"
+- pathTemplate: "/v1.0/users/{userId}/onlineMeetings/{meetingId}/attendanceReports"
+  transforms:
+  - !<pseudonymize>
+    jsonPaths:
+    - "$..emailAddress"
+    - "$..email"
+  - !<pseudonymize>
+    jsonPaths:
+    - "$..identity.id"
+  - !<pseudonymize>
+    jsonPaths:
+    - "$..user.id"
+    - "$..userId"
+  - !<pseudonymizeRegexMatches>
+    jsonPaths:
+    - "$.['@odata.nextLink', '@odata.prevLink', 'sessions@odata.nextLink']"
+    includeEncrypted: true
+    regex: "^https://graph.microsoft.com/v1.0/users/([a-zA-Z0-9_-]+)/.*$"
+  pathParameterSchemas:
+    meetingId:
+      pattern: "^[a-zA-Z0-9_-]+$"
+    userId:
+      pattern: "^p~[a-zA-Z0-9_-]+$"
+  responseSchema:
+    type: "object"
+    properties:
+      '@microsoft.graph.hasMoreData':
+        type: "boolean"
+      '@odata.deltaLink':
+        type: "string"
+      '@odata.nextLink':
+        type: "string"
+      value:
+        type: "array"
+        items:
+          $ref: "#/definitions/MeetingAttendanceReport"
+- pathTemplate: "/v1.0/users/{userId}/onlineMeetings/{meetingId}/attendanceReports/{reportId}"
+  transforms:
+  - !<pseudonymize>
+    jsonPaths:
+    - "$..emailAddress"
+    - "$..email"
+  - !<pseudonymize>
+    jsonPaths:
+    - "$..identity.id"
+  - !<pseudonymize>
+    jsonPaths:
+    - "$..user.id"
+    - "$..userId"
+  - !<pseudonymizeRegexMatches>
+    jsonPaths:
+    - "$.['@odata.nextLink', '@odata.prevLink', 'sessions@odata.nextLink']"
+    includeEncrypted: true
+    regex: "^https://graph.microsoft.com/v1.0/users/([a-zA-Z0-9_-]+)/.*$"
+  pathParameterSchemas:
+    reportId:
+      pattern: "^[a-zA-Z0-9_-]+$"
+    meetingId:
+      pattern: "^[a-zA-Z0-9_-]+$"
+    userId:
+      pattern: "^p~[a-zA-Z0-9_-]+$"
+  responseSchema:
+    type: "object"
+    properties:
+      attendanceRecords:
+        type: "array"
+        items:
+          $ref: "#/definitions/AttendanceReport"
+      id:
+        type: "string"
+      meetingEndDateTime:
+        type: "string"
+        format: "date-time"
+      meetingStartDateTime:
+        type: "string"
+        format: "date-time"
+      totalParticipantCount:
+        type: "integer"
 definitions:
-  Added:
-    type: "object"
-    properties:
-      '@odata.type':
-        type: "string"
-      channelId:
-        type: "string"
-      dataType:
-        type: "string"
-      initiator:
-        $ref: "#/definitions/IdentitySet"
-  Archived:
-    type: "object"
-    properties:
-      '@odata.type':
-        type: "string"
-      dataType:
-        type: "string"
-      initiator:
-        $ref: "#/definitions/IdentitySet"
-      teamId:
-        type: "string"
   AttendanceInterval:
     type: "object"
     properties:
@@ -705,30 +692,6 @@ definitions:
         $ref: "#/definitions/DateTimeTimeZone"
       status:
         type: "string"
-  CallEnded:
-    type: "object"
-    properties:
-      '@odata.type':
-        type: "string"
-      callDuration:
-        type: "string"
-      callEventType:
-        type: "string"
-      callId:
-        type: "string"
-      callParticipants:
-        type: "array"
-        items:
-          $ref: "#/definitions/CallParticipantInfo"
-      dataType:
-        type: "string"
-      initiator:
-        $ref: "#/definitions/IdentitySet"
-  CallParticipantInfo:
-    type: "object"
-    properties:
-      participant:
-        $ref: "#/definitions/IdentitySet"
   CallRecord:
     type: "object"
     properties:
@@ -769,51 +732,6 @@ definitions:
         type: "string"
       version:
         type: "integer"
-  CallRecording:
-    type: "object"
-    properties:
-      '@odata.type':
-        type: "string"
-      callId:
-        type: "string"
-      callRecordingDuration:
-        type: "string"
-      callRecordingStatus:
-        type: "string"
-      dataType:
-        type: "string"
-      initiator:
-        $ref: "#/definitions/IdentitySet"
-      meetingOrganizer:
-        $ref: "#/definitions/IdentitySet"
-  CallStarted:
-    type: "object"
-    properties:
-      '@odata.type':
-        type: "string"
-      callEventType:
-        type: "string"
-      callId:
-        type: "string"
-      dataType:
-        type: "string"
-      initiator:
-        $ref: "#/definitions/IdentitySet"
-  CallTranscript:
-    type: "object"
-    properties:
-      '@odata.type':
-        type: "string"
-      callId:
-        type: "string"
-      callTranscriptICalUid:
-        type: "string"
-      dataType:
-        type: "string"
-      initiator:
-        $ref: "#/definitions/IdentitySet"
-      meetingOrganizer:
-        $ref: "#/definitions/IdentitySet"
   CallerInfo:
     type: "object"
     properties:
@@ -833,17 +751,11 @@ definitions:
         type: "boolean"
       membershipType:
         type: "string"
-      sourceId:
-        type: "string"
       summary:
         $ref: "#/definitions/ChannelSummary"
-      teamId:
-        type: "string"
       tenantId:
         type: "string"
       webUrl:
-        type: "string"
-      workItemId:
         type: "string"
   ChannelIdentity:
     type: "object"
@@ -882,8 +794,6 @@ definitions:
         format: "date-time"
       onlineMeetingInfo:
         $ref: "#/definitions/TeamworkOnlineMeetingInfo"
-      sourceId:
-        type: "string"
       tenantId:
         type: "string"
       topic:
@@ -920,38 +830,6 @@ definitions:
         format: "date-time"
       etag:
         type: "string"
-      eventDetail:
-        anyOf:
-          - $ref: "#/definitions/CallEnded"
-          - $ref: "#/definitions/CallRecording"
-          - $ref: "#/definitions/CallStarted"
-          - $ref: "#/definitions/CallTranscript"
-          - $ref: "#/definitions/Added"
-          - $ref: "#/definitions/Deleted"
-          - $ref: "#/definitions/DescriptionUpdated"
-          - $ref: "#/definitions/Renamed"
-          - $ref: "#/definitions/SetAsFavoriteByDefault"
-          - $ref: "#/definitions/UnsetAsFavoriteByDefault"
-          - $ref: "#/definitions/ChatRename"
-          - $ref: "#/definitions/ConversationMemberRoleUpdated"
-          - $ref: "#/definitions/MeetingPolicyUpdated"
-          - $ref: "#/definitions/MembersAdded"
-          - $ref: "#/definitions/Deleted_1"
-          - $ref: "#/definitions/Joined"
-          - $ref: "#/definitions/Left"
-          - $ref: "#/definitions/Pinned"
-          - $ref: "#/definitions/Unpinned"
-          - $ref: "#/definitions/TabUpdated"
-          - $ref: "#/definitions/Archived"
-          - $ref: "#/definitions/Created"
-          - $ref: "#/definitions/DescriptionUpdated_1"
-          - $ref: "#/definitions/JoiningDisabled"
-          - $ref: "#/definitions/JoiningEnabled"
-          - $ref: "#/definitions/Renamed_1"
-          - $ref: "#/definitions/Unarchived"
-          - $ref: "#/definitions/Installed"
-          - $ref: "#/definitions/Removed"
-          - $ref: "#/definitions/Upgraded"
       from:
         $ref: "#/definitions/IdentitySet"
       id:
@@ -978,10 +856,6 @@ definitions:
         type: "array"
         items:
           $ref: "#/definitions/ChatMessageReaction"
-      replies:
-        type: "array"
-        items:
-          $ref: "#/definitions/ChatMessage"
       replyToId:
         type: "string"
   ChatMessageAttachment:
@@ -1016,17 +890,6 @@ definitions:
         type: "string"
       user:
         $ref: "#/definitions/IdentitySet"
-  ChatRename:
-    type: "object"
-    properties:
-      '@odata.type':
-        type: "string"
-      chatId:
-        type: "string"
-      dataType:
-        type: "string"
-      initiator:
-        $ref: "#/definitions/IdentitySet"
   ChatViewpoint:
     type: "object"
     properties:
@@ -1035,32 +898,6 @@ definitions:
       lastMessageReadDateTime:
         type: "string"
         format: "date-time"
-  ConversationMemberRoleUpdated:
-    type: "object"
-    properties:
-      '@odata.type':
-        type: "string"
-      conversationMemberRoles:
-        type: "array"
-        items:
-          type: "string"
-      conversationMemberUser:
-        $ref: "#/definitions/TeamWorkUserIdentity"
-      dataType:
-        type: "string"
-      initiator:
-        $ref: "#/definitions/IdentitySet"
-  Created:
-    type: "object"
-    properties:
-      '@odata.type':
-        type: "string"
-      dataType:
-        type: "string"
-      initiator:
-        $ref: "#/definitions/IdentitySet"
-      teamId:
-        type: "string"
   CustomTimeZone:
     type: "object"
     properties:
@@ -1083,52 +920,6 @@ definitions:
       timeZone:
         type: "string"
       timeZoneIANA:
-        type: "string"
-  Deleted:
-    type: "object"
-    properties:
-      '@odata.type':
-        type: "string"
-      channelId:
-        type: "string"
-      dataType:
-        type: "string"
-      initiator:
-        $ref: "#/definitions/IdentitySet"
-  Deleted_1:
-    type: "object"
-    properties:
-      '@odata.type':
-        type: "string"
-      dataType:
-        type: "string"
-      initiator:
-        $ref: "#/definitions/IdentitySet"
-      members:
-        type: "array"
-        items:
-          $ref: "#/definitions/TeamWorkUserIdentity"
-  DescriptionUpdated:
-    type: "object"
-    properties:
-      '@odata.type':
-        type: "string"
-      channelId:
-        type: "string"
-      dataType:
-        type: "string"
-      initiator:
-        $ref: "#/definitions/IdentitySet"
-  DescriptionUpdated_1:
-    type: "object"
-    properties:
-      '@odata.type':
-        type: "string"
-      dataType:
-        type: "string"
-      initiator:
-        $ref: "#/definitions/IdentitySet"
-      teamId:
         type: "string"
   DirectRoutingCall:
     type: "object"
@@ -1172,34 +963,6 @@ definitions:
         type: "string"
       stage:
         type: "string"
-  GraphUser:
-    type: "object"
-    properties:
-      accountEnabled:
-        type: "boolean"
-      employeeId:
-        type: "string"
-      hireDate:
-        type: "string"
-        format: "date-time"
-      id:
-        type: "string"
-      isResourceAccount:
-        type: "boolean"
-      mail:
-        type: "string"
-      mailboxSettings:
-        $ref: "#/definitions/MailboxSettings"
-      otherMails:
-        type: "array"
-        items:
-          type: "string"
-      proxyAddresses:
-        type: "array"
-        items:
-          type: "string"
-      userType:
-        type: "string"
   Identity:
     type: "object"
     properties:
@@ -1232,67 +995,10 @@ definitions:
         $ref: "#/definitions/Identity"
       onPremises:
         $ref: "#/definitions/Identity"
+      phone:
+        $ref: "#/definitions/Identity"
       user:
         $ref: "#/definitions/Identity"
-  Installed:
-    type: "object"
-    properties:
-      '@odata.type':
-        type: "string"
-      dataType:
-        type: "string"
-      initiator:
-        $ref: "#/definitions/IdentitySet"
-      teamsAppId:
-        type: "string"
-  Joined:
-    type: "object"
-    properties:
-      '@odata.type':
-        type: "string"
-      dataType:
-        type: "string"
-      initiator:
-        $ref: "#/definitions/IdentitySet"
-      members:
-        type: "array"
-        items:
-          $ref: "#/definitions/TeamWorkUserIdentity"
-  JoiningDisabled:
-    type: "object"
-    properties:
-      '@odata.type':
-        type: "string"
-      dataType:
-        type: "string"
-      initiator:
-        $ref: "#/definitions/IdentitySet"
-      teamId:
-        type: "string"
-  JoiningEnabled:
-    type: "object"
-    properties:
-      '@odata.type':
-        type: "string"
-      dataType:
-        type: "string"
-      initiator:
-        $ref: "#/definitions/IdentitySet"
-      teamId:
-        type: "string"
-  Left:
-    type: "object"
-    properties:
-      '@odata.type':
-        type: "string"
-      dataType:
-        type: "string"
-      initiator:
-        $ref: "#/definitions/IdentitySet"
-      members:
-        type: "array"
-        items:
-          $ref: "#/definitions/TeamWorkUserIdentity"
   LobbyBypassSettings:
     type: "object"
     properties:
@@ -1368,35 +1074,6 @@ definitions:
         $ref: "#/definitions/IdentitySet"
       role:
         type: "string"
-  MeetingPolicyUpdated:
-    type: "object"
-    properties:
-      '@odata.type':
-        type: "string"
-      dataType:
-        type: "string"
-      initiator:
-        $ref: "#/definitions/IdentitySet"
-      meetingChatEnabled:
-        type: "boolean"
-      meetingChatId:
-        type: "string"
-  MembersAdded:
-    type: "object"
-    properties:
-      '@odata.type':
-        type: "string"
-      dataType:
-        type: "string"
-      initiator:
-        $ref: "#/definitions/IdentitySet"
-      members:
-        type: "array"
-        items:
-          $ref: "#/definitions/TeamWorkUserIdentity"
-      visibleHistoryStartDateTime:
-        type: "string"
-        format: "date-time"
   MessageBody:
     type: "object"
     properties:
@@ -1419,6 +1096,46 @@ definitions:
         type: "string"
       year:
         type: "integer"
+  OnlineMeeting:
+    type: "object"
+    properties:
+      allowAttendeeToEnableCamera:
+        type: "boolean"
+      allowAttendeeToEnableMic:
+        type: "boolean"
+      allowMeetingChat:
+        type: "string"
+      allowParticipantsToChangeName:
+        type: "boolean"
+      allowTeamworkReactions:
+        type: "boolean"
+      allowedPresenters:
+        type: "string"
+      chatInfo:
+        $ref: "#/definitions/ChatInfo"
+      creationDateTime:
+        type: "string"
+        format: "date-time"
+      endDateTime:
+        type: "string"
+        format: "date-time"
+      id:
+        type: "string"
+      joinWebUrl:
+        type: "string"
+      lobbyBypassSettings:
+        $ref: "#/definitions/LobbyBypassSettings"
+      participants:
+        $ref: "#/definitions/MeetingParticipant"
+      shareMeetingChatHistoryDefault:
+        type: "string"
+      startDateTime:
+        type: "string"
+        format: "date-time"
+      videoTeleconferenceId:
+        type: "string"
+      watermarkProtection:
+        $ref: "#/definitions/WatermarkProtection"
   Organizer:
     type: "object"
     properties:
@@ -1489,51 +1206,6 @@ definitions:
         type: "string"
       region:
         type: "string"
-  Pinned:
-    type: "object"
-    properties:
-      '@odata.type':
-        type: "string"
-      dataType:
-        type: "string"
-      eventDateTime:
-        type: "string"
-        format: "date-time"
-      initiator:
-        $ref: "#/definitions/IdentitySet"
-  Removed:
-    type: "object"
-    properties:
-      '@odata.type':
-        type: "string"
-      dataType:
-        type: "string"
-      initiator:
-        $ref: "#/definitions/IdentitySet"
-      teamsAppId:
-        type: "string"
-  Renamed:
-    type: "object"
-    properties:
-      '@odata.type':
-        type: "string"
-      channelId:
-        type: "string"
-      dataType:
-        type: "string"
-      initiator:
-        $ref: "#/definitions/IdentitySet"
-  Renamed_1:
-    type: "object"
-    properties:
-      '@odata.type':
-        type: "string"
-      dataType:
-        type: "string"
-      initiator:
-        $ref: "#/definitions/IdentitySet"
-      teamId:
-        type: "string"
   Session:
     type: "object"
     properties:
@@ -1557,28 +1229,6 @@ definitions:
       startDateTime:
         type: "string"
         format: "date-time"
-  SetAsFavoriteByDefault:
-    type: "object"
-    properties:
-      '@odata.type':
-        type: "string"
-      channelId:
-        type: "string"
-      dataType:
-        type: "string"
-      initiator:
-        $ref: "#/definitions/IdentitySet"
-  TabUpdated:
-    type: "object"
-    properties:
-      '@odata.type':
-        type: "string"
-      dataType:
-        type: "string"
-      initiator:
-        $ref: "#/definitions/IdentitySet"
-      tabId:
-        type: "string"
   Team:
     type: "object"
     properties:
@@ -1588,8 +1238,6 @@ definitions:
         type: "string"
       isArchived:
         type: "boolean"
-      sourceId:
-        type: "string"
       visibility:
         type: "string"
   TeamWorkUserIdentity:
@@ -1601,6 +1249,36 @@ definitions:
         type: "string"
       userIdentityType:
         type: "string"
+  TeamsGraphUser:
+    type: "object"
+    properties:
+      accountEnabled:
+        type: "boolean"
+      employeeId:
+        type: "string"
+      hireDate:
+        type: "string"
+        format: "date-time"
+      id:
+        type: "string"
+      isResourceAccount:
+        type: "boolean"
+      mail:
+        type: "string"
+      mailboxSettings:
+        $ref: "#/definitions/MailboxSettings"
+      otherMails:
+        type: "array"
+        items:
+          type: "string"
+      proxyAddresses:
+        type: "array"
+        items:
+          type: "string"
+      userPrincipalName:
+        type: "string"
+      userType:
+        type: "string"
   TeamworkOnlineMeetingInfo:
     type: "object"
     properties:
@@ -1610,51 +1288,6 @@ definitions:
         type: "string"
       organizer:
         $ref: "#/definitions/TeamWorkUserIdentity"
-  Unarchived:
-    type: "object"
-    properties:
-      '@odata.type':
-        type: "string"
-      dataType:
-        type: "string"
-      initiator:
-        $ref: "#/definitions/IdentitySet"
-      teamId:
-        type: "string"
-  Unpinned:
-    type: "object"
-    properties:
-      '@odata.type':
-        type: "string"
-      dataType:
-        type: "string"
-      eventDateTime:
-        type: "string"
-        format: "date-time"
-      initiator:
-        $ref: "#/definitions/IdentitySet"
-  UnsetAsFavoriteByDefault:
-    type: "object"
-    properties:
-      '@odata.type':
-        type: "string"
-      channelId:
-        type: "string"
-      dataType:
-        type: "string"
-      initiator:
-        $ref: "#/definitions/IdentitySet"
-  Upgraded:
-    type: "object"
-    properties:
-      '@odata.type':
-        type: "string"
-      dataType:
-        type: "string"
-      initiator:
-        $ref: "#/definitions/IdentitySet"
-      teamsAppId:
-        type: "string"
   WatermarkProtection:
     type: "object"
     properties:
@@ -1677,4 +1310,4 @@ definitions:
         format: "time"
       timeZone:
         anyOf:
-          - $ref: "#/definitions/CustomTimeZone"
+        - $ref: "#/definitions/CustomTimeZone"

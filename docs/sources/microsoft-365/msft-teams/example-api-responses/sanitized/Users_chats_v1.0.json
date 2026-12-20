@@ -20,18 +20,6 @@
         "body":{
           "contentType":"html",
           "content":"<systemEventMessage/>"
-        },
-        "eventDetail":{
-          "@odata.type":"#microsoft.graph.membersAddedEventMessageDetail",
-          "initiator":{
-            "application":null,
-            "device":null,
-            "user":{
-              "id":"7b622a03-ca9d-4506-9aae-2d691f26cd27",
-              "userIdentityType":"aadUser",
-              "tenantId":"2ae41f0c-acca-40f1-9c63-49475ff38512"
-            }
-          }
         }
       }
     },

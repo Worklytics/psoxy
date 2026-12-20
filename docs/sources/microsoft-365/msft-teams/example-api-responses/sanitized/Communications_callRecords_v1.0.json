@@ -17,7 +17,6 @@
         }
       },
       "organizer_v2":{
-        "id":"821809f5-0000-0000-0000-3b5136c0e777",
         "identity":{
           "user":{
             "id":"821809f5-0000-0000-0000-3b5136c0e777",
@@ -43,9 +42,12 @@
         }
       },
       "organizer_v2":{
-        "id":"+5564981205182",
         "identity":{
-          "user":null
+          "user":null,
+          "phone":{
+            "id":"+5564981205182",
+            "tenantId":null
+          }
         }
       }
     }

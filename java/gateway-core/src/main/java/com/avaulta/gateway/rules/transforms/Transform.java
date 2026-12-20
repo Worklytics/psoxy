@@ -246,7 +246,17 @@ public abstract class Transform {
 
         Boolean getIncludeOriginal();
 
+        /**
+         * @deprecated use {@link #getIncludeEncrypted()} instead
+         */
+        @Deprecated
         Boolean getIncludeReversible();
+
+        Boolean getIncludeEncrypted();
+
+        default boolean includesEncrypted() {
+            return Boolean.TRUE.equals(getIncludeReversible()) || Boolean.TRUE.equals(getIncludeEncrypted());
+        }
 
     }
 
@@ -273,10 +283,20 @@ public abstract class Transform {
 
         /**
          * whether to include reversible form of pseudonymized value in output
+         *
+         * @deprecated use {@link #includeEncrypted} instead
          */
+        @Deprecated
         @JsonInclude(JsonInclude.Include.NON_DEFAULT)
         @Builder.Default
         Boolean includeReversible = false;
+
+        /**
+         * whether to include reversible (encrypted) form of pseudonymized value in output
+         */
+        @JsonInclude(JsonInclude.Include.NON_DEFAULT)
+        @Builder.Default
+        Boolean includeEncrypted = false;
 
         /**
          * if provided, only values at this json path(es) will be pseudonymized
@@ -326,10 +346,20 @@ public abstract class Transform {
     public static class PseudonymizeRegexMatches extends Transform implements PseudonymizationTransform {
         /**
          * whether to include reversible form of pseudonymized value in output
+         *
+         * @deprecated use {@link #includeEncrypted} instead
          */
+        @Deprecated
         @JsonInclude(JsonInclude.Include.NON_DEFAULT)
         @Builder.Default
         Boolean includeReversible = false;
+
+        /**
+         * whether to include reversible (encrypted) form of pseudonymized value in output
+         */
+        @JsonInclude(JsonInclude.Include.NON_DEFAULT)
+        @Builder.Default
+        Boolean includeEncrypted = false;
 
         /**
          * values at this json path(es) matching regex will be pseudonymized

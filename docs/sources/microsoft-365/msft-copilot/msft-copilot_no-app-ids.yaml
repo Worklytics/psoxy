@@ -1,7 +1,6 @@
 ---
 endpoints:
-- pathRegex: "^/beta/copilot/users/(/p~[a-zA-Z0-9_-]+?)?[^/]*/interactionHistory/getAllEnterpriseInteractions(\\\
-    ?.*)?"
+- pathTemplate: "/beta/copilot/users/{id}/interactionHistory/getAllEnterpriseInteractions"
   augments:
   - !<textDigest>
     jsonPaths:
@@ -264,13 +263,12 @@ endpoints:
   - !<pseudonymize>
     jsonPaths:
     - "$..emailAddress"
-    encoding: "URL_SAFE_TOKEN"
+    - "$..email"
   - !<pseudonymize>
     jsonPaths:
     - "$..from.user.id"
     - "$..mentions[*].tag.id"
     - "$..mentions[*].conversation.id"
-    encoding: "URL_SAFE_TOKEN"
   - !<tokenize>
     jsonPaths:
     - "$..sessionId"
@@ -299,7 +297,7 @@ endpoints:
         type: "array"
         items:
           $ref: "#/definitions/AIInteraction"
-- pathRegex: "^/v1.0/users(\\?.*)?$"
+- pathTemplate: "/v1.0/users"
   allowedQueryParams:
   - "$top"
   - "$select"
@@ -322,12 +320,10 @@ endpoints:
     - "$..onPremisesDistinguishedName"
     - "$..onPremisesImmutableId"
     - "$..identities[*].issuerAssignedId"
-    encoding: "URL_SAFE_TOKEN"
   - !<pseudonymize>
     jsonPaths:
     - "$..id"
-    includeReversible: true
-    encoding: "URL_SAFE_TOKEN"
+    includeEncrypted: true
   - !<pseudonymizeRegexMatches>
     jsonPaths:
     - "$..proxyAddresses[*]"
@@ -345,7 +341,7 @@ endpoints:
         type: "array"
         items:
           $ref: "#/definitions/GraphUser"
-- pathRegex: "^/v1.0/users/p~[a-zA-Z0-9_-]+(\\?.*)?$"
+- pathTemplate: "/v1.0/users/{userId}"
   allowedQueryParams:
   - "$select"
   allowedRequestHeaders:
@@ -363,16 +359,17 @@ endpoints:
     - "$..onPremisesDistinguishedName"
     - "$..onPremisesImmutableId"
     - "$..identities[*].issuerAssignedId"
-    encoding: "URL_SAFE_TOKEN"
   - !<pseudonymize>
     jsonPaths:
     - "$..id"
-    includeReversible: true
-    encoding: "URL_SAFE_TOKEN"
+    includeEncrypted: true
   - !<pseudonymizeRegexMatches>
     jsonPaths:
     - "$..proxyAddresses[*]"
     regex: "(?i)^smtp:(.*)$"
+  pathParameterSchemas:
+    userId:
+      pattern: "^p~[a-zA-Z0-9_-]+$"
   responseSchema:
     type: "object"
     properties:
@@ -576,6 +573,8 @@ definitions:
       guest:
         $ref: "#/definitions/Identity"
       onPremises:
+        $ref: "#/definitions/Identity"
+      phone:
         $ref: "#/definitions/Identity"
       user:
         $ref: "#/definitions/Identity"

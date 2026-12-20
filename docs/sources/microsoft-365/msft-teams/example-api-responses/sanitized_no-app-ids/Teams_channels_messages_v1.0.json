@@ -13,7 +13,6 @@
       "chatId":null,
       "importance":"normal",
       "locale":"en-us",
-      "eventDetail":null,
       "from":{
         "application":null,
         "device":null,
@@ -61,7 +60,6 @@
       "chatId":null,
       "importance":"normal",
       "locale":"en-us",
-      "eventDetail":null,
       "from":{
         "application":null,
         "device":null,
@@ -109,18 +107,7 @@
         "channelId":"19:4a95f7d8db4c4e7fae857bcebe0623e6@thread.tacv2"
       },
       "mentions":[ ],
-      "reactions":[ ],
-      "eventDetail":{
-        "@odata.type":"#microsoft.graph.teamDescriptionUpdatedEventMessageDetail",
-        "initiator":{
-          "application":null,
-          "device":null,
-          "user":{
-            "id":"t~_f_lwH_zqYVtech_dnZSTmXzYq4pDo8vsGQ51YNjrY4",
-            "userIdentityType":"aadUser"
-          }
-        }
-      }
+      "reactions":[ ]
     }
   ]
 }

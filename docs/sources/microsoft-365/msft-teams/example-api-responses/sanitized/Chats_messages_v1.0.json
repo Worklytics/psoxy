@@ -14,7 +14,6 @@
       "importance":"normal",
       "locale":"en-us",
       "channelIdentity":null,
-      "eventDetail":null,
       "from":{
         "application":null,
         "device":null,
@@ -46,7 +45,6 @@
       "importance":"normal",
       "locale":"en-us",
       "channelIdentity":null,
-      "eventDetail":null,
       "from":{
         "application":null,
         "device":null,
@@ -87,18 +85,7 @@
         }
       },
       "mentions":[ ],
-      "reactions":[ ],
-      "eventDetail":{
-        "@odata.type":"#microsoft.graph.chatRenamedEventMessageDetail",
-        "initiator":{
-          "application":null,
-          "device":null,
-          "user":{
-            "id":"1fb8890f-423e-4154-8fbf-db6809bc8756",
-            "userIdentityType":"aadUser"
-          }
-        }
-      }
+      "reactions":[ ]
     }
   ]
 }

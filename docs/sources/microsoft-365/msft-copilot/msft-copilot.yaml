@@ -267,7 +267,7 @@ endpoints:
   - !<pseudonymize>
     jsonPaths:
     - "$..emailAddress"
-    encoding: "URL_SAFE_TOKEN"
+    - "$..email"
   - !<redact>
     jsonPaths:
     - "$..body.content"
@@ -288,7 +288,7 @@ endpoints:
         type: "array"
         items:
           $ref: "#/definitions/AIInteraction"
-- pathRegex: "^/v1.0/users/?(\\?.*)?$"
+- pathTemplate: "/v1.0/users"
   allowedQueryParams:
   - "$top"
   - "$select"
@@ -311,7 +311,6 @@ endpoints:
     - "$..onPremisesDistinguishedName"
     - "$..onPremisesImmutableId"
     - "$..identities[*].issuerAssignedId"
-    encoding: "URL_SAFE_TOKEN"
   - !<pseudonymizeRegexMatches>
     jsonPaths:
     - "$..proxyAddresses[*]"
@@ -329,7 +328,7 @@ endpoints:
         type: "array"
         items:
           $ref: "#/definitions/GraphUser"
-- pathRegex: "^/v1.0/users/[^/?]+(\\?.*)?$"
+- pathTemplate: "/v1.0/users/{userId}"
   allowedQueryParams:
   - "$select"
   allowedRequestHeaders:
@@ -347,7 +346,6 @@ endpoints:
     - "$..onPremisesDistinguishedName"
     - "$..onPremisesImmutableId"
     - "$..identities[*].issuerAssignedId"
-    encoding: "URL_SAFE_TOKEN"
   - !<pseudonymizeRegexMatches>
     jsonPaths:
     - "$..proxyAddresses[*]"
@@ -555,6 +553,8 @@ definitions:
       guest:
         $ref: "#/definitions/Identity"
       onPremises:
+        $ref: "#/definitions/Identity"
+      phone:
         $ref: "#/definitions/Identity"
       user:
         $ref: "#/definitions/Identity"
