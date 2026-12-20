@@ -134,6 +134,11 @@ public class Mail_NoAppIds_Tests extends EntraIDTests {
     @Override
     public Stream<InvocationExample> getExamples() {
         return Stream.of(
+                // groups (collection) - allowedQueryParams is "*" (unrestricted)
+                InvocationExample.of("https://graph.microsoft.com/v1.0/groups?$select=id,mail,displayName&$top=100&$skiptoken=abcXYZ123", "groups.json"),
+                InvocationExample.of("https://graph.microsoft.com/v1.0/groups/02bd9fd6-8f93-4758-87c3-1fb73740a315", "group.json"),
+                // mailFolders/SentItems/messages - path-segment variant of mailFolders('SentItems')
+                InvocationExample.of("https://graph.microsoft.com/v1.0/users/p~JuB1uFI_rtVS0Ygtc3m4uxhEiLI-6vn5ySKma20etlGvAJvlFOlnYuRejZSdIm5tmHzio-TdKzazWRwL50vNeFravJETR0l1WAvE219Jwug/mailFolders/SentItems/messages?$filter=SentDateTime+gt+2019-12-30T00%3a00%3a00Z&%24top=10&$skip=10", "Messages_SentItems_v1.0.json"),
                 InvocationExample.of("https://graph.microsoft.com/v1.0/users/p~JuB1uFI_rtVS0Ygtc3m4uxhEiLI-6vn5ySKma20etlGvAJvlFOlnYuRejZSdIm5tmHzio-TdKzazWRwL50vNeFravJETR0l1WAvE219Jwug/mailboxSettings", "MailboxSettings_v1.0.json"),
                 // mailboxSettings - allowedQueryParams is "*" (unrestricted); proves an arbitrary/unlisted param is still allowed
                 InvocationExample.of("https://graph.microsoft.com/v1.0/users/p~JuB1uFI_rtVS0Ygtc3m4uxhEiLI-6vn5ySKma20etlGvAJvlFOlnYuRejZSdIm5tmHzio-TdKzazWRwL50vNeFravJETR0l1WAvE219Jwug/mailboxSettings?arbitraryTestParam=shouldBeAllowed", "MailboxSettings_v1.0.json"),

@@ -1,207 +1,222 @@
 ---
 endpoints:
-  - pathTemplate: "/v1.0/drives/{driveId}/activities"
-    allowedQueryParams:
-      - "$expand"
-      - "$skiptoken"
-    transforms:
-      - !<pseudonymize>
-        jsonPaths:
-          - "$..user.id"
-          - "$..user.email"
-        encoding: "URL_SAFE_TOKEN"
-    responseSchema:
-      type: "object"
-      properties:
-        '@microsoft.graph.hasMoreData':
-          type: "boolean"
-        '@odata.deltaLink':
-          type: "string"
-        '@odata.nextLink':
-          type: "string"
-        value:
-          type: "array"
-          items:
-            $ref: "#/definitions/ItemActivity"
-  - pathTemplate: "/v1.0/drives/{driveId}/items/{itemId}/activities"
-    allowedQueryParams:
-      - "$expand"
-      - "$skiptoken"
-    transforms:
-      - !<pseudonymize>
-        jsonPaths:
-          - "$..user.id"
-          - "$..user.email"
-        encoding: "URL_SAFE_TOKEN"
-    responseSchema:
-      type: "object"
-      properties:
-        '@microsoft.graph.hasMoreData':
-          type: "boolean"
-        '@odata.deltaLink':
-          type: "string"
-        '@odata.nextLink':
-          type: "string"
-        value:
-          type: "array"
-          items:
-            $ref: "#/definitions/ItemActivity"
-  - pathTemplate: "/v1.0/groups"
-    allowedQueryParams:
-      - "$top"
-      - "$select"
-      - "$skiptoken"
-      - "$orderby"
-      - "$count"
-    allowedRequestHeaders:
-      - "ConsistencyLevel"
-    transforms:
-      - !<pseudonymize>
-        jsonPaths:
-          - "$..mail"
-        encoding: "URL_SAFE_TOKEN"
-    responseSchema:
-      type: "object"
-      properties:
-        '@microsoft.graph.hasMoreData':
-          type: "boolean"
-        '@odata.deltaLink':
-          type: "string"
-        '@odata.nextLink':
-          type: "string"
-        value:
-          type: "array"
-          items:
-            $ref: "#/definitions/GraphGroup"
-  - pathTemplate: "/v1.0/groups/{groupId}/drives"
-    allowedQueryParams:
-      - "$select"
-      - "$skiptoken"
-      - "$top"
-      - "$orderby"
-      - "$expand"
-    transforms:
-      - !<pseudonymize>
-        jsonPaths:
-          - "$..user.id"
-          - "$..user.email"
-        encoding: "URL_SAFE_TOKEN"
-    responseSchema:
-      type: "object"
-      properties:
-        '@microsoft.graph.hasMoreData':
-          type: "boolean"
-        '@odata.deltaLink':
-          type: "string"
-        '@odata.nextLink':
-          type: "string"
-        value:
-          type: "array"
-          items:
-            $ref: "#/definitions/Drive"
-  - pathTemplate: "/v1.0/users"
-    allowedQueryParams:
-      - "$top"
-      - "$select"
-      - "$skiptoken"
-      - "$orderby"
-      - "$count"
-      - "$filter"
-    allowedRequestHeaders:
-      - "ConsistencyLevel"
-    transforms:
-      - !<pseudonymize>
-        jsonPaths:
-          - "$..employeeId"
-          - "$..mail"
-          - "$..otherMails[*]"
-        encoding: "URL_SAFE_TOKEN"
-      - !<pseudonymize>
-        jsonPaths:
-          - "$..id"
-        includeReversible: true
-        encoding: "URL_SAFE_TOKEN"
-      - !<pseudonymizeRegexMatches>
-        jsonPaths:
-          - "$..proxyAddresses[*]"
-        regex: "(?i)^smtp:(.*)$"
-    responseSchema:
-      type: "object"
-      properties:
-        '@microsoft.graph.hasMoreData':
-          type: "boolean"
-        '@odata.deltaLink':
-          type: "string"
-        '@odata.nextLink':
-          type: "string"
-        value:
-          type: "array"
-          items:
-            $ref: "#/definitions/GraphUser"
-  - pathTemplate: "/v1.0/users/{userId}/drives"
-    allowedQueryParams:
-      - "$select"
-      - "$skiptoken"
-      - "$top"
-      - "$orderby"
-      - "$expand"
-    transforms:
-      - !<pseudonymize>
-        jsonPaths:
-          - "$..user.id"
-          - "$..user.email"
-        encoding: "URL_SAFE_TOKEN"
-      - !<tokenize>
-        jsonPaths:
-          - "$.['@odata.nextLink']"
-        regex: "^https://graph.microsoft.com/v1.0/users/([a-zA-Z0-9_-]+)/.*$"
-      - !<tokenize>
-        jsonPaths:
-          - "$.['@odata.nextLink']"
-        regex: "^https://graph.microsoft.com/v1.0/users/([a-zA-Z0-9_-]+)/.*$"
-    pathParameterSchemas:
-      userId:
-        anyOf:
-          - type: "string"
-            format: "reversible-pseudonym"
-    responseSchema:
-      type: "object"
-      properties:
-        '@microsoft.graph.hasMoreData':
-          type: "boolean"
-        '@odata.deltaLink':
-          type: "string"
-        '@odata.nextLink':
-          type: "string"
-        value:
-          type: "array"
-          items:
-            $ref: "#/definitions/Drive"
-  - pathRegex: "^/v1\\.0/drives/[^/]+/root/delta(\\(token=[^)]*\\))?(\\?.*)?$"
-    allowedQueryParams:
-      - "token"
-      - "$select"
-      - "$expand"
-      - "$top"
-    transforms:
-      - !<pseudonymize>
-        jsonPaths:
-          - "$..user.id"
-          - "$..user.email"
-        encoding: "URL_SAFE_TOKEN"
-    responseSchema:
-      type: "object"
-      properties:
-        '@microsoft.graph.hasMoreData':
-          type: "boolean"
-        '@odata.deltaLink':
-          type: "string"
-        '@odata.nextLink':
-          type: "string"
-        value:
-          type: "array"
-          items:
-            $ref: "#/definitions/DriveItem"
+- pathTemplate: "/v1.0/drives/{driveId}/activities"
+  allowedQueryParams:
+  - "$expand"
+  - "$skiptoken"
+  transforms:
+  - !<pseudonymize>
+    jsonPaths:
+    - "$..user.id"
+    - "$..user.email"
+  responseSchema:
+    type: "object"
+    properties:
+      '@microsoft.graph.hasMoreData':
+        type: "boolean"
+      '@odata.deltaLink':
+        type: "string"
+      '@odata.nextLink':
+        type: "string"
+      value:
+        type: "array"
+        items:
+          $ref: "#/definitions/ItemActivity"
+- pathTemplate: "/v1.0/drives/{driveId}/items/{itemId}/activities"
+  allowedQueryParams:
+  - "$expand"
+  - "$skiptoken"
+  transforms:
+  - !<pseudonymize>
+    jsonPaths:
+    - "$..user.id"
+    - "$..user.email"
+  responseSchema:
+    type: "object"
+    properties:
+      '@microsoft.graph.hasMoreData':
+        type: "boolean"
+      '@odata.deltaLink':
+        type: "string"
+      '@odata.nextLink':
+        type: "string"
+      value:
+        type: "array"
+        items:
+          $ref: "#/definitions/ItemActivity"
+- pathTemplate: "/v1.0/drives/{driveId}/root/delta"
+  allowedQueryParams:
+  - "token"
+  - "$select"
+  - "$expand"
+  - "$top"
+  transforms:
+  - !<pseudonymize>
+    jsonPaths:
+    - "$..user.id"
+    - "$..user.email"
+  responseSchema:
+    type: "object"
+    properties:
+      '@microsoft.graph.hasMoreData':
+        type: "boolean"
+      '@odata.deltaLink':
+        type: "string"
+      '@odata.nextLink':
+        type: "string"
+      value:
+        type: "array"
+        items:
+          $ref: "#/definitions/DriveItem"
+- pathTemplate: "/v1.0/drives/{driveId}/root/{deltaExpression}"
+  allowedQueryParams:
+  - "token"
+  - "$select"
+  - "$expand"
+  - "$top"
+  transforms:
+  - !<pseudonymize>
+    jsonPaths:
+    - "$..user.id"
+    - "$..user.email"
+  pathParameterSchemas:
+    deltaExpression:
+      pattern: "^delta\\(token=[^)]+\\)$"
+  responseSchema:
+    type: "object"
+    properties:
+      '@microsoft.graph.hasMoreData':
+        type: "boolean"
+      '@odata.deltaLink':
+        type: "string"
+      '@odata.nextLink':
+        type: "string"
+      value:
+        type: "array"
+        items:
+          $ref: "#/definitions/DriveItem"
+- pathTemplate: "/v1.0/groups"
+  allowedQueryParams:
+  - "$top"
+  - "$select"
+  - "$skiptoken"
+  - "$orderby"
+  - "$count"
+  allowedRequestHeaders:
+  - "ConsistencyLevel"
+  transforms:
+  - !<pseudonymize>
+    jsonPaths:
+    - "$..mail"
+  responseSchema:
+    type: "object"
+    properties:
+      '@microsoft.graph.hasMoreData':
+        type: "boolean"
+      '@odata.deltaLink':
+        type: "string"
+      '@odata.nextLink':
+        type: "string"
+      value:
+        type: "array"
+        items:
+          $ref: "#/definitions/GraphGroup"
+- pathTemplate: "/v1.0/groups/{groupId}/drives"
+  allowedQueryParams:
+  - "$select"
+  - "$skiptoken"
+  - "$top"
+  - "$orderby"
+  - "$expand"
+  transforms:
+  - !<pseudonymize>
+    jsonPaths:
+    - "$..user.id"
+    - "$..user.email"
+  responseSchema:
+    type: "object"
+    properties:
+      '@microsoft.graph.hasMoreData':
+        type: "boolean"
+      '@odata.deltaLink':
+        type: "string"
+      '@odata.nextLink':
+        type: "string"
+      value:
+        type: "array"
+        items:
+          $ref: "#/definitions/Drive"
+- pathTemplate: "/v1.0/users"
+  allowedQueryParams:
+  - "$top"
+  - "$select"
+  - "$skiptoken"
+  - "$orderby"
+  - "$count"
+  - "$filter"
+  allowedRequestHeaders:
+  - "ConsistencyLevel"
+  transforms:
+  - !<pseudonymize>
+    jsonPaths:
+    - "$..employeeId"
+    - "$..mail"
+    - "$..otherMails[*]"
+  - !<pseudonymize>
+    jsonPaths:
+    - "$..id"
+    includeEncrypted: true
+  - !<pseudonymizeRegexMatches>
+    jsonPaths:
+    - "$..proxyAddresses[*]"
+    regex: "(?i)^smtp:(.*)$"
+  responseSchema:
+    type: "object"
+    properties:
+      '@microsoft.graph.hasMoreData':
+        type: "boolean"
+      '@odata.deltaLink':
+        type: "string"
+      '@odata.nextLink':
+        type: "string"
+      value:
+        type: "array"
+        items:
+          $ref: "#/definitions/GraphUser"
+- pathTemplate: "/v1.0/users/{userId}/drives"
+  allowedQueryParams:
+  - "$select"
+  - "$skiptoken"
+  - "$top"
+  - "$orderby"
+  - "$expand"
+  transforms:
+  - !<pseudonymize>
+    jsonPaths:
+    - "$..user.id"
+    - "$..user.email"
+  - !<tokenize>
+    jsonPaths:
+    - "$.['@odata.nextLink']"
+    regex: "^https://graph.microsoft.com/v1.0/users/([a-zA-Z0-9_-]+)/.*$"
+  pathParameterSchemas:
+    userId:
+      anyOf:
+      - type: "string"
+        format: "reversible-pseudonym"
+  responseSchema:
+    type: "object"
+    properties:
+      '@microsoft.graph.hasMoreData':
+        type: "boolean"
+      '@odata.deltaLink':
+        type: "string"
+      '@odata.nextLink':
+        type: "string"
+      value:
+        type: "array"
+        items:
+          $ref: "#/definitions/Drive"
 definitions:
   ActivityItemRef:
     type: "object"
@@ -255,7 +270,7 @@ definitions:
         type: "string"
   DeletedFacet:
     type: "object"
-    properties: { }
+    properties: {}
   DocumentActivityDetail:
     type: "object"
     properties:
@@ -411,11 +426,13 @@ definitions:
         $ref: "#/definitions/Identity"
       onPremises:
         $ref: "#/definitions/Identity"
+      phone:
+        $ref: "#/definitions/Identity"
       user:
         $ref: "#/definitions/Identity"
   ItemAction:
     type: "object"
-    properties: { }
+    properties: {}
   ItemActionSet:
     type: "object"
     properties:
@@ -497,7 +514,7 @@ definitions:
         $ref: "#/definitions/WorkingHours"
   MalwareFacet:
     type: "object"
-    properties: { }
+    properties: {}
   MentionAction:
     type: "object"
     properties:
@@ -570,7 +587,7 @@ definitions:
         type: "string"
   RootFacet:
     type: "object"
-    properties: { }
+    properties: {}
   ShareAction:
     type: "object"
     properties:
@@ -608,7 +625,7 @@ definitions:
         type: "string"
   SystemFacet:
     type: "object"
-    properties: { }
+    properties: {}
   VersionAction:
     type: "object"
     properties:
@@ -629,4 +646,4 @@ definitions:
         format: "time"
       timeZone:
         anyOf:
-          - $ref: "#/definitions/CustomTimeZone"
+        - $ref: "#/definitions/CustomTimeZone"

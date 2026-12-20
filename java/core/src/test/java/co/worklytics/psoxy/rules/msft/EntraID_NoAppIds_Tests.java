@@ -132,6 +132,8 @@ public class EntraID_NoAppIds_Tests extends EntraIDTests {
     @Override
     public Stream<InvocationExample> getExamples() {
         return Stream.of(
+            // groups (collection) - allowedQueryParams is "*" (unrestricted)
+            InvocationExample.of("https://graph.microsoft.com/v1.0/groups?$select=id,mail,displayName&$top=100&$skiptoken=abcXYZ123", "groups.json"),
             InvocationExample.of("https://graph.microsoft.com/v1.0/groups/02bd9fd6-8f93-4758-87c3-1fb73740a315/members?$count=true", "group-members.json"),
             // groups/{id}/members - with all allowed query params
             InvocationExample.of("https://graph.microsoft.com/v1.0/groups/02bd9fd6-8f93-4758-87c3-1fb73740a315/members?$top=50&$select=id&$skiptoken=abcXYZ123&$orderBy=id&$count=true", "group-members.json"),

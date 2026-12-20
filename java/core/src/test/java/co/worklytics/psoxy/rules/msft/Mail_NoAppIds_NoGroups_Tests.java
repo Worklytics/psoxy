@@ -7,6 +7,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
+import java.util.Set;
 import java.util.stream.Stream;
 
 //TODO: fix this re-use via inheritance; makes tests brittle; we should inject this rule set into
@@ -48,9 +49,8 @@ public class Mail_NoAppIds_NoGroups_Tests extends Mail_NoAppIds_Tests {
 
     @Override
     public Stream<InvocationExample> getExamples() {
-        // groups/{id}/members has no registered endpoint at all in this "no-groups" variant
-        // (unlike groups/{id}, which is registered but blocks query params), so the parent's
-        // combined-params example for it can't be reused here.
-        return super.getExamples().filter(example -> !example.getPlainExampleFile().equals("group-members.json"));
+        // no groups endpoints (groups, groups/{id}, groups/{id}/members) are registered at all in
+        // this "no-groups" variant, so the parent's group examples can't be reused here.
+        return super.getExamples().filter(example -> !Set.of("groups.json", "group.json", "group-members.json").contains(example.getPlainExampleFile()));
     }
 }
