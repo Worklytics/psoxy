@@ -11,7 +11,6 @@
         "isHidden":false,
         "lastMessageReadDateTime":"2021-06-03T08:05:49.521Z"
       },
-      "webUrl":"https://teams.microsoft.com/l/chat/19%3Ameeting_MjdhNjM4YzUtYzExZi00OTFkLTkzZTAtNTVlNmZmMDhkNGU2@thread.v2/0?tenantId=b33cbe9f-8ebe-4f2a-912b-7e2a427f477f",
       "lastMessagePreview":{
         "id":"p~KeMVVe8SmJO8m1s-Qh72rR09aNOGMk8u_iFE5OnTL_6FlglHNUpnuA6Tt7WbgGhf",
         "createdDateTime":"2024-04-01T10:08:07.452Z",
@@ -56,8 +55,7 @@
       "chatViewpoint":{
         "isHidden":false,
         "lastMessageReadDateTime":"2021-05-27T22:13:01.577Z"
-      },
-      "webUrl":"https://teams.microsoft.com/l/chat/19%3A561082c0f3f847a58069deb8eb300807@thread.v2/0?tenantId=b33cbe9f-8ebe-4f2a-912b-7e2a427f477f"
+      }
     },
     {
       "id":"p~WFhXGvZ2NeB62F77zoz0Vt6KDkZLT5qX81QsTFp-1rI6eB6IlrEMa_0t_ozFMZI36vBxkuzkXa2Y5FKDMP3HFwuWcRwDWL7X0kbg1b5ilreJledtOVO8XMB5RHCRsJmTk6G-Pc5j28hDJ7sX-uSZXn653SkDrz5k6_NvamVRoso",
@@ -68,8 +66,7 @@
       "chatViewpoint":{
         "isHidden":false,
         "lastMessageReadDateTime":"0001-01-01T00:00:00Z"
-      },
-      "webUrl":"https://teams.microsoft.com/l/chat/19%3Ad74fc2ed-cb0e-4288-a219-b5c71abaf2aa_8c0a1a67-50ce-4114-bb6c-da9c5dbcf6ca@unq.gbl.spaces/0?tenantId=b33cbe9f-8ebe-4f2a-912b-7e2a427f477f"
+      }
     }
   ]
 }

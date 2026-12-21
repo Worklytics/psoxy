@@ -286,6 +286,9 @@ endpoints:
   - !<redact>
     jsonPaths:
     - "$..links[?(@.linkType=='File')].linkUrl"
+  pathParameterSchemas:
+    id:
+      pattern: "^p~[a-zA-Z0-9_-]+$"
   responseSchema:
     type: "object"
     properties:

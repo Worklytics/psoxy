@@ -4,6 +4,7 @@ import co.worklytics.psoxy.rules.JavaRulesTestBaseCase;
 import co.worklytics.psoxy.rules.Rules2;
 import jdk.jfr.Description;
 import lombok.Getter;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
@@ -29,6 +30,13 @@ public class Copilot_NoAppIds_Tests extends JavaRulesTestBaseCase {
             .exampleSanitizedApiResponsesPath("example-api-responses/sanitized_no-app-ids/")
                 .checkUncompressedSSMLength(false)
                 .build();
+    }
+
+    @Test
+    @Description("no-app-ids requires a pseudonymized (p~) user id in the path")
+    public void getAllEnterpriseInteractions_rawUserIdBlocked() {
+        assertUrlBlocked("https://graph.microsoft.com/beta/copilot/users/8b081ef6-4792-4def-b2c9-c363a1bf41d5/interactionHistory/getAllEnterpriseInteractions");
+        assertUrlAllowed("https://graph.microsoft.com/beta/copilot/users/" + SAMPLE_USER_ID + "/interactionHistory/getAllEnterpriseInteractions");
     }
 
     @ParameterizedTest

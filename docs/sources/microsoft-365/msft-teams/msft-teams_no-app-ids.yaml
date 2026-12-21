@@ -465,6 +465,7 @@ endpoints:
   - !<redact>
     jsonPaths:
     - "$..body.content"
+    - "$..webUrl"
   - !<redactExceptPhrases>
     jsonPaths:
     - "$..topic"
