@@ -5,6 +5,16 @@ in each release's notes.
 
 Changes to be including in future/planned release notes will be added here.
 
+## [0.7.5]
+
+- Microsoft 365 connectors (`azure-ad`, `outlook-cal`, `outlook-mail`, `msft-teams`, `msft-copilot`, `msft-onedrive`): default rules are now loaded from YAML that matches the rules Worklytics maintains for them, replacing the rules previously defined in Java. No configuration change is needed; the rule variants are selected exactly as before.
+  - Endpoints now declare response schemas, so fields Worklytics does not use are dropped rather than passed through.
+  - Endpoints are matched by path template, with ids in `no-app-ids` variants required to be pseudonyms (`p~...`).
+  - `msft-teams`: `userPrincipalName` on call record identities is now dropped instead of pseudonymized.
+  - In `no-app-ids` variants, ids embedded in `@odata.nextLink` (and Copilot `sessionId`/`attachmentId`) keep their reversible `p~` form, so paging works as before.
+  - Docs: the `msft-teams` and `msft-copilot` `_no-userIds.yaml` example rules are renamed `_no-app-ids.yaml`, and `entra-id_no-app-ids_no-orig.yaml` is removed.
+- `outlook-cal`: example API call for calendar view now uses `/v1.0/users/{id}/calendar/calendarView`, the path the rules allow (`terraform plan` may show this change in the generated example calls/test scripts).
+
 ## [0.7.4]
 
 - `chatgpt-enterprise`: Compliance Logs Platform rules now cover four more event types - `AUDIT_LOG` (Agent Channel Audit, Slack/Microsoft Teams default-agent invocations), `AGENT_TRACES` (OTLP span telemetry), `CODEX_TURN` (per-turn Codex usage/cost/classification), and `CODEX_SECURITY_LOG` (Codex security scan configuration/finding/patch events) - plus `version_id` on Codex Site deployment events (independent of `version_number`) and `!<redact>` on citation URLs (`message.content.annotations[*].urls`), replacing the prior reversible `!<tokenize>`. See [docs/sources/chatgpt-enterprise/README.md](docs/sources/chatgpt-enterprise/README.md) for the updated per-event-type scope table.
