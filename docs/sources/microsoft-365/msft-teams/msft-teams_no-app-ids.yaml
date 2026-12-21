@@ -462,6 +462,9 @@ endpoints:
     - "$.['@odata.nextLink', '@odata.prevLink', 'sessions@odata.nextLink']"
     includeEncrypted: true
     regex: "^https://graph.microsoft.com/v1.0/users/([a-zA-Z0-9_-]+)/.*$"
+  - !<redact>
+    jsonPaths:
+    - "$..body.content"
   - !<redactExceptPhrases>
     jsonPaths:
     - "$..topic"

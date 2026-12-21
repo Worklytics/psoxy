@@ -108,6 +108,8 @@ public class TeamsTests extends JavaRulesTestBaseCase {
         );
 
         String sanitized = sanitize(endpoint, jsonResponse);
+        // lastMessagePreview.body.content is the text of the chat's last message
+        assertRedacted(sanitized, "<systemEventMessage/>");
         // "topic" key itself is now retained (RedactExceptPhrases on Chat.topic, added later this
         // session to support topic-based digests); its value is still redacted unless it matches
         // an allowed phrase, so we assert on the values rather than key absence.
@@ -300,9 +302,9 @@ public class TeamsTests extends JavaRulesTestBaseCase {
         );
 
         String sanitized = sanitize(endpoint, jsonResponse);
-        // base variant does not pseudonymize ids (same convention as user.id elsewhere on this
-        // endpoint); "+5564981205182" is a phone-identity's id (organizer_v2.identity.phone.id),
-        // consistent with that convention once organizer_v2 is modeled.
+        // base variant keeps MSFT user ids, but a phone identity's id (organizer_v2.identity.phone.id)
+        // is the phone number itself, so it's pseudonymized
+        assertPseudonymized(sanitized, "+5564981205182");
         assertRedacted(sanitized,
                 "Abbie Wilkins",
                 "Owen Franklin",

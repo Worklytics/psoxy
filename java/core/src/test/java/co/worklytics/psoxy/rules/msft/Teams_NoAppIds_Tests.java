@@ -67,6 +67,8 @@ public class Teams_NoAppIds_Tests extends JavaRulesTestBaseCase {
         String jsonResponse = asJson("Users_chats_" + "v1.0" + ".json");
 
         String sanitized = sanitize(endpoint, jsonResponse);
+        // lastMessagePreview.body.content is the text of the chat's last message
+        assertRedacted(sanitized, "<systemEventMessage/>");
         assertRedacted(sanitized,
                 "@odata.context",
                 "https://graph.microsoft.com/v1.0/$metadata#chats",

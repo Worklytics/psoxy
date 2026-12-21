@@ -47,6 +47,7 @@ endpoints:
     jsonPaths:
     - "$..emailAddress"
     - "$..email"
+    - "$..phone.id"
   - !<redact>
     jsonPaths:
     - "$..organizer_v2.id"
@@ -118,6 +119,7 @@ endpoints:
     jsonPaths:
     - "$..emailAddress"
     - "$..email"
+    - "$..phone.id"
   - !<redact>
     jsonPaths:
     - "$..organizer_v2.id"
@@ -436,6 +438,9 @@ endpoints:
     jsonPaths:
     - "$..emailAddress"
     - "$..email"
+  - !<redact>
+    jsonPaths:
+    - "$..body.content"
   - !<redactExceptPhrases>
     jsonPaths:
     - "$..topic"

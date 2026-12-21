@@ -18,8 +18,7 @@
         "messageType":"unknownFutureValue",
         "from":null,
         "body":{
-          "contentType":"html",
-          "content":"<systemEventMessage/>"
+          "contentType":"html"
         },
         "eventDetail":{
           "@odata.type":"#microsoft.graph.membersAddedEventMessageDetail",
