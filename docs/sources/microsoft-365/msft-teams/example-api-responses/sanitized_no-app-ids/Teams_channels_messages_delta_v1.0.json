@@ -12,6 +12,7 @@
       "chatId":null,
       "importance":"normal",
       "locale":"en-us",
+      "eventDetail":null,
       "id":"1606515483514",
       "from":{
         "application":null,
@@ -48,6 +49,7 @@
       "chatId":null,
       "importance":"normal",
       "locale":"en-us",
+      "eventDetail":null,
       "id":"1606691795113",
       "from":{
         "application":null,

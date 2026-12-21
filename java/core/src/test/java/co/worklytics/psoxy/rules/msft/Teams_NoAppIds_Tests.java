@@ -33,7 +33,7 @@ public class Teams_NoAppIds_Tests extends JavaRulesTestBaseCase {
     }
 
     @Test
-    @Description("Test endpoint:" + PrebuiltSanitizerRules.MS_TEAMS_PATH_TEMPLATES_TEAMS)
+    @Description("Test endpoint:" + MsftTestPaths.MS_TEAMS_PATH_TEMPLATES_TEAMS)
     public void teams() {
         String endpoint = "https://graph.microsoft.com/" + "v1.0" + "/teams";
         String jsonResponse = asJson("Teams_" + "v1.0" + ".json");
@@ -46,7 +46,7 @@ public class Teams_NoAppIds_Tests extends JavaRulesTestBaseCase {
     }
 
     @Test
-    @Description("Test endpoint: " + PrebuiltSanitizerRules.MS_TEAMS_PATH_TEMPLATES_TEAMS_ALL_CHANNELS)
+    @Description("Test endpoint: " + MsftTestPaths.MS_TEAMS_PATH_TEMPLATES_TEAMS_ALL_CHANNELS)
     public void teams_allChannels() {
         String teamId = "172b0cce-e65d-44ce-9a49-91d9f2e8493a";
         String endpoint = "https://graph.microsoft.com/" + "v1.0" + "/teams/" + teamId + "/allChannels";
@@ -60,7 +60,7 @@ public class Teams_NoAppIds_Tests extends JavaRulesTestBaseCase {
     }
 
     @Test
-    @Description("Test endpoint: " + PrebuiltSanitizerRules.MS_TEAMS_PATH_TEMPLATES_USERS_CHATS)
+    @Description("Test endpoint: " + MsftTestPaths.MS_TEAMS_PATH_TEMPLATES_USERS_CHATS)
     public void users_chats() {
         String userId = "p~JuB1uFI_rtVS0Ygtc3m4uxhEiLI-6vn5ySKma20etlGvAJvlFOlnYuRejZSdIm5tmHzio-TdKzazWRwL50vNeFravJETR0l1WAvE219Jwug";
         String endpoint = "https://graph.microsoft.com/" + "v1.0" + "/users/" + userId + "/chats";
@@ -78,7 +78,7 @@ public class Teams_NoAppIds_Tests extends JavaRulesTestBaseCase {
     }
 
     @Test
-    @Description("Test endpoint: " + PrebuiltSanitizerRules.MS_TEAMS_PATH_TEMPLATES_USERS_CHATS)
+    @Description("Test endpoint: " + MsftTestPaths.MS_TEAMS_PATH_TEMPLATES_USERS_CHATS)
     public void users_chats_should_block_user_id() {
         String userId = "8b081ef6-4792-4def-b2c9-c363a1bf41d5";
         String endpoint = "https://graph.microsoft.com/" + "v1.0" + "/users/" + userId + "/chats";
@@ -87,7 +87,7 @@ public class Teams_NoAppIds_Tests extends JavaRulesTestBaseCase {
     }
 
     @Test
-    @Description("Test endpoint: " + PrebuiltSanitizerRules.MS_TEAMS_PATH_TEMPLATES_TEAMS_CHANNELS_MESSAGES)
+    @Description("Test endpoint: " + MsftTestPaths.MS_TEAMS_PATH_TEMPLATES_TEAMS_CHANNELS_MESSAGES)
     public void teams_channels_messages() {
         String teamId = "172b0cce-e65d-44ce-9a49-91d9f2e8493a";
         String channelId = "19:4a95f7d8db4c4e7fae857bcebe0623e6@thread.tacv2";
@@ -95,14 +95,11 @@ public class Teams_NoAppIds_Tests extends JavaRulesTestBaseCase {
         String jsonResponse = asJson("Teams_channels_messages_" + "v1.0" + ".json");
 
         String sanitized = sanitize(endpoint, jsonResponse);
-        assertPseudonymized(sanitized, "8ea0e38b-efb3-4757-924a-5f94061cf8c2");
+        // includes eventDetail.initiator.user.id of a system event message
+        assertPseudonymized(sanitized, "8ea0e38b-efb3-4757-924a-5f94061cf8c2", "1fb8890f-423e-4154-8fbf-db6809bc8756");
         assertRedacted(sanitized,
                 "@odata.context", "https://graph.microsoft.com/v1.0/$metadata#teams('fbe2bf47-16c8-47cf-b4a5-4b9b187c508b')/channels('19%3A4a95f7d8db4c4e7fae857bcebe0623e6%40thread.tacv2')/messages",
-                "@odata.count",
-                // "eventDetail" (ChatMessage.eventDetail, a @JsonTypeInfo-polymorphic field) is
-                // dropped by the generated schema entirely, so initiator.user.id never survives
-                // to be pseudonymized -- it's absent, not merely redacted-in-place.
-                "1fb8890f-423e-4154-8fbf-db6809bc8756"
+                "@odata.count"
         );
 
         Collection<String> oDataUrl = Arrays.asList(
@@ -113,7 +110,7 @@ public class Teams_NoAppIds_Tests extends JavaRulesTestBaseCase {
     }
 
     @Test
-    @Description("Test endpoint: " + PrebuiltSanitizerRules.MS_TEAMS_PATH_TEMPLATES_TEAMS_CHANNELS_MESSAGES_DELTA)
+    @Description("Test endpoint: " + MsftTestPaths.MS_TEAMS_PATH_TEMPLATES_TEAMS_CHANNELS_MESSAGES_DELTA)
     public void teams_channels_messages_delta() {
         String teamId = "172b0cce-e65d-44ce-9a49-91d9f2e8493a";
         String channelId = "channelId";
@@ -134,7 +131,7 @@ public class Teams_NoAppIds_Tests extends JavaRulesTestBaseCase {
     }
 
     @Test
-    @Description("Test endpoint: " + PrebuiltSanitizerRules.MS_TEAMS_PATH_TEMPLATES_CHATS_MESSAGES)
+    @Description("Test endpoint: " + MsftTestPaths.MS_TEAMS_PATH_TEMPLATES_CHATS_MESSAGES)
     public void chats_messages() {
         String chatId = "p~12345";
         String endpoint = "https://graph.microsoft.com/" + "v1.0" + "/chats/" + chatId + "/messages";
@@ -142,14 +139,11 @@ public class Teams_NoAppIds_Tests extends JavaRulesTestBaseCase {
 
         String sanitized = sanitize(endpoint, jsonResponse);
 
-        assertPseudonymized(sanitized, "8ea0e38b-efb3-4757-924a-5f94061cf8c2");
+        // includes eventDetail.initiator.user.id of a system event message
+        assertPseudonymized(sanitized, "8ea0e38b-efb3-4757-924a-5f94061cf8c2", "1fb8890f-423e-4154-8fbf-db6809bc8756");
         assertRedacted(sanitized,
                 "@odata.context", "https://graph.microsoft.com/v1.0/$metadata#chats('19%3A2da4c29f6d7041eca70b638b43d45437%40thread.v2')/messages",
-                "@odata.count",
-                // "eventDetail" (ChatMessage.eventDetail, a @JsonTypeInfo-polymorphic field) is
-                // dropped by the generated schema entirely, so initiator.user.id never survives
-                // to be pseudonymized -- it's absent, not merely redacted-in-place.
-                "1fb8890f-423e-4154-8fbf-db6809bc8756"
+                "@odata.count"
         );
 
         assertReversibleUrlTokenized(sanitized, Collections.singletonList("19:2da4c29f6d7041eca70b638b43d45437@thread.v2"));
@@ -162,7 +156,7 @@ public class Teams_NoAppIds_Tests extends JavaRulesTestBaseCase {
     }
 
     @Test
-    @Description("Test endpoint: " + PrebuiltSanitizerRules.MS_TEAMS_PATH_TEMPLATES_COMMUNICATIONS_CALLS)
+    @Description("Test endpoint: " + MsftTestPaths.MS_TEAMS_PATH_TEMPLATES_COMMUNICATIONS_CALLS)
     public void communications_calls() {
         String callId = "2f1a1100-b174-40a0-aba7-0b405e01ed92";
         String endpoint = "https://graph.microsoft.com/" + "v1.0" + "/communications/calls/" + callId;
@@ -181,7 +175,7 @@ public class Teams_NoAppIds_Tests extends JavaRulesTestBaseCase {
     }
 
     @Test
-    @Description("Test endpoint: " + PrebuiltSanitizerRules.MS_TEAMS_PATH_TEMPLATES_COMMUNICATIONS_CALL_RECORDS_LIST_REGEX)
+    @Description("Test endpoint: " + MsftTestPaths.MS_TEAMS_PATH_TEMPLATES_COMMUNICATIONS_CALL_RECORDS_LIST_REGEX)
     public void communications_callRecords() {
         String endpoint = "https://graph.microsoft.com/" + "v1.0" + "/communications/callRecords";
         String jsonResponse = asJson("Communications_callRecords_" + "v1.0" + ".json");
@@ -210,7 +204,7 @@ public class Teams_NoAppIds_Tests extends JavaRulesTestBaseCase {
     }
 
     @Test
-    @Description("Test endpoint: " + PrebuiltSanitizerRules.MS_TEAMS_PATH_TEMPLATES_COMMUNICATIONS_CALL_RECORDS_REGEX)
+    @Description("Test endpoint: " + MsftTestPaths.MS_TEAMS_PATH_TEMPLATES_COMMUNICATIONS_CALL_RECORDS_REGEX)
     public void communications_callRecord() {
         String callChainId = "2f1a1100-b174-40a0-aba7-0b405e01ed92";
         String endpoint = "https://graph.microsoft.com/" + "v1.0" + "/communications/callRecords/" + callChainId;
@@ -237,7 +231,7 @@ public class Teams_NoAppIds_Tests extends JavaRulesTestBaseCase {
     }
 
     @Test
-    @Description("Test endpoint: " + PrebuiltSanitizerRules.MS_TEAMS_PATH_TEMPLATES_COMMUNICATIONS_CALL_RECORDS_GET_DIRECT_ROUTING_CALLS)
+    @Description("Test endpoint: " + MsftTestPaths.MS_TEAMS_PATH_TEMPLATES_COMMUNICATIONS_CALL_RECORDS_GET_DIRECT_ROUTING_CALLS)
     public void communications_callRecords_getDirectRoutingCalls() {
         String fromDateTime = "2019-11-01";
         String toDateTime = "2019-12-01";
@@ -259,7 +253,7 @@ public class Teams_NoAppIds_Tests extends JavaRulesTestBaseCase {
     }
 
     @Test
-    @Description("Test endpoint: " + PrebuiltSanitizerRules.MS_TEAMS_PATH_TEMPLATES_COMMUNICATIONS_CALL_RECORDS_GET_PSTN_CALLS)
+    @Description("Test endpoint: " + MsftTestPaths.MS_TEAMS_PATH_TEMPLATES_COMMUNICATIONS_CALL_RECORDS_GET_PSTN_CALLS)
     public void communications_callRecords_getPstnCalls() {
         String fromDateTime = "2019-11-01";
         String toDateTime = "2019-12-01";
@@ -281,7 +275,7 @@ public class Teams_NoAppIds_Tests extends JavaRulesTestBaseCase {
     }
 
     @Test
-    @Description("Test endpoint: " + PrebuiltSanitizerRules.MS_TEAMS_PATH_TEMPLATES_USERS_ONLINE_MEETINGS)
+    @Description("Test endpoint: " + MsftTestPaths.MS_TEAMS_PATH_TEMPLATES_USERS_ONLINE_MEETINGS)
     public void users_onlineMeetings() {
         String userId = "p~JuB1uFI_rtVS0Ygtc3m4uxhEiLI-6vn5ySKma20etlGvAJvlFOlnYuRejZSdIm5tmHzio-TdKzazWRwL50vNeFravJETR0l1WAvE219Jwug";
         String endpoint = "https://graph.microsoft.com/" + "v1.0" + "/users/" + userId + "/onlineMeetings";

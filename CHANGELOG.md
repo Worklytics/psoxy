@@ -11,6 +11,7 @@ Changes to be including in future/planned release notes will be added here.
   - Endpoints now declare response schemas, so fields Worklytics does not use are dropped rather than passed through.
   - Endpoints are matched by path template, with ids in `no-app-ids` variants required to be pseudonyms (`p~...`).
   - `msft-teams`: `userPrincipalName` on call record identities is now dropped instead of pseudonymized.
+  - `msft-teams`: chat/channel message `eventDetail` (system events such as calls or members added) keeps only the fields Worklytics uses (event type, ids, call durations/participants, members, initiator); free text such as `chatDisplayName`/`teamDescription` is dropped. In `no-app-ids` variants, `eventDetail.members[].id` is pseudonymized.
   - In `no-app-ids` variants, ids embedded in `@odata.nextLink` (and Copilot `sessionId`/`attachmentId`) keep their reversible `p~` form, so paging works as before.
   - Docs: the `msft-teams` and `msft-copilot` `_no-userIds.yaml` example rules are renamed `_no-app-ids.yaml`, and `entra-id_no-app-ids_no-orig.yaml` is removed.
 - `outlook-cal`: example API call for calendar view now uses `/v1.0/users/{id}/calendar/calendarView`, the path the rules allow (`terraform plan` may show this change in the generated example calls/test scripts).

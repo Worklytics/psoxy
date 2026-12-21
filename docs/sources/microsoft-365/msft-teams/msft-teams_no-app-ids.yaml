@@ -14,6 +14,7 @@ endpoints:
     jsonPaths:
     - "$..user.id"
     - "$..userId"
+    - "$..eventDetail.members[*].id"
   - !<pseudonymize>
     jsonPaths:
     - "$..chatId"
@@ -270,6 +271,7 @@ endpoints:
     jsonPaths:
     - "$..user.id"
     - "$..userId"
+    - "$..eventDetail.members[*].id"
   - !<redact>
     jsonPaths:
     - "$..body.content"
@@ -303,6 +305,7 @@ endpoints:
     jsonPaths:
     - "$..user.id"
     - "$..userId"
+    - "$..eventDetail.members[*].id"
   - !<redact>
     jsonPaths:
     - "$..body.content"
@@ -692,6 +695,11 @@ definitions:
         $ref: "#/definitions/DateTimeTimeZone"
       status:
         type: "string"
+  CallParticipantInfo:
+    type: "object"
+    properties:
+      participant:
+        $ref: "#/definitions/IdentitySet"
   CallRecord:
     type: "object"
     properties:
@@ -830,6 +838,63 @@ definitions:
         format: "date-time"
       etag:
         type: "string"
+      eventDetail:
+        type: "object"
+        properties:
+          '@odata.type':
+            type: "string"
+          callDuration:
+            type: "string"
+          callEventType:
+            type: "string"
+          callId:
+            type: "string"
+          callParticipants:
+            type: "array"
+            items:
+              $ref: "#/definitions/CallParticipantInfo"
+          callRecordingDuration:
+            type: "string"
+          callRecordingStatus:
+            type: "string"
+          callTranscriptICalUid:
+            type: "string"
+          channelId:
+            type: "string"
+          chatId:
+            type: "string"
+          conversationMemberRoles:
+            type: "array"
+            items:
+              type: "string"
+          conversationMemberUser:
+            $ref: "#/definitions/TeamWorkUserIdentity"
+          dataType:
+            type: "string"
+          eventDateTime:
+            type: "string"
+            format: "date-time"
+          initiator:
+            $ref: "#/definitions/IdentitySet"
+          meetingChatEnabled:
+            type: "boolean"
+          meetingChatId:
+            type: "string"
+          meetingOrganizer:
+            $ref: "#/definitions/IdentitySet"
+          members:
+            type: "array"
+            items:
+              $ref: "#/definitions/TeamWorkUserIdentity"
+          tabId:
+            type: "string"
+          teamId:
+            type: "string"
+          teamsAppId:
+            type: "string"
+          visibleHistoryStartDateTime:
+            type: "string"
+            format: "date-time"
       from:
         $ref: "#/definitions/IdentitySet"
       id:

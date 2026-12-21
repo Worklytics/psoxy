@@ -33,7 +33,7 @@ public class Copilot_NoAppIds_Tests extends JavaRulesTestBaseCase {
 
     @ParameterizedTest
     @ValueSource(strings = {"beta"})
-    @Description("Test endpoint:" + PrebuiltSanitizerRules.MS_COPILOT_INTERACTIONS_PATH)
+    @Description("Test endpoint:" + MsftTestPaths.MS_COPILOT_INTERACTIONS_PATH)
     public void getAllEnterpriseInteractions(String apiVersion) {
         String endpoint = "https://graph.microsoft.com/" + apiVersion + "/copilot/users/" + SAMPLE_USER_ID + "/interactionHistory/getAllEnterpriseInteractions";
         String jsonResponse = asJson("response_" + apiVersion + ".json");

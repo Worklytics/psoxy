@@ -26,7 +26,7 @@ public class TeamsTests extends JavaRulesTestBaseCase {
 
     @ParameterizedTest
     @ValueSource(strings = {"v1.0"})
-    @Description("Test endpoint:" + PrebuiltSanitizerRules.MS_TEAMS_PATH_TEMPLATES_TEAMS)
+    @Description("Test endpoint:" + MsftTestPaths.MS_TEAMS_PATH_TEMPLATES_TEAMS)
     public void teams(String apiVersion) {
         String endpoint = "https://graph.microsoft.com/" + apiVersion + "/teams";
         String jsonResponse = asJson("Teams_" + apiVersion + ".json");
@@ -53,7 +53,7 @@ public class TeamsTests extends JavaRulesTestBaseCase {
 
     @ParameterizedTest
     @ValueSource(strings = {"v1.0"})
-    @Description("Test endpoint: " + PrebuiltSanitizerRules.MS_TEAMS_PATH_TEMPLATES_TEAMS_ALL_CHANNELS)
+    @Description("Test endpoint: " + MsftTestPaths.MS_TEAMS_PATH_TEMPLATES_TEAMS_ALL_CHANNELS)
     public void teams_allChannels(String apiVersion) {
         String teamId = "172b0cce-e65d-44ce-9a49-91d9f2e8493a";
         String endpoint = "https://graph.microsoft.com/" + apiVersion + "/teams/" + teamId + "/allChannels";
@@ -82,7 +82,7 @@ public class TeamsTests extends JavaRulesTestBaseCase {
 
     @ParameterizedTest
     @ValueSource(strings = {"v1.0"})
-    @Description("Test endpoint: " + PrebuiltSanitizerRules.MS_TEAMS_PATH_TEMPLATES_USERS_CHATS)
+    @Description("Test endpoint: " + MsftTestPaths.MS_TEAMS_PATH_TEMPLATES_USERS_CHATS)
     public void users_chats(String apiVersion) {
         String userId = "8b081ef6-4792-4def-b2c9-c363a1bf41d5";
         String endpoint = "https://graph.microsoft.com/" + apiVersion + "/users/" + userId + "/chats";
@@ -121,7 +121,7 @@ public class TeamsTests extends JavaRulesTestBaseCase {
 
     @ParameterizedTest
     @ValueSource(strings = {"v1.0"})
-    @Description("Test endpoint: " + PrebuiltSanitizerRules.MS_TEAMS_PATH_TEMPLATES_TEAMS_CHANNELS_MESSAGES)
+    @Description("Test endpoint: " + MsftTestPaths.MS_TEAMS_PATH_TEMPLATES_TEAMS_CHANNELS_MESSAGES)
     public void teams_channels_messages(String apiVersion) {
         String teamId = "172b0cce-e65d-44ce-9a49-91d9f2e8493a";
         String userId = "8b081ef6-4792-4def-b2c9-c363a1bf41d5";
@@ -183,7 +183,7 @@ public class TeamsTests extends JavaRulesTestBaseCase {
 
     @ParameterizedTest
     @ValueSource(strings = {"v1.0"})
-    @Description("Test endpoint: " + PrebuiltSanitizerRules.MS_TEAMS_PATH_TEMPLATES_TEAMS_CHANNELS_MESSAGES_DELTA)
+    @Description("Test endpoint: " + MsftTestPaths.MS_TEAMS_PATH_TEMPLATES_TEAMS_CHANNELS_MESSAGES_DELTA)
     public void teams_channels_messages_delta(String apiVersion) {
         String teamId = "172b0cce-e65d-44ce-9a49-91d9f2e8493a";
         String userId = "8b081ef6-4792-4def-b2c9-c363a1bf41d5";
@@ -231,7 +231,7 @@ public class TeamsTests extends JavaRulesTestBaseCase {
 
     @ParameterizedTest
     @ValueSource(strings = {"v1.0"})
-    @Description("Test endpoint: " + PrebuiltSanitizerRules.MS_TEAMS_PATH_TEMPLATES_CHATS_MESSAGES)
+    @Description("Test endpoint: " + MsftTestPaths.MS_TEAMS_PATH_TEMPLATES_CHATS_MESSAGES)
     public void chats_messages(String apiVersion) {
         String chatId = "fbe2bf47-16c8-47cf-b4a5-4b9b187c508b";
         String endpoint = "https://graph.microsoft.com/" + apiVersion + "/chats/" + chatId + "/messages";
@@ -266,7 +266,7 @@ public class TeamsTests extends JavaRulesTestBaseCase {
 
     @ParameterizedTest
     @ValueSource(strings = {"v1.0"})
-    @Description("Test endpoint: " + PrebuiltSanitizerRules.MS_TEAMS_PATH_TEMPLATES_COMMUNICATIONS_CALLS)
+    @Description("Test endpoint: " + MsftTestPaths.MS_TEAMS_PATH_TEMPLATES_COMMUNICATIONS_CALLS)
     public void communications_calls(String apiVersion) {
         String callId = "2f1a1100-b174-40a0-aba7-0b405e01ed92";
         String endpoint = "https://graph.microsoft.com/" + apiVersion + "/communications/calls/" + callId;
@@ -286,7 +286,7 @@ public class TeamsTests extends JavaRulesTestBaseCase {
     }
 
     @Test
-    @Description("Test endpoint: " + PrebuiltSanitizerRules.MS_TEAMS_PATH_TEMPLATES_COMMUNICATIONS_CALL_RECORDS_LIST_REGEX)
+    @Description("Test endpoint: " + MsftTestPaths.MS_TEAMS_PATH_TEMPLATES_COMMUNICATIONS_CALL_RECORDS_LIST_REGEX)
     public void communications_callRecords() {
         String apiVersion = "v1.0";
         String endpoint = "https://graph.microsoft.com/" + apiVersion + "/communications/callRecords";
@@ -314,7 +314,7 @@ public class TeamsTests extends JavaRulesTestBaseCase {
     }
 
     @Test
-    @Description("Test endpoint: " + PrebuiltSanitizerRules.MS_TEAMS_PATH_TEMPLATES_COMMUNICATIONS_CALL_RECORDS_REGEX)
+    @Description("Test endpoint: " + MsftTestPaths.MS_TEAMS_PATH_TEMPLATES_COMMUNICATIONS_CALL_RECORDS_REGEX)
     public void communications_callRecord() {
         String apiVersion = "v1.0";
         String callChainId = "2f1a1100-b174-40a0-aba7-0b405e01ed92";
@@ -350,7 +350,7 @@ public class TeamsTests extends JavaRulesTestBaseCase {
 
     @ParameterizedTest
     @ValueSource(strings = {"v1.0"})
-    @Description("Test endpoint: " + PrebuiltSanitizerRules.MS_TEAMS_PATH_TEMPLATES_COMMUNICATIONS_CALL_RECORDS_GET_DIRECT_ROUTING_CALLS)
+    @Description("Test endpoint: " + MsftTestPaths.MS_TEAMS_PATH_TEMPLATES_COMMUNICATIONS_CALL_RECORDS_GET_DIRECT_ROUTING_CALLS)
     public void communications_callRecords_getDirectRoutingCalls(String apiVersion) {
         String fromDateTime = "2019-11-01";
         String toDateTime = "2019-12-01";
@@ -388,7 +388,7 @@ public class TeamsTests extends JavaRulesTestBaseCase {
 
     @ParameterizedTest
     @ValueSource(strings = {"v1.0"})
-    @Description("Test endpoint: " + PrebuiltSanitizerRules.MS_TEAMS_PATH_TEMPLATES_COMMUNICATIONS_CALL_RECORDS_GET_PSTN_CALLS)
+    @Description("Test endpoint: " + MsftTestPaths.MS_TEAMS_PATH_TEMPLATES_COMMUNICATIONS_CALL_RECORDS_GET_PSTN_CALLS)
     public void communications_callRecords_getPstnCalls(String apiVersion) {
         String fromDateTime = "2019-11-01";
         String toDateTime = "2019-12-01";
@@ -428,7 +428,7 @@ public class TeamsTests extends JavaRulesTestBaseCase {
 
     @ParameterizedTest
     @ValueSource(strings = {"v1.0"})
-    @Description("Test endpoint: " + PrebuiltSanitizerRules.MS_TEAMS_PATH_TEMPLATES_USERS_ONLINE_MEETINGS)
+    @Description("Test endpoint: " + MsftTestPaths.MS_TEAMS_PATH_TEMPLATES_USERS_ONLINE_MEETINGS)
     public void users_onlineMeetings(String apiVersion) {
         String userId = "dc17674c-81d9-4adb-bfb2-8f6a442e4622";
         String endpoint = "https://graph.microsoft.com/" + apiVersion + "/users/" + userId + "/onlineMeetings";
