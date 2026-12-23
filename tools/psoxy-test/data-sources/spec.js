@@ -1,3 +1,12 @@
+/**
+ * ISO-8601 instant (or, with dateOnly, YYYY-MM-DD) n days before now -- for date windows in
+ * Microsoft Graph calls (eg, calendarView, getPstnCalls)
+ */
+const msftDaysAgo = (days, dateOnly = false) => {
+  const iso = new Date(Date.now() - days * 24 * 60 * 60 * 1000).toISOString();
+  return dateOnly ? iso.slice(0, 10) : iso.replace(/\.\d{3}Z$/, 'Z');
+};
+
 export default {
   asana: {
     name: 'Asana',
@@ -340,6 +349,11 @@ export default {
         pagination: true,
         refs: [
           {
+            name: 'User',
+            accessor: 'value[0].id',
+            pathReplacement: '[user_id]',
+          },
+          {
             name: 'Interaction History',
             accessor: 'value[0].id',
             pathReplacement: '[user_id]',
@@ -347,8 +361,14 @@ export default {
         ],
       },
       {
+        name: 'User',
+        path: '/v1.0/users/[user_id]',
+        params: { $select: 'id,mail' },
+      },
+      {
         name: 'Interaction History',
         path: '/beta/copilot/users/[user_id]/interactionHistory/getAllEnterpriseInteractions',
+        params: { $filter: `createdDateTime gt ${msftDaysAgo(30)}` },
         pagination: true,
       },
     ],
@@ -361,13 +381,31 @@ export default {
       {
         name: 'Users',
         path: '/v1.0/users',
+        params: { $select: 'id,mail,otherMails,proxyAddresses,employeeId,accountEnabled' },
         pagination: true,
+        refs: [
+          {
+            name: 'User',
+            accessor: 'value[0].id',
+            pathReplacement: '[user_id]',
+          },
+        ],
+      },
+      {
+        name: 'User',
+        path: '/v1.0/users/[user_id]',
+        params: { $select: 'id,mail,otherMails,proxyAddresses,employeeId,accountEnabled' },
       },
       {
         name: 'Groups',
         path: '/v1.0/groups',
         pagination: true,
         refs: [
+          {
+            name: 'Group',
+            accessor: 'value[0].id',
+            pathReplacement: '[group_id]',
+          },
           {
             name: 'Group Members',
             accessor: 'value[0].id',
@@ -376,8 +414,13 @@ export default {
         ],
       },
       {
+        name: 'Group',
+        path: '/v1.0/groups/[group_id]',
+      },
+      {
         name: 'Group Members',
         path: '/v1.0/groups/[group_id]/members',
+        params: { $select: 'id', $count: 'true' },
         pagination: true,
       },
     ],
@@ -415,6 +458,7 @@ export default {
       {
         name: 'User Drives',
         path: '/v1.0/users/[user_id]/drives',
+        params: { $select: 'id,driveType,system,createdBy,createdDateTime,lastModifiedBy,lastModifiedDateTime' },
         pagination: true,
         refs: [
           {
@@ -454,14 +498,16 @@ export default {
       {
         name: 'Drive Activities',
         path: '/v1.0/drives/[drive_id]/activities',
-        // rules only allow $expand/$skiptoken here, not $top
         pagination: true,
+        // rules only allow $expand/$skiptoken here: follow next links, but don't send $top
+        pageSizeParam: null,
       },
       {
         name: 'Item Activities',
         path: '/v1.0/drives/[drive_id]/items/[item_id]/activities',
-        // rules only allow $expand/$skiptoken here, not $top
         pagination: true,
+        // rules only allow $expand/$skiptoken here: follow next links, but don't send $top
+        pageSizeParam: null,
       },
     ],
   },
@@ -477,16 +523,108 @@ export default {
         pagination: true,
         refs: [
           {
+            name: 'User',
+            accessor: 'value[0].id',
+            pathReplacement: '[user_id]',
+          },
+          {
             name: 'User Chats',
+            accessor: 'value[0].id',
+            pathReplacement: '[user_id]',
+          },
+          {
+            name: 'User Meeting Chats',
             accessor: 'value[0].id',
             pathReplacement: '[user_id]',
           },
         ],
       },
       {
+        name: 'User',
+        path: '/v1.0/users/[user_id]',
+        params: { $select: 'id,mail' },
+      },
+      {
         name: 'User Chats',
         path: '/v1.0/users/[user_id]/chats',
+        params: { $expand: 'lastMessagePreview' },
         pagination: true,
+        refs: [
+          {
+            name: 'Chat Messages',
+            accessor: 'value[0].id',
+            pathReplacement: '[chat_id]',
+          },
+        ],
+      },
+      {
+        // meeting chats carry the online meeting's join URL and organizer, used to look up the
+        // meeting and its attendance reports below
+        name: 'User Meeting Chats',
+        path: '/v1.0/users/[user_id]/chats',
+        params: { $expand: 'lastMessagePreview', $filter: "chatType eq 'meeting'" },
+        pagination: true,
+        refs: [
+          {
+            name: 'Online Meeting',
+            accessor: 'value[0].onlineMeetingInfo.organizer.id',
+            pathReplacement: '[organizer_id]',
+          },
+          {
+            name: 'Online Meeting',
+            accessor: 'value[0].onlineMeetingInfo.joinWebUrl',
+            paramReplacement: '$filter',
+            paramTemplate: "JoinWebUrl eq '{value}'",
+          },
+          {
+            name: 'Meeting Attendance Reports',
+            accessor: 'value[0].onlineMeetingInfo.organizer.id',
+            pathReplacement: '[organizer_id]',
+          },
+          {
+            name: 'Meeting Attendance Report',
+            accessor: 'value[0].onlineMeetingInfo.organizer.id',
+            pathReplacement: '[organizer_id]',
+          },
+        ],
+      },
+      {
+        name: 'Chat Messages',
+        path: '/v1.0/chats/[chat_id]/messages',
+        pagination: true,
+      },
+      {
+        name: 'Online Meeting',
+        path: '/v1.0/users/[organizer_id]/onlineMeetings',
+        params: {},
+        refs: [
+          {
+            name: 'Meeting Attendance Reports',
+            accessor: 'value[0].id',
+            pathReplacement: '[meeting_id]',
+          },
+          {
+            name: 'Meeting Attendance Report',
+            accessor: 'value[0].id',
+            pathReplacement: '[meeting_id]',
+          },
+        ],
+      },
+      {
+        name: 'Meeting Attendance Reports',
+        path: '/v1.0/users/[organizer_id]/onlineMeetings/[meeting_id]/attendanceReports',
+        refs: [
+          {
+            name: 'Meeting Attendance Report',
+            accessor: 'value[0].id',
+            pathReplacement: '[report_id]',
+          },
+        ],
+      },
+      {
+        name: 'Meeting Attendance Report',
+        path: '/v1.0/users/[organizer_id]/onlineMeetings/[meeting_id]/attendanceReports/[report_id]',
+        params: { $expand: 'attendanceRecords' },
       },
       {
         name: 'Teams',
@@ -503,16 +641,27 @@ export default {
             accessor: 'value[0].id',
             pathReplacement: '[team_id]',
           },
+          {
+            name: 'Channel Messages Delta',
+            accessor: 'value[0].id',
+            pathReplacement: '[team_id]',
+          },
         ],
       },
       {
         name: 'Teams Channels',
         path: '/v1.0/teams/[team_id]/allChannels',
-        // rules only allow $select/$filter here, not $top
         pagination: true,
+        // rules only allow $select/$filter here: follow next links, but don't send $top
+        pageSizeParam: null,
         refs: [
           {
             name: 'Channel Messages',
+            accessor: 'value[0].id',
+            pathReplacement: '[channel_id]',
+          },
+          {
+            name: 'Channel Messages Delta',
             accessor: 'value[0].id',
             pathReplacement: '[channel_id]',
           },
@@ -522,6 +671,44 @@ export default {
         name: 'Channel Messages',
         path: '/v1.0/teams/[team_id]/channels/[channel_id]/messages',
         pagination: true,
+      },
+      {
+        name: 'Channel Messages Delta',
+        path: '/v1.0/teams/[team_id]/channels/[channel_id]/messages/delta',
+        pagination: true,
+      },
+      {
+        name: 'Call Records',
+        path: '/v1.0/communications/callRecords',
+        pagination: true,
+        // rules don't allow $top here: follow next links only
+        pageSizeParam: null,
+        refs: [
+          {
+            name: 'Call Record',
+            accessor: 'value[0].id',
+            pathReplacement: '[call_record_id]',
+          },
+        ],
+      },
+      {
+        name: 'Call Record',
+        path: '/v1.0/communications/callRecords/[call_record_id]',
+        params: { $expand: 'sessions($expand=segments)' },
+      },
+      {
+        name: 'PSTN Calls',
+        path: `/v1.0/communications/callRecords/getPstnCalls(fromDateTime=${msftDaysAgo(30, true)},toDateTime=${msftDaysAgo(0, true)})`,
+        pagination: true,
+        // rules don't allow $top here: follow next links only
+        pageSizeParam: null,
+      },
+      {
+        name: 'Direct Routing Calls',
+        path: `/v1.0/communications/callRecords/getDirectRoutingCalls(fromDateTime=${msftDaysAgo(30, true)},toDateTime=${msftDaysAgo(0, true)})`,
+        pagination: true,
+        // rules don't allow $top here: follow next links only
+        pageSizeParam: null,
       },
     ],
   },
@@ -537,22 +724,73 @@ export default {
         pagination: true,
         refs: [
           {
+            name: 'User',
+            accessor: 'value[0].id',
+            pathReplacement: '[user_id]',
+          },
+          {
+            name: 'Calendar View',
+            accessor: 'value[0].id',
+            pathReplacement: '[user_id]',
+          },
+          {
             name: 'Events',
+            accessor: 'value[0].id',
+            pathReplacement: '[user_id]',
+          },
+          {
+            name: 'Event',
+            accessor: 'value[0].id',
+            pathReplacement: '[user_id]',
+          },
+          {
+            name: 'Mailbox Settings',
             accessor: 'value[0].id',
             pathReplacement: '[user_id]',
           },
         ],
       },
       {
+        name: 'User',
+        path: '/v1.0/users/[user_id]',
+        params: { $select: 'id,mail' },
+      },
+      {
+        name: 'Calendar View',
+        path: '/v1.0/users/[user_id]/calendar/calendarView',
+        params: { startDateTime: msftDaysAgo(30), endDateTime: msftDaysAgo(0) },
+        pagination: true,
+      },
+      {
         name: 'Events',
         path: '/v1.0/users/[user_id]/events',
         pagination: true,
+        refs: [
+          {
+            name: 'Event',
+            accessor: 'value[0].id',
+            pathReplacement: '[event_id]',
+          },
+        ],
+      },
+      {
+        name: 'Event',
+        path: '/v1.0/users/[user_id]/events/[event_id]',
+      },
+      {
+        name: 'Mailbox Settings',
+        path: '/v1.0/users/[user_id]/mailboxSettings',
       },
       {
         name: 'Groups',
         path: '/v1.0/groups',
         pagination: true,
         refs: [
+          {
+            name: 'Group',
+            accessor: 'value[0].id',
+            pathReplacement: '[group_id]',
+          },
           {
             name: 'Group Members',
             accessor: 'value[0].id',
@@ -561,8 +799,13 @@ export default {
         ],
       },
       {
+        name: 'Group',
+        path: '/v1.0/groups/[group_id]',
+      },
+      {
         name: 'Group Members',
         path: '/v1.0/groups/[group_id]/members',
+        params: { $select: 'id', $count: 'true' },
         pagination: true,
       },
     ],
@@ -579,6 +822,11 @@ export default {
         pagination: true,
         refs: [
           {
+            name: 'User',
+            accessor: 'value[0].id',
+            pathReplacement: '[user_id]',
+          },
+          {
             name: 'Mailbox Settings',
             accessor: 'value[0].id',
             pathReplacement: '[user_id]',
@@ -588,24 +836,22 @@ export default {
             accessor: 'value[0].id',
             pathReplacement: '[user_id]',
           },
-        ],
-      },
-      {
-        name: 'Groups',
-        path: '/v1.0/groups',
-        pagination: true,
-        refs: [
           {
-            name: 'Group Members',
+            name: 'Messages Sent (folder by name)',
             accessor: 'value[0].id',
-            pathReplacement: '[group_id]',
+            pathReplacement: '[user_id]',
+          },
+          {
+            name: 'Message',
+            accessor: 'value[0].id',
+            pathReplacement: '[user_id]',
           },
         ],
       },
       {
-        name: 'Group Members',
-        path: '/v1.0/groups/[group_id]/members',
-        pagination: true,
+        name: 'User',
+        path: '/v1.0/users/[user_id]',
+        params: { $select: 'id,mail' },
       },
       {
         name: 'Mailbox Settings',
@@ -614,8 +860,52 @@ export default {
       {
         name: 'Messages Sent',
         path: '/v1.0/users/[user_id]/mailFolders/SentItems/messages',
+        params: { $filter: `SentDateTime gt ${msftDaysAgo(30)}`, $orderby: 'SentDateTime desc' },
         pagination: true,
-      }
+        refs: [
+          {
+            name: 'Message',
+            accessor: 'value[0].id',
+            pathReplacement: '[message_id]',
+          },
+        ],
+      },
+      {
+        name: 'Messages Sent (folder by name)',
+        path: "/v1.0/users/[user_id]/mailFolders('SentItems')/messages",
+        pagination: true,
+      },
+      {
+        name: 'Message',
+        path: '/v1.0/users/[user_id]/messages/[message_id]',
+      },
+      {
+        name: 'Groups',
+        path: '/v1.0/groups',
+        pagination: true,
+        refs: [
+          {
+            name: 'Group',
+            accessor: 'value[0].id',
+            pathReplacement: '[group_id]',
+          },
+          {
+            name: 'Group Members',
+            accessor: 'value[0].id',
+            pathReplacement: '[group_id]',
+          },
+        ],
+      },
+      {
+        name: 'Group',
+        path: '/v1.0/groups/[group_id]',
+      },
+      {
+        name: 'Group Members',
+        path: '/v1.0/groups/[group_id]/members',
+        params: { $select: 'id', $count: 'true' },
+        pagination: true,
+      },
     ],
   },
   'slack-discovery-api': {

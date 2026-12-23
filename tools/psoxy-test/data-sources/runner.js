@@ -7,6 +7,7 @@ import getLogger from '../lib/logger.js';
 
 const DEFAULT_MAX_PAGES = 3;
 const DEFAULT_PAGE_SIZE = 1;
+const UNRESOLVED_PLACEHOLDER = /\[[a-z_]+\]/;
 
 /**
  * A `@odata.nextLink` is an *absolute* graph.microsoft.com URL. To keep
@@ -45,6 +46,34 @@ function mergePagesForRefs(pages) {
 }
 
 /**
+ * @param {string} path - endpoint path, possibly with "[placeholder]"s filled from previous responses
+ * @returns {string|undefined} the first placeholder still unfilled, if any
+ */
+function unresolvedPlaceholder(path) {
+  return path.match(UNRESOLVED_PLACEHOLDER)?.[0];
+}
+
+/**
+ * Query params for an endpoint's initial call: its own params plus, when paginating, the data
+ * source's page-size param -- unless the endpoint opts out with `pageSizeParam: null` (eg, rules
+ * don't allow `$top` there), in which case next-page links are still followed.
+ *
+ * @param {Object} endpoint - spec endpoint
+ * @param {string} [dataSourcePageSizeParam] - data source's page-size param (eg, `$top`)
+ * @param {boolean} shouldPaginate
+ * @param {number} pageSize
+ * @returns {Object}
+ */
+function endpointParams(endpoint, dataSourcePageSizeParam, shouldPaginate, pageSize) {
+  const pageSizeParam = endpoint.pageSizeParam !== undefined ? endpoint.pageSizeParam : dataSourcePageSizeParam;
+  const params = { ...endpoint.params };
+  if (shouldPaginate && pageSizeParam) {
+    params[pageSizeParam] = pageSize;
+  }
+  return params;
+}
+
+/**
  * Run multiple psoxy test calls depending on options.dataSource spec
  *
  * @param {Object} options - see `../psoxy-test-call.js`
@@ -52,7 +81,8 @@ function mergePagesForRefs(pages) {
  *   `$top` and follow `@odata.nextLink`. Off by default - endpoints run as a single call.
  * @param {number} [options.pageSize] - with `paginate`, page size ($top) requested per call (default 1)
  * @param {number} [options.maxPages] - with `paginate`, max pages to follow per endpoint (default 3)
- * @returns {Object}
+ * @returns {Object} result per endpoint name; `{ skipped: true, reason }` for endpoints whose path
+ *   placeholders weren't filled by a previous response
  */
 async function callDataSourceEndpoints(options) {
   const logger = getLogger(options.verbose);
@@ -73,12 +103,17 @@ async function callDataSourceEndpoints(options) {
   const results = {};
 
   for (const endpoint of dataSourceSpec.endpoints) {
-    const shouldPaginate = paginate && !!endpoint.pagination;
-
-    const params = { ...endpoint.params };
-    if (shouldPaginate && pageSizeParam) {
-      params[pageSizeParam] = pageSize;
+    // a placeholder not filled by an earlier endpoint's response (eg, no meeting chats found, so
+    // no meeting to look up): skip, rather than calling the proxy with a literal "[placeholder]"
+    const unresolved = unresolvedPlaceholder(endpoint.path);
+    if (unresolved) {
+      logger.info(`${chalk.blue(dataSourceSpec.name)}, ${endpoint.name} endpoint -> ${chalk.yellow('skipped')}: no value found for ${unresolved} in a previous response`);
+      results[endpoint.name] = { skipped: true, reason: `no value for ${unresolved}` };
+      continue;
     }
+
+    const shouldPaginate = paginate && !!endpoint.pagination;
+    const params = endpointParams(endpoint, pageSizeParam, shouldPaginate, pageSize);
 
     let paramsString = '';
     if (Object.keys(params).length > 0) {
@@ -126,4 +161,4 @@ async function callDataSourceEndpoints(options) {
   return results;
 }
 
-export { callDataSourceEndpoints };
+export { callDataSourceEndpoints, endpointParams, unresolvedPlaceholder };

@@ -325,7 +325,11 @@ function transformSpecWithResponse(endpointName = '', sourceData = {}, spec = {}
         }
 
         if (ref.paramReplacement) {
-          target.params[ref.paramReplacement] = valueReplacement;
+          // optional template, eg "JoinWebUrl eq '{value}'" for an OData $filter
+          target.params = target.params ?? {};
+          target.params[ref.paramReplacement] = ref.paramTemplate
+            ? ref.paramTemplate.replace('{value}', valueReplacement)
+            : valueReplacement;
         }
       }
     }
