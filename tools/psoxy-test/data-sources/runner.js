@@ -42,7 +42,7 @@ function mergePagesForRefs(pages) {
       merged.value = (merged.value || []).concat(value);
     }
     return merged;
-  }, { ...pages[0]?.data });
+  }, { ...pages[0]?.data, value: [] });
 }
 
 /**
@@ -161,4 +161,4 @@ async function callDataSourceEndpoints(options) {
   return results;
 }
 
-export { callDataSourceEndpoints, endpointParams, unresolvedPlaceholder };
+export { callDataSourceEndpoints, endpointParams, mergePagesForRefs, unresolvedPlaceholder };

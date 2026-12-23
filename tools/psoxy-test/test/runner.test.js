@@ -1,6 +1,7 @@
 // Assisted-by: Claude claude-opus-5-5
 import test from 'ava';
-import { endpointParams, unresolvedPlaceholder } from '../data-sources/runner.js';
+import { endpointParams, mergePagesForRefs, unresolvedPlaceholder } from '../data-sources/runner.js';
+import spec from '../data-sources/spec.js';
 
 test('endpointParams: adds page-size param only when paginating', (t) => {
   const endpoint = { params: { $select: 'id' }, pagination: true };
@@ -26,4 +27,13 @@ test('unresolvedPlaceholder: reports placeholders not filled by previous respons
   // OData function-call / key syntax isn't a placeholder
   t.is(unresolvedPlaceholder("/v1.0/users/abc/mailFolders('SentItems')/messages"), undefined);
   t.is(unresolvedPlaceholder('/v1.0/communications/callRecords/getPstnCalls(fromDateTime=2026-01-01,toDateTime=2026-01-31)'), undefined);
+});
+
+test('mergePagesForRefs: each page contributes its items once', (t) => {
+  const pages = [{ data: { value: ['first'], '@odata.nextLink': 'next' } }, { data: { value: ['second'] } }];
+  t.deepEqual(mergePagesForRefs(pages).value, ['first', 'second']);
+});
+
+test('spec: legacy azure-ad name maps to the Entra ID spec', (t) => {
+  t.is(spec['azure-ad'], spec['msft-entra-id']);
 });

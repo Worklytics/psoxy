@@ -564,7 +564,11 @@ public class TeamsTests extends JavaRulesTestBaseCase {
                 InvocationExample.of(baseEndpoint + "/users/dc17674c-81d9-4adb-bfb2-8f6a442e4622/onlineMeetings/MSpkYzE3Njc0Yy04MWQ5LTRhZGItYmZ/attendanceReports?$select=id&$top=50&$skiptoken=abcXYZ123&$filter=totalParticipantCount%20gt%200&$orderby=id&$count=true&$expand=attendanceRecords&$format=json&$search=test&$skip=10", "Users_onlineMeetings_attendanceReports_" + apiVersion + ".json"),
                 InvocationExample.of(baseEndpoint + "/users/dc17674c-81d9-4adb-bfb2-8f6a442e4622/onlineMeetings/MSpkYzE3Njc0Yy04MWQ5LTRhZGItYmZ/attendanceReports/c9b6db1c-d5eb-427d-a5c0-20088d9b22d7?$expand=attendanceRecords", "Users_onlineMeetings_attendanceReport_" + apiVersion + ".json"),
                 // .../attendanceReports/{id} - with all allowed query params
-                InvocationExample.of(baseEndpoint + "/users/dc17674c-81d9-4adb-bfb2-8f6a442e4622/onlineMeetings/MSpkYzE3Njc0Yy04MWQ5LTRhZGItYmZ/attendanceReports/c9b6db1c-d5eb-427d-a5c0-20088d9b22d7?$select=id&$top=50&$skiptoken=abcXYZ123&$filter=totalParticipantCount%20gt%200&$orderby=id&$count=true&$expand=attendanceRecords&$format=json&$search=test&$skip=10", "Users_onlineMeetings_attendanceReport_" + apiVersion + ".json")
+                InvocationExample.of(baseEndpoint + "/users/dc17674c-81d9-4adb-bfb2-8f6a442e4622/onlineMeetings/MSpkYzE3Njc0Yy04MWQ5LTRhZGItYmZ/attendanceReports/c9b6db1c-d5eb-427d-a5c0-20088d9b22d7?$select=id&$top=50&$skiptoken=abcXYZ123&$filter=totalParticipantCount%20gt%200&$orderby=id&$count=true&$expand=attendanceRecords&$format=json&$search=test&$skip=10", "Users_onlineMeetings_attendanceReport_" + apiVersion + ".json"),
+                // system events: role update and callEnded with a phone participant
+                InvocationExample.of(baseEndpoint + "/chats/19:2da4c29f6d7041eca70b638b43d45437@thread.v2/messages", "system-events-messages_phone.json"),
+                // 1:1 chat whose lastMessagePreview has a user sender
+                InvocationExample.of(baseEndpoint + "/users/8b081ef6-4792-4def-b2c9-c363a1bf41d5/chats", "Users_chats_preview_from_user_v1.0.json")
         );
     }
 }

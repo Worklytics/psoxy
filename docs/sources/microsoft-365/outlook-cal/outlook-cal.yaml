@@ -42,6 +42,8 @@ endpoints:
   responseSchema:
     type: "object"
     properties:
+      displayName:
+        type: "string"
       id:
         type: "string"
       mail:
@@ -137,104 +139,6 @@ endpoints:
       userType:
         type: "string"
 - pathTemplate: "/v1.0/users/{userId}/calendar/calendarView"
-  transforms:
-  - !<pseudonymize>
-    jsonPaths:
-    - "$..emailAddress.address"
-  - !<filterTokenByRegex>
-    jsonPaths:
-    - "$..body.content"
-    - "$..bodyPreview"
-    delimiter: "\\s+"
-    filters:
-    - "https://[^.]+\\.zoom\\.us/.*"
-  - !<redactRegexMatches>
-    jsonPaths:
-    - "$..location.uniqueId"
-    - "$..locations[*].uniqueId"
-    - "$..location.displayName"
-    - "$..locations[*].displayName"
-    - "$..location.locationUri"
-    - "$..locations[*].locationUri"
-    - "$..onlineMeeting.joinUrl"
-    - "$..onlineMeetingUrl"
-    - "$..body.content"
-    - "$..bodyPreview"
-    redactions:
-    - "(?i)pwd=[^&]*"
-  - !<redactExceptPhrases>
-    jsonPaths:
-    - "$..subject"
-    allowedPhrases:
-    - "Focus Time"
-    - "Focus"
-    - "No Meetings"
-    - "No Meeting"
-    - "no mtg"
-    - "Prep"
-    - "OOO"
-    - "Out of Office"
-    - "Out of the Office"
-    - "call"
-    - "brainstorm"
-    - "brainstorming"
-    - "brain storm"
-    - "check in"
-    - "check-in"
-    - "checkin"
-    - "coffee"
-    - "food"
-    - "happy hour"
-    - "lunch"
-    - "office hours"
-    - "onsite"
-    - "on-site"
-    - "social"
-    - "stand up"
-    - "stand-up"
-    - "standup"
-    - "team building"
-    - "teambuilding"
-    - "daily"
-    - "bi-weekly"
-    - "biweekly"
-    - "weekly"
-    - "monthly"
-    - "quarterly"
-    - "1:1"
-    - "1-on-1"
-    - "one-on-one"
-    - "all-hands"
-    - "all hands"
-    - "allhands"
-    - "team meeting"
-    - "decision making"
-    - "decision"
-    - "hand off"
-    - "hand-off"
-    - "handoff"
-    - "handover"
-    - "information sharing"
-    - "problem solving"
-    - "retro"
-    - "review"
-    - "sprint"
-  responseSchema:
-    type: "object"
-    properties:
-      '@microsoft.graph.hasMoreData':
-        type: "boolean"
-      '@odata.context':
-        type: "string"
-      '@odata.deltaLink':
-        type: "string"
-      '@odata.nextLink':
-        type: "string"
-      value:
-        type: "array"
-        items:
-          $ref: "#/definitions/Event"
-- pathTemplate: "/v1.0/users/{userId}/calendars/{calendarId}/events"
   transforms:
   - !<pseudonymize>
     jsonPaths:
@@ -430,7 +334,75 @@ endpoints:
         type: "array"
         items:
           $ref: "#/definitions/Event"
-- pathTemplate: "/v1.0/users/{userId}/events/{eventId}"
+- pathTemplate: "/v1.0/users/{userId}/mailboxSettings"
+  transforms:
+  - !<redact>
+    jsonPaths:
+    - "$..['@odata.context']"
+  responseSchema:
+    type: "object"
+    properties:
+      '@odata.context':
+        type: "string"
+      archiveFolder:
+        type: "string"
+      automaticRepliesSetting:
+        $ref: "#/definitions/AutomaticRepliesSettings"
+      dateFormat:
+        type: "string"
+      delegateMeetingMessageDeliveryOptions:
+        type: "string"
+      language:
+        $ref: "#/definitions/LocaleInfo"
+      timeFormat:
+        type: "string"
+      timeZone:
+        type: "string"
+      userPurpose:
+        type: "string"
+      workingHours:
+        $ref: "#/definitions/WorkingHours"
+- pathRegex: "^/v1.0/groups/[^/]+/members(/[^/?]+)?(\\?.*)?$"
+  allowedQueryParams:
+  - "$top"
+  - "$select"
+  - "$skiptoken"
+  - "$orderBy"
+  - "$count"
+  allowedRequestHeaders:
+  - "ConsistencyLevel"
+  transforms:
+  - !<pseudonymize>
+    jsonPaths:
+    - "$..employeeId"
+    - "$..userPrincipalName"
+    - "$..imAddresses[*]"
+    - "$..mail"
+    - "$..otherMails[*]"
+    - "$..onPremisesSamAccountName"
+    - "$..onPremisesUserPrincipalName"
+    - "$..onPremisesDistinguishedName"
+    - "$..onPremisesImmutableId"
+    - "$..identities[*].issuerAssignedId"
+  - !<pseudonymizeRegexMatches>
+    jsonPaths:
+    - "$..proxyAddresses[*]"
+    regex: "(?i)^smtp:(.*)$"
+  responseSchema:
+    type: "object"
+    properties:
+      '@microsoft.graph.hasMoreData':
+        type: "boolean"
+      '@odata.deltaLink':
+        type: "string"
+      '@odata.nextLink':
+        type: "string"
+      value:
+        type: "array"
+        items:
+          $ref: "#/definitions/GraphGroupMember"
+- pathRegex: "^/v1.0/users/[^/]+/(calendars(/[^/]+|\\('[^/]+'\\))/)?events/[^/?]+(\\\
+    ?.*)?$"
   transforms:
   - !<pseudonymize>
     jsonPaths:
@@ -614,65 +586,96 @@ endpoints:
         type: "string"
       workItemId:
         type: "string"
-- pathTemplate: "/v1.0/users/{userId}/mailboxSettings"
-  transforms:
-  - !<redact>
-    jsonPaths:
-    - "$..['@odata.context']"
-  responseSchema:
-    type: "object"
-    properties:
-      '@odata.context':
-        type: "string"
-      archiveFolder:
-        type: "string"
-      automaticRepliesSetting:
-        $ref: "#/definitions/AutomaticRepliesSettings"
-      dateFormat:
-        type: "string"
-      delegateMeetingMessageDeliveryOptions:
-        type: "string"
-      language:
-        $ref: "#/definitions/LocaleInfo"
-      timeFormat:
-        type: "string"
-      timeZone:
-        type: "string"
-      userPurpose:
-        type: "string"
-      workingHours:
-        $ref: "#/definitions/WorkingHours"
-- pathRegex: "^/v1.0/groups/[^/]+/members(/[^/?]+)?(\\?.*)?$"
-  allowedQueryParams:
-  - "$top"
-  - "$select"
-  - "$skiptoken"
-  - "$orderBy"
-  - "$count"
-  allowedRequestHeaders:
-  - "ConsistencyLevel"
+- pathRegex: "^/v1.0/users/[^/]+/calendars(/[^/]+|\\('[^/]+'\\))/events(\\?.*)?$"
   transforms:
   - !<pseudonymize>
     jsonPaths:
-    - "$..employeeId"
-    - "$..userPrincipalName"
-    - "$..imAddresses[*]"
-    - "$..mail"
-    - "$..otherMails[*]"
-    - "$..onPremisesSamAccountName"
-    - "$..onPremisesUserPrincipalName"
-    - "$..onPremisesDistinguishedName"
-    - "$..onPremisesImmutableId"
-    - "$..identities[*].issuerAssignedId"
-  - !<pseudonymizeRegexMatches>
+    - "$..emailAddress.address"
+  - !<filterTokenByRegex>
     jsonPaths:
-    - "$..proxyAddresses[*]"
-    regex: "(?i)^smtp:(.*)$"
+    - "$..body.content"
+    - "$..bodyPreview"
+    delimiter: "\\s+"
+    filters:
+    - "https://[^.]+\\.zoom\\.us/.*"
+  - !<redactRegexMatches>
+    jsonPaths:
+    - "$..location.uniqueId"
+    - "$..locations[*].uniqueId"
+    - "$..location.displayName"
+    - "$..locations[*].displayName"
+    - "$..location.locationUri"
+    - "$..locations[*].locationUri"
+    - "$..onlineMeeting.joinUrl"
+    - "$..onlineMeetingUrl"
+    - "$..body.content"
+    - "$..bodyPreview"
+    redactions:
+    - "(?i)pwd=[^&]*"
+  - !<redactExceptPhrases>
+    jsonPaths:
+    - "$..subject"
+    allowedPhrases:
+    - "Focus Time"
+    - "Focus"
+    - "No Meetings"
+    - "No Meeting"
+    - "no mtg"
+    - "Prep"
+    - "OOO"
+    - "Out of Office"
+    - "Out of the Office"
+    - "call"
+    - "brainstorm"
+    - "brainstorming"
+    - "brain storm"
+    - "check in"
+    - "check-in"
+    - "checkin"
+    - "coffee"
+    - "food"
+    - "happy hour"
+    - "lunch"
+    - "office hours"
+    - "onsite"
+    - "on-site"
+    - "social"
+    - "stand up"
+    - "stand-up"
+    - "standup"
+    - "team building"
+    - "teambuilding"
+    - "daily"
+    - "bi-weekly"
+    - "biweekly"
+    - "weekly"
+    - "monthly"
+    - "quarterly"
+    - "1:1"
+    - "1-on-1"
+    - "one-on-one"
+    - "all-hands"
+    - "all hands"
+    - "allhands"
+    - "team meeting"
+    - "decision making"
+    - "decision"
+    - "hand off"
+    - "hand-off"
+    - "handoff"
+    - "handover"
+    - "information sharing"
+    - "problem solving"
+    - "retro"
+    - "review"
+    - "sprint"
   responseSchema:
     type: "object"
     properties:
       '@microsoft.graph.hasMoreData':
         type: "boolean"
+      '@odata.context':
+        type: "string"
       '@odata.deltaLink':
         type: "string"
       '@odata.nextLink':
@@ -680,7 +683,7 @@ endpoints:
       value:
         type: "array"
         items:
-          $ref: "#/definitions/GraphGroupMember"
+          $ref: "#/definitions/Event"
 definitions:
   Attachment:
     type: "object"
@@ -846,6 +849,8 @@ definitions:
   GraphGroup:
     type: "object"
     properties:
+      displayName:
+        type: "string"
       id:
         type: "string"
       mail:

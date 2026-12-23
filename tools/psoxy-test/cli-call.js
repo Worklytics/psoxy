@@ -55,6 +55,7 @@ const AWS_ACCESS_DENIED_EXCEPTION_REGEXP = new RegExp(/(?<arn>arn:aws:iam::\d+:\
       'Data source to test all available endpoints').choices([
         //TODO: pull this list from terraform console or something??
         'asana',
+        'azure-ad', // legacy name of msft-entra-id
         'dropbox-business',
         'gcal',
         'gdrive',

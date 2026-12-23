@@ -94,7 +94,9 @@ public class Copilot_NoAppIds_Tests extends JavaRulesTestBaseCase {
             // /v1.0/users/{id} - with all allowed query params
             InvocationExample.of("https://graph.microsoft.com/v1.0/users/" + SAMPLE_USER_ID + "?$select=id,mail", "user.json"),
             // /v1.0/users (collection) - with all allowed query params
-            InvocationExample.of("https://graph.microsoft.com/v1.0/users?$top=50&$select=id,mail&$skiptoken=abcXYZ123&$orderBy=id&$count=true&$filter=startswith(userPrincipalName,'a')", "users.json")
+            InvocationExample.of("https://graph.microsoft.com/v1.0/users?$top=50&$select=id,mail&$skiptoken=abcXYZ123&$orderBy=id&$count=true&$filter=startswith(userPrincipalName,'a')", "users.json"),
+            // user sender with tag/conversation mentions, device sender, non-bot application sender
+            InvocationExample.of(baseEndpoint + "/copilot/users/" + SAMPLE_USER_ID + "/interactionHistory/getAllEnterpriseInteractions", "response_mentions_and_non_user_senders_beta.json")
         );
     }
 }

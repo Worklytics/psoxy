@@ -42,6 +42,8 @@ endpoints:
   responseSchema:
     type: "object"
     properties:
+      displayName:
+        type: "string"
       id:
         type: "string"
       mail:
@@ -415,6 +417,8 @@ definitions:
   GraphGroup:
     type: "object"
     properties:
+      displayName:
+        type: "string"
       id:
         type: "string"
       mail:

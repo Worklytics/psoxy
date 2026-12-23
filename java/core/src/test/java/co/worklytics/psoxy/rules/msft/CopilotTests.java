@@ -74,7 +74,9 @@ public class CopilotTests extends JavaRulesTestBaseCase {
             // /v1.0/users/{id} - with all allowed query params
             InvocationExample.of("https://graph.microsoft.com/v1.0/users/8b081ef6-4792-4def-b2c9-c363a1bf41d5?$select=id,mail", "user.json"),
             // /v1.0/users (collection) - with all allowed query params
-            InvocationExample.of("https://graph.microsoft.com/v1.0/users?$top=50&$select=id,mail&$skiptoken=abcXYZ123&$orderBy=id&$count=true&$filter=startswith(userPrincipalName,'a')", "users.json")
+            InvocationExample.of("https://graph.microsoft.com/v1.0/users?$top=50&$select=id,mail&$skiptoken=abcXYZ123&$orderBy=id&$count=true&$filter=startswith(userPrincipalName,'a')", "users.json"),
+            // user sender with tag/conversation mentions, device sender, non-bot application sender
+            InvocationExample.of(baseEndpoint + "/copilot/users/8b081ef6-4792-4def-b2c9-c363a1bf41d5/interactionHistory/getAllEnterpriseInteractions", "response_mentions_and_non_user_senders_beta.json")
         );
     }
 }

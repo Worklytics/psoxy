@@ -266,9 +266,9 @@ endpoints:
     - "$..email"
   - !<pseudonymize>
     jsonPaths:
-    - "$..from.user.id"
-    - "$..mentions[*].tag.id"
-    - "$..mentions[*].conversation.id"
+    - "$..from..[?(@.applicationIdentityType != \"bot\")].id"
+    - "$..mentions[*].mentioned.tag.id"
+    - "$..mentions[*].mentioned.conversation.id"
   - !<tokenize>
     jsonPaths:
     - "$..sessionId"

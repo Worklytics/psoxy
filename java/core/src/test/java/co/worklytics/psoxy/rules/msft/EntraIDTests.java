@@ -43,12 +43,9 @@ public class EntraIDTests extends JavaRulesTestBaseCase {
 
         String sanitized = this.sanitize(endpoint, jsonString);
 
-        // single-user-by-id GET returns a bare object (not `value[]`-wrapped); the generated
-        // schema only matches the collection shape, so this endpoint sanitizes to an empty
-        // object. No production code path calls single-user-by-id.
+        assertPseudonymized(sanitized, "MeganB@M365x214355.onmicrosoft.com");
+        assertPseudonymized(sanitized, "megan@M365x214355.onmicrosoft.com"); //her alias
         assertRedacted(sanitized,
-                "MeganB@M365x214355.onmicrosoft.com",
-                "megan@M365x214355.onmicrosoft.com", //her alias
                 "Megan",
                 "Bowen",
                 "Megan Bowen",
@@ -189,7 +186,9 @@ public class EntraIDTests extends JavaRulesTestBaseCase {
                 // groups pagination - real shape of a page-2 request following @odata.nextLink (no captured
                 // fixture has a real nextLink for this endpoint; $skiptoken is the documented MSFT Graph
                 // continuation param, combined with the same $select/$top shape as the first page above)
-                InvocationExample.of("https://graph.microsoft.com/v1.0/groups?$select=id,mail,displayName&$top=100&$skiptoken=abcXYZ123", "groups.json")
+                InvocationExample.of("https://graph.microsoft.com/v1.0/groups?$select=id,mail,displayName&$top=100&$skiptoken=abcXYZ123", "groups.json"),
+                // mailboxSettings with a custom time zone and scheduled auto-replies
+                InvocationExample.of("https://graph.microsoft.com/v1.0/users/12398123012312?$select=id,mail,mailboxSettings", "user_mailboxSettings.json")
         );
     }
 }

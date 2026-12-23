@@ -10,11 +10,13 @@ endpoints:
     jsonPaths:
     - "$..emailAddress"
     - "$..email"
+    - "$..phone.id"
   - !<pseudonymize>
     jsonPaths:
     - "$..user.id"
     - "$..userId"
     - "$..eventDetail.members[*].id"
+    - "$..eventDetail.conversationMemberUser.id"
   - !<pseudonymize>
     jsonPaths:
     - "$..chatId"
@@ -46,6 +48,10 @@ endpoints:
   - "$expand"
   - "$filter"
   transforms:
+  - !<pseudonymize>
+    jsonPaths:
+    - "$..emailAddress"
+    - "$..email"
   - !<pseudonymize>
     jsonPaths:
     - "$..user.id"
@@ -119,6 +125,10 @@ endpoints:
   - "$expand"
   - "$filter"
   transforms:
+  - !<pseudonymize>
+    jsonPaths:
+    - "$..emailAddress"
+    - "$..email"
   - !<pseudonymize>
     jsonPaths:
     - "$..user.id"
@@ -269,9 +279,15 @@ endpoints:
   transforms:
   - !<pseudonymize>
     jsonPaths:
+    - "$..emailAddress"
+    - "$..email"
+    - "$..phone.id"
+  - !<pseudonymize>
+    jsonPaths:
     - "$..user.id"
     - "$..userId"
     - "$..eventDetail.members[*].id"
+    - "$..eventDetail.conversationMemberUser.id"
   - !<redact>
     jsonPaths:
     - "$..body.content"
@@ -303,9 +319,15 @@ endpoints:
   transforms:
   - !<pseudonymize>
     jsonPaths:
+    - "$..emailAddress"
+    - "$..email"
+    - "$..phone.id"
+  - !<pseudonymize>
+    jsonPaths:
     - "$..user.id"
     - "$..userId"
     - "$..eventDetail.members[*].id"
+    - "$..eventDetail.conversationMemberUser.id"
   - !<redact>
     jsonPaths:
     - "$..body.content"
@@ -451,7 +473,6 @@ endpoints:
     - "$..email"
   - !<pseudonymize>
     jsonPaths:
-    - "$..user.id"
     - "$..userId"
   - !<pseudonymize>
     jsonPaths:

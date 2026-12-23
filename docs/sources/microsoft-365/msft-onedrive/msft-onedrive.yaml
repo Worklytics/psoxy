@@ -343,6 +343,8 @@ definitions:
   GraphGroup:
     type: "object"
     properties:
+      displayName:
+        type: "string"
       id:
         type: "string"
       mail:

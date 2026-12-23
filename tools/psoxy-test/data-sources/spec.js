@@ -7,7 +7,7 @@ const msftDaysAgo = (days, dateOnly = false) => {
   return dateOnly ? iso.slice(0, 10) : iso.replace(/\.\d{3}Z$/, 'Z');
 };
 
-export default {
+const spec = {
   asana: {
     name: 'Asana',
     endpoints: [
@@ -1002,3 +1002,8 @@ export default {
     ],
   },
 };
+
+// legacy name of the Entra ID connector, still supported by Terraform
+spec['azure-ad'] = spec['msft-entra-id'];
+
+export default spec;

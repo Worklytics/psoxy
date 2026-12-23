@@ -52,11 +52,8 @@ public class EntraID_NoAppIds_Tests extends EntraIDTests {
 
         String sanitized = this.sanitize(endpoint, jsonString);
 
-        // single-user-by-id GET returns a bare object (not `value[]`-wrapped); the generated
-        // schema only matches the collection shape, so this endpoint sanitizes to an empty
-        // object. No production code path calls single-user-by-id.
+        assertPseudonymized(sanitized, "MeganB@M365x214355.onmicrosoft.com");
         assertRedacted(sanitized,
-            "MeganB@M365x214355.onmicrosoft.com",
             "Megan",
             "Bowen",
             "Megan Bowen",
@@ -79,10 +76,7 @@ public class EntraID_NoAppIds_Tests extends EntraIDTests {
 
         String sanitized = this.sanitize(endpoint, jsonString);
 
-        // single-user-by-id GET returns a bare object (not `value[]`-wrapped); the generated
-        // schema only matches the collection shape, so this endpoint sanitizes to an empty
-        // object. No production code path calls single-user-by-id.
-        assertRedacted(sanitized, PII);
+        assertReversibleUrlTokenized(sanitized, PII);
     }
 
 
@@ -144,7 +138,9 @@ public class EntraID_NoAppIds_Tests extends EntraIDTests {
             InvocationExample.of("https://graph.microsoft.com/v1.0/users?$top=50&$select=id,mail&$skiptoken=abcXYZ123&$orderBy=id&$count=true&$filter=startswith(userPrincipalName,'a')", "users.json"),
             InvocationExample.of("https://graph.microsoft.com/v1.0/groups/02bd9fd6-8f93-4758-87c3-1fb73740a315", "group.json"),
             // groups/{id} - allowedQueryParams is "*" (unrestricted); proves an arbitrary/unlisted param is still allowed
-            InvocationExample.of("https://graph.microsoft.com/v1.0/groups/02bd9fd6-8f93-4758-87c3-1fb73740a315?arbitraryTestParam=shouldBeAllowed", "group.json")
+            InvocationExample.of("https://graph.microsoft.com/v1.0/groups/02bd9fd6-8f93-4758-87c3-1fb73740a315?arbitraryTestParam=shouldBeAllowed", "group.json"),
+            // mailboxSettings with a custom time zone and scheduled auto-replies
+            InvocationExample.of("https://graph.microsoft.com/v1.0/users/p~JuB1uFI_rtVS0Ygtc3m4uxhEiLI-6vn5ySKma20etlGvAJvlFOlnYuRejZSdIm5tmHzio-TdKzazWRwL50vNeFravJETR0l1WAvE219Jwug?$select=id,mail,mailboxSettings", "user_mailboxSettings.json")
         );
     }
 }
