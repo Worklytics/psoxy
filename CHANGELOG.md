@@ -5,6 +5,10 @@ in each release's notes.
 
 Changes to be including in future/planned release notes will be added here.
 
+## [0.7.5]
+
+- Quantum readiness, non-breaking. New installs use an RSA-3072 self-signed external API load balancer key, an RSA-3072 default for webhook signing keys (AWS `RSA_3072`, GCP `RSA_SIGN_PKCS1_3072_SHA256`), and a pseudonym encryption secret with at least 256 bits of entropy (still AES-256 via PBKDF2-HMAC-SHA256). Existing encryption secrets, self-signed keys, and webhook KMS key versions are not replaced (`lifecycle` `ignore_changes`). See [Quantum Readiness](docs/security/quantum-readiness.md). The private CA sketch uses P-384 (`EC_P384_SHA384`). Commands to replace an existing encryption secret, self-signed key, or webhook signing key on purpose are in that page (`terraform apply -replace`; `terraform taint` only when apply runs in CI and cannot take `-replace`). Worklytics expects that the encryption key may be rotated and fails gracefully in that case.
+
 ## [0.7.4]
 
 - `chatgpt-enterprise`: Compliance Logs Platform rules now cover four more event types - `AUDIT_LOG` (Agent Channel Audit, Slack/Microsoft Teams default-agent invocations), `AGENT_TRACES` (OTLP span telemetry), `CODEX_TURN` (per-turn Codex usage/cost/classification), and `CODEX_SECURITY_LOG` (Codex security scan configuration/finding/patch events) - plus `version_id` on Codex Site deployment events (independent of `version_number`) and `!<redact>` on citation URLs (`message.content.annotations[*].urls`), replacing the prior reversible `!<tokenize>`. See [docs/sources/chatgpt-enterprise/README.md](docs/sources/chatgpt-enterprise/README.md) for the updated per-event-type scope table.
