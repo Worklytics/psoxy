@@ -36,7 +36,7 @@ public class BedrockChatModelProvider implements GenMetadataChatModelProvider {
             .timeout(Duration.ofSeconds(config.getTimeoutSeconds()))
             .maxRetries(Math.max(0, config.getMaxAttempts() - 1))
             .defaultRequestParameters(BedrockChatRequestParameters.builder()
-                .temperature(0.0)
+                .temperature(BedrockGenMetadataDefaults.INFERENCE_TEMPERATURE)
                 .build())
             .build();
     }
