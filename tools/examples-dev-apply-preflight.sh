@@ -60,6 +60,17 @@ backend_type_from_tf() {
   grep -E '^[[:space:]]*backend "' backend.tf 2>/dev/null | head -1 | sed 's/.*backend "\([^"]*\)".*/\1/' || true
 }
 
+# Value of a simple `attr = "value"` assignment inside backend.tf's backend block; empty if absent.
+backend_attr_from_tf() {
+  local attr="$1"
+  if [ ! -f backend.tf ]; then
+    printf ''
+    return 0
+  fi
+  sed -n '/^[[:space:]]*backend "/,/^[[:space:]]*}/p' backend.tf 2>/dev/null \
+    | grep -E "^[[:space:]]*${attr}[[:space:]]*=" | head -1 | cut -d'=' -f2- | tr -d ' "' || true
+}
+
 initialized_backend_type() {
   local state=".terraform/terraform.tfstate"
   if [ ! -f "$state" ]; then
@@ -135,6 +146,20 @@ if [ -n "$BACKEND_TF" ] && [ -n "$INIT_BACKEND" ] && [ "$BACKEND_TF" != "$INIT_B
   printf "  Run ${CODE}terraform init -reconfigure${NC} so apply uses the backend in backend.tf.\n"
 fi
 
+# same backend type is not enough: a different bucket / prefix (key) is different shared state
+if [ -n "$BACKEND_TF" ] && [ "$BACKEND_TF" = "$INIT_BACKEND" ]; then
+  TF_BUCKET="$(backend_attr_from_tf bucket)"
+  TF_PREFIX="$(backend_attr_from_tf prefix)"
+  if [ -z "$TF_PREFIX" ]; then
+    TF_PREFIX="$(backend_attr_from_tf key)"
+  fi
+  if { [ -n "$TF_BUCKET" ] && [ "$TF_BUCKET" != "$INIT_BUCKET" ]; } \
+      || { [ -n "$TF_PREFIX" ] && [ "$TF_PREFIX" != "$INIT_PREFIX" ]; }; then
+    fail "backend.tf points at ${CODE}${TF_BUCKET} / ${TF_PREFIX}${NC} but this directory is initialized against ${CODE}${INIT_BUCKET} / ${INIT_PREFIX}${NC}."
+    printf "  Run ${CODE}terraform init -reconfigure${NC} so apply uses the state in backend.tf.\n"
+  fi
+fi
+
 if [ "$BACKEND_TF" = "local" ] || [ "$INIT_BACKEND" = "local" ]; then
   warn "Local Terraform state will not be shared across worktrees or machines."
   printf "  For a personal examples-dev overlay, point backend.tf at a remote bucket and run ${CODE}terraform init -reconfigure${NC}.\n"
@@ -147,8 +172,9 @@ NEED_AZURE=0
 if grep -q 'provider "aws"' ./*.tf 2>/dev/null || tfvar_set aws_account_id; then
   NEED_AWS=1
 fi
-if grep -q 'provider "google"' ./*.tf 2>/dev/null \
-    || tfvar_set gcp_project_id \
+# not keyed off `provider "google"`: the AWS example declares it unconditionally, even with no
+# Google connector enabled
+if tfvar_set gcp_project_id \
     || tfvar_set google_workspace_gcp_project_id \
     || [ "$BACKEND_TF" = "gcs" ] \
     || [ "$INIT_BACKEND" = "gcs" ]; then

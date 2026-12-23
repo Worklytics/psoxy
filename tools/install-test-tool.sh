@@ -19,8 +19,9 @@ TEST_TOOL_ROOT="${PATH_TO_TOOLS}/psoxy-test"
 CHALK_PKG="${TEST_TOOL_ROOT}/node_modules/chalk/package.json"
 
 if [ ! -d "${TEST_TOOL_ROOT}" ]; then
-  printf "${ERR}No test tool source found at ${TEST_TOOL_ROOT}. Failed to install test tool.${NC}\n"
-  exit 1
+  # optional: the psoxy-test-tool module runs this during terraform apply; never fail the apply over it
+  printf "${WARN}No test tool source found at ${TEST_TOOL_ROOT}; skipping test tool install.${NC}\n"
+  exit 0
 fi
 
 test_tool_installed_here() {
@@ -33,8 +34,8 @@ if test_tool_installed_here; then
 fi
 
 if ! command -v npm >/dev/null 2>&1; then
-  printf "${ERR}NPM / Node.JS not available; could not install test tool. Install Node.js (https://nodejs.org/ LTS version preferred), then re-run.${NC}\n"
-  exit 1
+  printf "${WARN}NPM / Node.JS not available; skipping test tool install. Install Node.js (https://nodejs.org/ LTS version preferred), then re-run.${NC}\n"
+  exit 0
 fi
 
 printf "Installing ${INFO}psoxy-test${NC} into this checkout (${CODE}${TEST_TOOL_ROOT}${NC}) ...\n"
