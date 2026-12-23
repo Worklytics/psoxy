@@ -39,5 +39,18 @@
       "type": "anyone",
       "role": "reader"
     }
-  ]
+  ],
+  "properties": {
+    "contact": "carol@acme.com"
+  },
+  "appProperties": {
+    "crmDealOwner": "dave@acme.com"
+  },
+  "imageMediaMetadata": {
+    "location": {
+      "latitude": 37.4219983,
+      "longitude": -122.084,
+      "altitude": 12.0
+    }
+  }
 }

@@ -122,6 +122,9 @@ class GDriveLogTests extends JavaRulesTestBaseCase {
 
         assertPseudonymized(sanitized, "alice@acme.com");
         assertRedacted(sanitized, "Q3 Planning Doc", "internal planning notes", "Alice Example", "anyoneWithLink");
+        // fields outside the response schema (custom metadata, photo GPS) are dropped
+        assertNotSanitized(jsonString, "carol@acme.com", "dave@acme.com", "37.4219983");
+        assertRedacted(sanitized, "carol@acme.com", "dave@acme.com", "37.4219983", "appProperties", "imageMediaMetadata");
         // containment needed to build file -> folder -> shared drive hierarchy
         assertNotSanitized(sanitized, "0BfolderParentIdxyz", "0ANsharedDriveId", "application/vnd.google-apps.document");
 

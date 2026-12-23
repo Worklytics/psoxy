@@ -24,7 +24,11 @@ fi
 # already record null_resource.install_test_tool from another checkout, so apply
 # would skip npm even when this worktree cannot run ./test-*.sh.
 printf "\n${INFO}Test tool (this worktree)${NC}\n"
-"${REPO_ROOT}/tools/install-test-tool.sh" "${REPO_ROOT}/tools"
+if grep -qE '^[[:space:]]*install_test_tool[[:space:]]*=[[:space:]]*false' terraform.tfvars 2>/dev/null; then
+  printf "install_test_tool = false in terraform.tfvars; skipping.\n"
+else
+  "${REPO_ROOT}/tools/install-test-tool.sh" "${REPO_ROOT}/tools"
+fi
 
 read -r -p "Do you want to force rebuild of the bundle? (eg, have you made java code changes?) (Y/n): " force_bundle
 

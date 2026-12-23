@@ -54,6 +54,76 @@ endpoints:
     - "$..lastModifyingUserName"
     - "$..ownerNames"
     - "$..permissions"
+  responseSchema:
+    type: "object"
+    properties:
+      createdTime:
+        type: "string"
+        format: "date-time"
+      driveId:
+        type: "string"
+      id:
+        type: "string"
+      kind:
+        type: "string"
+      lastModifyingUser:
+        type: "object"
+        properties:
+          emailAddress:
+            type: "string"
+          kind:
+            type: "string"
+          me:
+            type: "boolean"
+          permissionId:
+            type: "string"
+      mimeType:
+        type: "string"
+      modifiedTime:
+        type: "string"
+        format: "date-time"
+      name:
+        type: "string"
+      ownedByMe:
+        type: "boolean"
+      owners:
+        type: "array"
+        items:
+          type: "object"
+          properties:
+            emailAddress:
+              type: "string"
+            kind:
+              type: "string"
+            me:
+              type: "boolean"
+            permissionId:
+              type: "string"
+      parents:
+        type: "array"
+        items:
+          type: "string"
+      shared:
+        type: "boolean"
+      sharingUser:
+        type: "object"
+        properties:
+          emailAddress:
+            type: "string"
+          kind:
+            type: "string"
+          me:
+            type: "boolean"
+          permissionId:
+            type: "string"
+      size:
+        type: "string"
+      teamDriveId:
+        type: "string"
+      trashed:
+        type: "boolean"
+      version:
+        type: "integer"
 - pathTemplate: "/drive/v3/drives/{driveId}"
   allowedMethods:
   - "GET"

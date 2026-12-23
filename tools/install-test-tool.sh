@@ -16,20 +16,10 @@ else
 fi
 
 TEST_TOOL_ROOT="${PATH_TO_TOOLS}/psoxy-test"
-CHALK_PKG="${TEST_TOOL_ROOT}/node_modules/chalk/package.json"
 
 if [ ! -d "${TEST_TOOL_ROOT}" ]; then
   # optional: the psoxy-test-tool module runs this during terraform apply; never fail the apply over it
   printf "${WARN}No test tool source found at ${TEST_TOOL_ROOT}; skipping test tool install.${NC}\n"
-  exit 0
-fi
-
-test_tool_installed_here() {
-  [ -f "${CHALK_PKG}" ]
-}
-
-if test_tool_installed_here; then
-  printf "psoxy-test already installed at ${SUCCESS}${TEST_TOOL_ROOT}${NC}\n"
   exit 0
 fi
 
@@ -38,11 +28,22 @@ if ! command -v npm >/dev/null 2>&1; then
   exit 0
 fi
 
+# installed here, and satisfying this checkout's package.json (npm ls fails on missing or
+# out-of-date deps), so a dependency added or bumped since the last install is picked up
+test_tool_installed_here() {
+  [ -d "${TEST_TOOL_ROOT}/node_modules" ] && npm ls --prefix "${TEST_TOOL_ROOT}" --omit=dev >/dev/null 2>&1
+}
+
+if test_tool_installed_here; then
+  printf "psoxy-test already installed at ${SUCCESS}${TEST_TOOL_ROOT}${NC}\n"
+  exit 0
+fi
+
 printf "Installing ${INFO}psoxy-test${NC} into this checkout (${CODE}${TEST_TOOL_ROOT}${NC}) ...\n"
 npm --no-audit --no-fund --prefix "${TEST_TOOL_ROOT}" install
 
 if ! test_tool_installed_here; then
-  printf "${ERR}npm install finished but ${CODE}chalk${NC} is still missing under ${CODE}${TEST_TOOL_ROOT}/node_modules${NC}.${NC}\n"
+  printf "${ERR}npm install finished but dependencies under ${CODE}${TEST_TOOL_ROOT}/node_modules${NC} still do not match package.json.${NC}\n"
   exit 1
 fi
 

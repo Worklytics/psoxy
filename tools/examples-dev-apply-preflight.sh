@@ -42,7 +42,19 @@ tfvar_value() {
   if [ -z "$line" ]; then
     return 0
   fi
-  printf '%s' "$line" | cut -d'=' -f2- | tr -d ' "' | xargs
+  local raw
+  raw="$(printf '%s' "$line" | cut -d'=' -f2-)"
+  raw="${raw#"${raw%%[![:space:]]*}"}"
+  if [ "${raw:0:1}" = '"' ]; then
+    # quoted: value is what's between the quotes, so a trailing `# comment` is ignored
+    raw="${raw#\"}"
+    printf '%s' "${raw%%\"*}"
+  else
+    # unquoted (null, true, numbers): drop trailing `#` / `//` comments
+    raw="${raw%%#*}"
+    raw="${raw%%//*}"
+    printf '%s' "$raw" | xargs
+  fi
 }
 
 tfvar_set() {
