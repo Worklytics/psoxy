@@ -368,7 +368,8 @@ export default {
       {
         name: 'Interaction History',
         path: '/beta/copilot/users/[user_id]/interactionHistory/getAllEnterpriseInteractions',
-        params: { $filter: `createdDateTime gt ${msftDaysAgo(30)}` },
+        // same shape Worklytics sends (ODataGraphRequest.toFilter): Graph requires both bounds
+        params: { $filter: `createdDateTime gt ${msftDaysAgo(30)} and createdDateTime lt ${msftDaysAgo(0)}` },
         pagination: true,
       },
     ],
@@ -758,7 +759,8 @@ export default {
       {
         name: 'Calendar View',
         path: '/v1.0/users/[user_id]/calendar/calendarView',
-        params: { startDateTime: msftDaysAgo(30), endDateTime: msftDaysAgo(0) },
+        // wide enough window that a page size of a few events yields an @odata.nextLink to follow
+        params: { startDateTime: msftDaysAgo(180), endDateTime: msftDaysAgo(0) },
         pagination: true,
       },
       {
@@ -860,7 +862,8 @@ export default {
       {
         name: 'Messages Sent',
         path: '/v1.0/users/[user_id]/mailFolders/SentItems/messages',
-        params: { $filter: `SentDateTime gt ${msftDaysAgo(30)}`, $orderby: 'SentDateTime desc' },
+        // same shape Worklytics sends (ODataGraphRequest.toFilter)
+        params: { $filter: `SentDateTime gt ${msftDaysAgo(30)} and SentDateTime lt ${msftDaysAgo(0)}`, $orderby: 'SentDateTime desc' },
         pagination: true,
         refs: [
           {
@@ -874,6 +877,14 @@ export default {
         name: 'Messages Sent (folder by name)',
         path: "/v1.0/users/[user_id]/mailFolders('SentItems')/messages",
         pagination: true,
+        refs: [
+          {
+            // fallback, if no message was sent within the 'Messages Sent' date window
+            name: 'Message',
+            accessor: 'value[0].id',
+            pathReplacement: '[message_id]',
+          },
+        ],
       },
       {
         name: 'Message',
