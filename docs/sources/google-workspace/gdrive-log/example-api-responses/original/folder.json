@@ -1,0 +1,22 @@
+{
+  "kind": "drive#file",
+  "id": "0BfolderParentIdxyz",
+  "name": "Team Shared Folder",
+  "mimeType": "application/vnd.google-apps.folder",
+  "parents": [
+    "0ANsharedDriveRoot"
+  ],
+  "createdTime": "2020-01-15T10:00:00.000Z",
+  "modifiedTime": "2021-10-01T09:00:00.000Z",
+  "owners": [
+    {
+      "kind": "drive#user",
+      "displayName": "Neil Example",
+      "emailAddress": "neil@acme.com",
+      "permissionId": "5684956821"
+    }
+  ],
+  "shared": true,
+  "trashed": false,
+  "driveId": "0ANsharedDriveId"
+}

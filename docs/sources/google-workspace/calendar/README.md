@@ -39,4 +39,4 @@ Example API call path parameters: `{EVENT_ID}` is a Calendar event id from `GET 
 
 ---
 Google Workspace&trade; and related marks are trademarks of Google LLC.
-Worklytics&trade; is a trademark of Worklytics, Corp.
+Worklytics&trade; is a trademark of Worklytics, Co.

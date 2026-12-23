@@ -1,0 +1,56 @@
+{
+  "kind": "drive#file",
+  "id": "1DWuYM3ot_sAyEQqOz0xWJ9bVMSYzOmRNeBqbgtSwuK8",
+  "name": "Q3 Planning Doc",
+  "mimeType": "application/vnd.google-apps.document",
+  "description": "internal planning notes",
+  "parents": [
+    "0BfolderParentIdxyz"
+  ],
+  "createdTime": "2021-09-01T15:00:00.000Z",
+  "modifiedTime": "2021-10-12T15:46:45.286Z",
+  "owners": [
+    {
+      "kind": "drive#user",
+      "displayName": "Alice Example",
+      "photoLink": "https://lh3.googleusercontent.com/a/alice",
+      "me": false,
+      "permissionId": "14742294422631908292",
+      "emailAddress": "alice@acme.com"
+    }
+  ],
+  "lastModifyingUser": {
+    "kind": "drive#user",
+    "displayName": "Alice Example",
+    "photoLink": "https://lh3.googleusercontent.com/a/alice",
+    "me": false,
+    "permissionId": "14742294422631908292",
+    "emailAddress": "alice@acme.com"
+  },
+  "shared": true,
+  "trashed": false,
+  "ownedByMe": false,
+  "driveId": "0ANsharedDriveId",
+  "size": "12345",
+  "version": 42,
+  "permissions": [
+    {
+      "id": "anyoneWithLink",
+      "type": "anyone",
+      "role": "reader"
+    }
+  ],
+  "properties": {
+    "contact": "carol@acme.com"
+  },
+  "appProperties": {
+    "crmDealOwner": "dave@acme.com"
+  },
+  "imageMediaMetadata": {
+    "location": {
+      "latitude": 37.4219983,
+      "longitude": -122.084,
+      "altitude": 12.0
+    }
+  }
+}

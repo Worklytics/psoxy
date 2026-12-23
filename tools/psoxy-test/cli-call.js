@@ -56,6 +56,7 @@ const AWS_ACCESS_DENIED_EXCEPTION_REGEXP = new RegExp(/(?<arn>arn:aws:iam::\d+:\
         'dropbox-business',
         'gcal',
         'gdrive',
+        'gdrive-log',
         'gdirectory',
         'gmail',
         'google-chat',
