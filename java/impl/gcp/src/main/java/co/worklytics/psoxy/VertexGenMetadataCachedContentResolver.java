@@ -9,7 +9,6 @@ import com.google.genai.types.CachedContent;
 import dev.langchain4j.data.message.ChatMessage;
 import dev.langchain4j.model.google.genai.GoogleGenAiCaches;
 import lombok.EqualsAndHashCode;
-import lombok.RequiredArgsConstructor;
 import lombok.Value;
 import lombok.extern.java.Log;
 
@@ -29,10 +28,10 @@ import java.util.logging.Level;
  * <p>Process-local {@link LoadingCache} avoids repeated list/create API calls. Keys are
  * deterministic from the augment rule prefix ({@link GenMetadataStaticPromptFingerprint}) so
  * concurrent Cloud Function instances reuse the same Vertex resource via a shared display name.
+ * Per-location {@link Client} instances come from the injectable {@link VertexGenAiClientFactory}.
  */
 @Log
 @Singleton
-@RequiredArgsConstructor(onConstructor_ = @Inject)
 public class VertexGenMetadataCachedContentResolver {
 
     /**
@@ -44,25 +43,24 @@ public class VertexGenMetadataCachedContentResolver {
     private final VertexGenAiClientFactory clientFactory;
     private final GenMetadataStaticPromptFingerprint staticPromptFingerprint;
     private final Clock clock;
+    private final LoadingCache<CacheKey, ResolvedCache> resourceNames;
+    private final LoadingCache<String, VertexGenAiClientFactory.VertexGenAiCachesContext> clients;
 
-    private final LoadingCache<CacheKey, ResolvedCache> resourceNames = CacheBuilder.newBuilder()
-        .expireAfterWrite(LOCAL_CACHE_TTL)
-        .build(new CacheLoader<>() {
-            @Override
-            public ResolvedCache load(CacheKey key) {
-                return resolveResourceName(key);
-            }
-        });
-
-    private final LoadingCache<String, VertexGenAiClientFactory.VertexGenAiCachesContext> clients =
-        CacheBuilder.newBuilder()
+    @Inject
+    VertexGenMetadataCachedContentResolver(
+        VertexGenAiClientFactory clientFactory,
+        GenMetadataStaticPromptFingerprint staticPromptFingerprint,
+        Clock clock) {
+        this.clientFactory = clientFactory;
+        this.staticPromptFingerprint = staticPromptFingerprint;
+        this.clock = clock;
+        this.resourceNames = CacheBuilder.newBuilder()
+            .expireAfterWrite(LOCAL_CACHE_TTL)
+            .build(CacheLoader.from(this::resolveResourceName));
+        this.clients = CacheBuilder.newBuilder()
             .expireAfterAccess(Duration.ofHours(1))
-            .build(new CacheLoader<>() {
-                @Override
-                public VertexGenAiClientFactory.VertexGenAiCachesContext load(String location) {
-                    return clientFactory.cachesContext(location);
-                }
-            });
+            .build(CacheLoader.from(clientFactory::cachesContext));
+    }
 
     public String cachedContentResourceName(VertexGenMetadataConfig config,
                                             List<ChatMessage> cachedPrefixMessages) {

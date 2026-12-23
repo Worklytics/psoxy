@@ -40,6 +40,8 @@ public class VertexGenAiClientFactory {
     /** Vertex cached-content display name; shared across Cloud Function instances for the same rule. */
     public static final String CACHE_DISPLAY_NAME_PREFIX = "psoxy-genmd-";
 
+    static final Duration CACHED_CONTENT_REUSE_MARGIN = Duration.ofMinutes(2);
+
     private final GcpHostedProcessIdentity processIdentity;
 
     public String projectId() {
@@ -54,15 +56,6 @@ public class VertexGenAiClientFactory {
     public String cacheDisplayName(String modelId, String staticPromptFingerprint) {
         return CACHE_DISPLAY_NAME_PREFIX + modelSegment(modelId) + "-" + staticPromptFingerprint;
     }
-
-    private static String modelSegment(String modelId) {
-        return modelId.replace('/', '-');
-    }
-
-    /**
-     * Whether an existing Vertex cache resource can be used for the requested model and time.
-     */
-    static final Duration CACHED_CONTENT_REUSE_MARGIN = Duration.ofMinutes(2);
 
     public boolean isReusableCachedContent(CachedContent content, String modelId, Clock clock) {
         if (!content.model().map(modelId::equals).orElse(false)) {
@@ -81,20 +74,6 @@ public class VertexGenAiClientFactory {
         Client client = vertexClient(location);
         GoogleGenAiCaches caches = GoogleGenAiCaches.builder().client(client).build();
         return new VertexGenAiCachesContext(caches, client);
-    }
-
-    Client vertexClient(String location) {
-        Client.Builder builder = Client.builder()
-            .vertexAI(true)
-            .project(projectId())
-            .location(location)
-            .credentials(processIdentity.getCredentials());
-        if ("global".equalsIgnoreCase(location)) {
-            builder.httpOptions(HttpOptions.builder()
-                .baseUrl("https://aiplatform.googleapis.com")
-                .build());
-        }
-        return builder.build();
     }
 
     public Optional<CachedContent> findByDisplayName(GoogleGenAiCaches caches, String displayName) {
@@ -139,6 +118,24 @@ public class VertexGenAiClientFactory {
             configBuilder.systemInstruction(systemInstruction);
         }
         return client.caches.create(modelId, configBuilder.build());
+    }
+
+    private Client vertexClient(String location) {
+        Client.Builder builder = Client.builder()
+            .vertexAI(true)
+            .project(projectId())
+            .location(location)
+            .credentials(processIdentity.getCredentials());
+        if ("global".equalsIgnoreCase(location)) {
+            builder.httpOptions(HttpOptions.builder()
+                .baseUrl("https://aiplatform.googleapis.com")
+                .build());
+        }
+        return builder.build();
+    }
+
+    private static String modelSegment(String modelId) {
+        return modelId.replace('/', '-');
     }
 
     @Value

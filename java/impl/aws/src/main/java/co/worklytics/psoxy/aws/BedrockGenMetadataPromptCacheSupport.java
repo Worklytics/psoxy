@@ -32,7 +32,7 @@ public class BedrockGenMetadataPromptCacheSupport implements GenMetadataPromptCa
                                   ChatRequest.Builder requestBuilder) {
         requestBuilder.messages(assembly.getSplitMessages());
         requestBuilder.parameters(BedrockChatRequestParameters.builder()
-            .temperature(0.0)
+            .temperature(BedrockGenMetadataDefaults.INFERENCE_TEMPERATURE)
             .promptCaching(BedrockCachePointPlacement.AFTER_USER_MESSAGE, CacheTTL.VALUE_5_M)
             .build());
     }
