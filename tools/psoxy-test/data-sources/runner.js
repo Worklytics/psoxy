@@ -152,7 +152,8 @@ async function callDataSourceEndpoints(options, { call = psoxyTestCall, specs = 
       }
     } while (currentUrl && pageCount < maxPages);
 
-    const result = pages[0];
+    // a failed continuation page fails the endpoint (callers check its status), keeping all pages
+    const result = pages.find((page) => page?.status >= 400) ?? pages[0];
     results[endpoint.name] = pages.length > 1 ? { ...result, pages } : result;
 
     if (endpoint.refs) {

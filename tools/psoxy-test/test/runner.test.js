@@ -39,11 +39,11 @@ test('spec: legacy azure-ad name maps to the Entra ID spec', (t) => {
 });
 
 // fake data source + recorded proxy calls, to exercise the runner's paging/refs loop without a deploy
-function fakeRun(dataSource, responses, options = {}) {
+function fakeRun(dataSource, responses, options = {}, statuses = () => 200) {
   const urls = [];
   const call = async ({ url }) => {
     urls.push(url);
-    return { status: 200, data: responses(url, urls.length) };
+    return { status: statuses(urls.length), data: responses(url, urls.length) };
   };
   const specs = { fake: dataSource };
   return callDataSourceEndpoints({ url: 'https://proxy.example', dataSource: 'fake', ...options }, { call, specs })
@@ -93,4 +93,14 @@ test('callDataSourceEndpoints: chains refs from a later page when the first page
 
   t.is(urls[2], 'https://proxy.example/v1.0/users/abc');
   t.falsy(results.User.skipped);
+});
+
+test('callDataSourceEndpoints: a failed continuation page fails the endpoint result', async (t) => {
+  const { results } = await fakeRun(pagedSource(),
+    (url, n) => (n === 1 ? { value: ['u1'], '@odata.nextLink': 'https://graph.microsoft.com/v1.0/users?$skiptoken=t1' } : {}),
+    { paginate: true, maxPages: 3 },
+    (n) => (n === 1 ? 200 : 403));
+
+  t.is(results.Users.status, 403);
+  t.deepEqual(results.Users.pages.map((page) => page.status), [200, 403]);
 });
