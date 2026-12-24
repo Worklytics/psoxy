@@ -39,6 +39,9 @@ endpoints:
     jsonPaths:
     - "$..proxyAddresses[*]"
     regex: "(?i)^smtp:(.*)$"
+  pathParameterSchemas:
+    groupId:
+      pattern: "^(?!delta$)[^/]+$"
   responseSchema:
     type: "object"
     properties:
@@ -115,6 +118,9 @@ endpoints:
     jsonPaths:
     - "$..proxyAddresses[*]"
     regex: "(?i)^smtp:(.*)$"
+  pathParameterSchemas:
+    userId:
+      pattern: "^(?!delta$)[^/]+$"
   responseSchema:
     type: "object"
     properties:

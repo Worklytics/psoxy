@@ -31,7 +31,7 @@
         {
           "attachmentId":"p~b7-iqzej17OJkneCXlO1ouZozsG_aj0atv5hHVpKgxM0kzjFc7S6sHiTYXoRAC45pipdQSn_BCn3vJl8dMpaHjBr-dCj3A5A3i2D4QhjLWA",
           "contentType":"application/vnd.microsoft.card.adaptive",
-          "+content:textDigest":"{\"type\":\"AdaptiveCard\",\"version\":\"1.0\",\"body\":[{\"type\":\"TextBlock\",\"text\":\"{\\\"keywords\\\":{\\\"api\\\":1},\\\"length\\\":2572,\\\"word_count\\\":154}\",\"wrap\":true},{\"type\":\"TextBlock\",\"id\":\"MessageTextField\",\"text\":\"{\\\"keywords\\\":{\\\"api\\\":1},\\\"length\\\":980,\\\"word_count\\\":154}\",\"wrap\":true}]}"
+          "+content:textDigest":"{\"type\":\"AdaptiveCard\",\"version\":\"1.0\",\"body\":[{\"type\":\"TextBlock\",\"text\":\"{\\\"keywords\\\":{\\\"api\\\":1,\\\"send\\\":1,\\\"test\\\":2},\\\"length\\\":2572,\\\"word_count\\\":154}\",\"wrap\":true},{\"type\":\"TextBlock\",\"id\":\"MessageTextField\",\"text\":\"{\\\"keywords\\\":{\\\"api\\\":1,\\\"send\\\":1,\\\"test\\\":2},\\\"length\\\":980,\\\"word_count\\\":154}\",\"wrap\":true}]}"
         }
       ],
       "links":[

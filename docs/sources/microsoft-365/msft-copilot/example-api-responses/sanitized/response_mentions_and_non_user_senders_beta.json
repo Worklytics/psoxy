@@ -24,6 +24,9 @@
       "body":{
         "contentType":"text",
         "+content:textDigest":{
+          "keywords":{
+            "hi":1
+          },
           "length":2,
           "word_count":1
         }
@@ -66,6 +69,9 @@
       "body":{
         "contentType":"text",
         "+content:textDigest":{
+          "keywords":{
+            "hi":1
+          },
           "length":2,
           "word_count":1
         }
@@ -96,6 +102,9 @@
       "body":{
         "contentType":"text",
         "+content:textDigest":{
+          "keywords":{
+            "hi":1
+          },
           "length":2,
           "word_count":1
         }
