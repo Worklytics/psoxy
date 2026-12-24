@@ -18,6 +18,7 @@ endpoints:
     - "$..userId"
     - "$..eventDetail.members[*].id"
     - "$..eventDetail.conversationMemberUser.id"
+    - "$..onPremises.id"
   - !<pseudonymize>
     jsonPaths:
     - "$..chatId"
@@ -291,6 +292,7 @@ endpoints:
     - "$..userId"
     - "$..eventDetail.members[*].id"
     - "$..eventDetail.conversationMemberUser.id"
+    - "$..onPremises.id"
   - !<redact>
     jsonPaths:
     - "$..body.content"
@@ -332,6 +334,7 @@ endpoints:
     - "$..userId"
     - "$..eventDetail.members[*].id"
     - "$..eventDetail.conversationMemberUser.id"
+    - "$..onPremises.id"
   - !<redact>
     jsonPaths:
     - "$..body.content"

@@ -1,5 +1,5 @@
 {
-  "@odata.nextLink":"https://graph.microsoft.com/v1.0/users?$top=100&$select=id,mail,otherMails,proxyAddresses,employeeId,accountEnabled&$skiptoken=RFNwdAIAAQAAABc6QWRlbGVWQE0zNjV4MjE0MzU1Lm9ubWljcm9zb2Z0LmNvbSlVc2VyXzg3ZDM0OWVkLTQ0ZDctNDNlMS05YTgzLTVmMjQwNmRlZTViZLkAAAAAAAAAAAAA",
+  "@odata.nextLink":"https://graph.microsoft.com/v1.0/users?$top=100&$select=id,mail,otherMails,proxyAddresses,employeeId,accountEnabled&$skiptoken=p~GGuQUNj-H4F4ll7HYltEzBHjtH2XYmVFqy-hZr7TJqrZ_PRL0QtFQa1i4Ckl-ZjonSf4ctY89IyQ2_JH9qBaGBB4sAsdMuFsvLkQi2tj51LaLL-_kRKuKZF6b3KrdwNmiJ_rYdKibkuTTVstUGYeqOJQZMYVtP5TL9_VbLql5Kbw1AexPVzAdMoHRL_ap1K9rDcIn4b5B37Pq5OzKTwCDDNOWct3gR2T6PFL40LOArM",
   "value":[
     {
       "id":"p~bFDzUA6DcTb6Jc4bDJ4UDkZwq_lK0Ob5TJA0h6E_6UmQ_EQgmQCK_TdrApUV5q-PZaA9i28Oitm-X6bYa8iwQSNV1qzposKfzSfm7JN860o",

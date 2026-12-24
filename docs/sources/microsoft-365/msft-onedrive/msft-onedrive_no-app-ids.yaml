@@ -170,6 +170,11 @@ endpoints:
     jsonPaths:
     - "$..proxyAddresses[*]"
     regex: "(?i)^smtp:(.*)$"
+  - !<tokenize>
+    jsonPaths:
+    - "$.['@odata.nextLink']"
+    regex: "^https://graph\\.microsoft\\.com/v1\\.0/users\\?.*\\$skiptoken=([^&]+).*$"
+    includeEncrypted: true
   responseSchema:
     type: "object"
     properties:

@@ -63,6 +63,16 @@
                 "userIdentityType":"anonymousGuest"
               }
             }
+          },
+          {
+            "participant":{
+              "application":null,
+              "device":null,
+              "user":null,
+              "onPremises":{
+                "id":"t~2l8Nq0Kkow4KIFtMLNDWvOKWz5vOjw_D2rOhgPFncgU"
+              }
+            }
           }
         ],
         "initiator":{

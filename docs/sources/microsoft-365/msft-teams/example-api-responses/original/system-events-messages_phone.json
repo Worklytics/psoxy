@@ -73,6 +73,18 @@
                 "userIdentityType": "anonymousGuest"
               }
             }
+          },
+          {
+            "participant": {
+              "application": null,
+              "device": null,
+              "user": null,
+              "onPremises": {
+                "@odata.type": "#microsoft.graph.identity",
+                "id": "0f9e8d7c-6b5a-4c3d-2e1f-0a9b8c7d6e5f",
+                "displayName": "On-prem Phone User"
+              }
+            }
           }
         ],
         "initiator": {

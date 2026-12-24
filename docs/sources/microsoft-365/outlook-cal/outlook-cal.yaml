@@ -75,6 +75,11 @@ endpoints:
     jsonPaths:
     - "$..proxyAddresses[*]"
     regex: "(?i)^smtp:(.*)$"
+  - !<tokenize>
+    jsonPaths:
+    - "$.['@odata.nextLink']"
+    regex: "^https://graph\\.microsoft\\.com/v1\\.0/users\\?.*\\$skiptoken=([^&]+).*$"
+    includeEncrypted: true
   responseSchema:
     type: "object"
     properties:
@@ -149,7 +154,7 @@ endpoints:
     - "$..bodyPreview"
     delimiter: "\\s+"
     filters:
-    - "https://[^.]+\\.zoom\\.us/.*"
+    - "https://[a-zA-Z0-9-]+\\.zoom\\.us/.*"
   - !<redactRegexMatches>
     jsonPaths:
     - "$..location.uniqueId"
@@ -247,7 +252,7 @@ endpoints:
     - "$..bodyPreview"
     delimiter: "\\s+"
     filters:
-    - "https://[^.]+\\.zoom\\.us/.*"
+    - "https://[a-zA-Z0-9-]+\\.zoom\\.us/.*"
   - !<redactRegexMatches>
     jsonPaths:
     - "$..location.uniqueId"
@@ -261,7 +266,7 @@ endpoints:
     - "$..body.content"
     - "$..bodyPreview"
     redactions:
-    - "(?i)pwd=[^&]*"
+    - "(?i)pwd=[^&\\s]*"
   - !<redactExceptPhrases>
     jsonPaths:
     - "$..subject"
@@ -413,7 +418,7 @@ endpoints:
     - "$..bodyPreview"
     delimiter: "\\s+"
     filters:
-    - "https://[^.]+\\.zoom\\.us/.*"
+    - "https://[a-zA-Z0-9-]+\\.zoom\\.us/.*"
   - !<redactRegexMatches>
     jsonPaths:
     - "$..location.uniqueId"
@@ -597,7 +602,7 @@ endpoints:
     - "$..bodyPreview"
     delimiter: "\\s+"
     filters:
-    - "https://[^.]+\\.zoom\\.us/.*"
+    - "https://[a-zA-Z0-9-]+\\.zoom\\.us/.*"
   - !<redactRegexMatches>
     jsonPaths:
     - "$..location.uniqueId"
@@ -611,7 +616,7 @@ endpoints:
     - "$..body.content"
     - "$..bodyPreview"
     redactions:
-    - "(?i)pwd=[^&]*"
+    - "(?i)pwd=[^&\\s]*"
   - !<redactExceptPhrases>
     jsonPaths:
     - "$..subject"
