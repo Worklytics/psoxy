@@ -432,8 +432,8 @@ EOT
       availability : "beta",
       enable_by_default : false,
       worklytics_connector_id : "cursor-psoxy"
-      display_name : "Cursor"
-      worklytics_connector_name : "Cursor via Psoxy"
+      display_name : "Grok Build (formerly Cursor)"
+      worklytics_connector_name : "Grok Build (formerly Cursor) via Psoxy"
       target_host : "api.cursor.com"
       source_auth_strategy : "basic_auth" # cursor API uses basic auth (RFC 7617 Section 2, with API key as 'user-id' and no password
       secured_variables : [

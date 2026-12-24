@@ -7,6 +7,7 @@ Changes to be including in future/planned release notes will be added here.
 
 ## [0.7.5]
 
+- `cursor`: Cursor was renamed Grok Build by xAI; docs and the Worklytics connector name now say "Grok Build (formerly Cursor)" ("Grok Build (formerly Cursor) via Psoxy"). No change to rules, configuration or the `cursor` connector ID.
 - Quantum readiness, non-breaking. New installs use an RSA-3072 self-signed external API load balancer key, an RSA-3072 default for webhook signing keys (AWS `RSA_3072`, GCP `RSA_SIGN_PKCS1_3072_SHA256`), and a pseudonym encryption secret with at least 256 bits of entropy (still AES-256 via PBKDF2-HMAC-SHA256). Existing encryption secrets, self-signed keys, and webhook KMS key versions are not replaced (`lifecycle` `ignore_changes`). See [Quantum Readiness](docs/security/quantum-readiness.md). The private CA sketch uses P-384 (`EC_P384_SHA384`). Commands to replace an existing encryption secret, self-signed key, or webhook signing key on purpose are in that page (`terraform apply -replace`; `terraform taint` only when apply runs in CI and cannot take `-replace`). Worklytics expects that the encryption key may be rotated and fails gracefully in that case.
 
 ## [0.7.4]

@@ -80,7 +80,7 @@
   * [ChatGPT Enterprise](sources/chatgpt-enterprise/README.md)
   * [ChatGPT Enterprise Analytics](sources/chatgpt-enterprise-analytics/README.md)
   * [Codex Enterprise Analytics](sources/codex-enterprise-analytics/README.md)
-  * [Cursor](sources/cursor/README.md)
+  * [Grok Build (formerly Cursor)](sources/cursor/README.md)
   * [Dropbox Business](sources/dropbox-business/README.md)
   * [GitHub](sources/github/README.md)
     * [GitHub Copilot](sources/github/copilot/README.md)
