@@ -220,7 +220,47 @@ endpoints:
         type: "string"
       workingHours:
         $ref: "#/definitions/WorkingHours"
-- pathTemplate: "/v1.0/users/{userId}/messages/{messageId}"
+- pathRegex: "^/v1.0/groups/[^/]+/members(/[^/?]+)?(\\?.*)?$"
+  allowedQueryParams:
+  - "$top"
+  - "$select"
+  - "$skiptoken"
+  - "$orderBy"
+  - "$count"
+  allowedRequestHeaders:
+  - "ConsistencyLevel"
+  transforms:
+  - !<pseudonymize>
+    jsonPaths:
+    - "$..employeeId"
+    - "$..userPrincipalName"
+    - "$..imAddresses[*]"
+    - "$..mail"
+    - "$..otherMails[*]"
+    - "$..onPremisesSamAccountName"
+    - "$..onPremisesUserPrincipalName"
+    - "$..onPremisesDistinguishedName"
+    - "$..onPremisesImmutableId"
+    - "$..identities[*].issuerAssignedId"
+  - !<pseudonymizeRegexMatches>
+    jsonPaths:
+    - "$..proxyAddresses[*]"
+    regex: "(?i)^smtp:(.*)$"
+  responseSchema:
+    type: "object"
+    properties:
+      '@microsoft.graph.hasMoreData':
+        type: "boolean"
+      '@odata.deltaLink':
+        type: "string"
+      '@odata.nextLink':
+        type: "string"
+      value:
+        type: "array"
+        items:
+          $ref: "#/definitions/GraphGroupMember"
+- pathRegex: "^/v1.0/users/[^/]+/(mailFolders(/SentItems|\\('SentItems'\\))/)?messages/[^/?]+(\\\
+    ?.*)?$"
   augments:
   - !<textDigest>
     jsonPaths:
@@ -319,45 +359,6 @@ endpoints:
         type: "boolean"
       webLink:
         type: "string"
-- pathRegex: "^/v1.0/groups/[^/]+/members(/[^/?]+)?(\\?.*)?$"
-  allowedQueryParams:
-  - "$top"
-  - "$select"
-  - "$skiptoken"
-  - "$orderBy"
-  - "$count"
-  allowedRequestHeaders:
-  - "ConsistencyLevel"
-  transforms:
-  - !<pseudonymize>
-    jsonPaths:
-    - "$..employeeId"
-    - "$..userPrincipalName"
-    - "$..imAddresses[*]"
-    - "$..mail"
-    - "$..otherMails[*]"
-    - "$..onPremisesSamAccountName"
-    - "$..onPremisesUserPrincipalName"
-    - "$..onPremisesDistinguishedName"
-    - "$..onPremisesImmutableId"
-    - "$..identities[*].issuerAssignedId"
-  - !<pseudonymizeRegexMatches>
-    jsonPaths:
-    - "$..proxyAddresses[*]"
-    regex: "(?i)^smtp:(.*)$"
-  responseSchema:
-    type: "object"
-    properties:
-      '@microsoft.graph.hasMoreData':
-        type: "boolean"
-      '@odata.deltaLink':
-        type: "string"
-      '@odata.nextLink':
-        type: "string"
-      value:
-        type: "array"
-        items:
-          $ref: "#/definitions/GraphGroupMember"
 definitions:
   Attachment:
     type: "object"

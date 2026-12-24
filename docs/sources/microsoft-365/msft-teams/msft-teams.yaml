@@ -43,6 +43,7 @@ endpoints:
   - "$select"
   - "$expand"
   - "$filter"
+  - "$skiptoken"
   transforms:
   - !<pseudonymize>
     jsonPaths:

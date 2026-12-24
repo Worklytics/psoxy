@@ -81,16 +81,18 @@ function endpointParams(endpoint, dataSourcePageSizeParam, shouldPaginate, pageS
  *   `$top` and follow `@odata.nextLink`. Off by default - endpoints run as a single call.
  * @param {number} [options.pageSize] - with `paginate`, page size ($top) requested per call (default 1)
  * @param {number} [options.maxPages] - with `paginate`, max pages to follow per endpoint (default 3)
+ * @param {Object} [deps] - for tests: `call` (defaults to psoxyTestCall) and `specs` (defaults to
+ *   the data sources spec)
  * @returns {Object} result per endpoint name; `{ skipped: true, reason }` for endpoints whose path
  *   placeholders weren't filled by a previous response
  */
-async function callDataSourceEndpoints(options) {
+async function callDataSourceEndpoints(options, { call = psoxyTestCall, specs = spec } = {}) {
   const logger = getLogger(options.verbose);
   const paginate = !!options.paginate;
   const pageSize = options.pageSize ?? DEFAULT_PAGE_SIZE;
   const maxPages = options.maxPages ?? DEFAULT_MAX_PAGES;
 
-  const dataSourceSpec = spec[options.dataSource];
+  const dataSourceSpec = specs[options.dataSource];
   if (!dataSourceSpec) {
     throw new Error(`Unknown data source: ${options.dataSource}`);
   }
@@ -132,7 +134,7 @@ async function callDataSourceEndpoints(options) {
     let pageCount = 0;
 
     do {
-      const pageResult = await psoxyTestCall({ ...options, url: currentUrl });
+      const pageResult = await call({ ...options, url: currentUrl });
       pages.push(pageResult);
       pageCount++;
 

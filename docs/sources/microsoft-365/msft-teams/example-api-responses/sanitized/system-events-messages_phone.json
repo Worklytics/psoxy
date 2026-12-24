@@ -52,6 +52,17 @@
                 "id":"t~HTcnDyQDKMQ3980P4O5STgKRJ-o2E9zu3J0YrfWyGE0"
               }
             }
+          },
+          {
+            "participant":{
+              "application":null,
+              "device":null,
+              "user":null,
+              "guest":{
+                "id":"b2f9c7e4-1d3a-4c5b-8e6f-9a0b1c2d3e4f",
+                "userIdentityType":"anonymousGuest"
+              }
+            }
           }
         ],
         "initiator":{

@@ -387,7 +387,11 @@ public class Teams_NoAppIds_Tests extends JavaRulesTestBaseCase {
                 // system events: role update and callEnded with a phone participant
                 InvocationExample.of(baseEndpoint + "/chats/19:2da4c29f6d7041eca70b638b43d45437@thread.v2/messages", "system-events-messages_phone.json"),
                 // 1:1 chat whose lastMessagePreview has a user sender
-                InvocationExample.of(baseEndpoint + "/users/p~JuB1uFI_rtVS0Ygtc3m4uxhEiLI-6vn5ySKma20etlGvAJvlFOlnYuRejZSdIm5tmHzio-TdKzazWRwL50vNeFravJETR0l1WAvE219Jwug/chats", "Users_chats_preview_from_user_v1.0.json")
+                InvocationExample.of(baseEndpoint + "/users/p~JuB1uFI_rtVS0Ygtc3m4uxhEiLI-6vn5ySKma20etlGvAJvlFOlnYuRejZSdIm5tmHzio-TdKzazWRwL50vNeFravJETR0l1WAvE219Jwug/chats", "Users_chats_preview_from_user_v1.0.json"),
+                // call records page with an @odata.nextLink ($skiptoken)
+                InvocationExample.of(baseEndpoint + "/communications/callRecords?$filter=startDateTime%20ge%202026-12-01T00:00:00Z", "Communications_callRecords_paginated_v1.0.json"),
+                // next-page request replaying that @odata.nextLink
+                InvocationExample.of(baseEndpoint + "/communications/callRecords?$filter=startDateTime%20ge%202026-12-01T00:00:00Z&$skiptoken=MTI6MTIzNDU2Nzg5MCMxNjk0MDQyNzQ2MDAw", "Communications_callRecords_" + "v1.0" + ".json")
         );
     }
 }

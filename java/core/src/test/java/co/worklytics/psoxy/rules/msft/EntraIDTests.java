@@ -188,7 +188,11 @@ public class EntraIDTests extends JavaRulesTestBaseCase {
                 // continuation param, combined with the same $select/$top shape as the first page above)
                 InvocationExample.of("https://graph.microsoft.com/v1.0/groups?$select=id,mail,displayName&$top=100&$skiptoken=abcXYZ123", "groups.json"),
                 // mailboxSettings with a custom time zone and scheduled auto-replies
-                InvocationExample.of("https://graph.microsoft.com/v1.0/users/12398123012312?$select=id,mail,mailboxSettings", "user_mailboxSettings.json")
+                InvocationExample.of("https://graph.microsoft.com/v1.0/users/12398123012312?$select=id,mail,mailboxSettings", "user_mailboxSettings.json"),
+                // users page with an @odata.nextLink
+                InvocationExample.of("https://graph.microsoft.com/v1.0/users?$top=100&$select=id,mail,otherMails,proxyAddresses,employeeId,accountEnabled", "users_paginated.json"),
+                // continuation request following that @odata.nextLink
+                InvocationExample.of("https://graph.microsoft.com/v1.0/users?$top=100&$select=id,mail,otherMails,proxyAddresses,employeeId,accountEnabled&$skiptoken=RFNwdAIAAQAAABc6QWRlbGVWQE0zNjV4MjE0MzU1Lm9ubWljcm9zb2Z0LmNvbSlVc2VyXzg3ZDM0OWVkLTQ0ZDctNDNlMS05YTgzLTVmMjQwNmRlZTViZLkAAAAAAAAAAAAA", "users.json")
         );
     }
 }

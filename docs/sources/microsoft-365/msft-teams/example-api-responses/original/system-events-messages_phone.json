@@ -60,6 +60,19 @@
                 "displayName": null
               }
             }
+          },
+          {
+            "participant": {
+              "application": null,
+              "device": null,
+              "user": null,
+              "guest": {
+                "@odata.type": "#microsoft.graph.teamworkUserIdentity",
+                "id": "b2f9c7e4-1d3a-4c5b-8e6f-9a0b1c2d3e4f",
+                "displayName": "Guest Visitor",
+                "userIdentityType": "anonymousGuest"
+              }
+            }
           }
         ],
         "initiator": {

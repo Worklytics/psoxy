@@ -1,6 +1,6 @@
 // Assisted-by: Claude claude-opus-5-5
 import test from 'ava';
-import { endpointParams, mergePagesForRefs, unresolvedPlaceholder } from '../data-sources/runner.js';
+import { callDataSourceEndpoints, endpointParams, mergePagesForRefs, unresolvedPlaceholder } from '../data-sources/runner.js';
 import spec from '../data-sources/spec.js';
 
 test('endpointParams: adds page-size param only when paginating', (t) => {
@@ -36,4 +36,61 @@ test('mergePagesForRefs: each page contributes its items once', (t) => {
 
 test('spec: legacy azure-ad name maps to the Entra ID spec', (t) => {
   t.is(spec['azure-ad'], spec['msft-entra-id']);
+});
+
+// fake data source + recorded proxy calls, to exercise the runner's paging/refs loop without a deploy
+function fakeRun(dataSource, responses, options = {}) {
+  const urls = [];
+  const call = async ({ url }) => {
+    urls.push(url);
+    return { status: 200, data: responses(url, urls.length) };
+  };
+  const specs = { fake: dataSource };
+  return callDataSourceEndpoints({ url: 'https://proxy.example', dataSource: 'fake', ...options }, { call, specs })
+    .then((results) => ({ results, urls }));
+}
+
+const pagedSource = () => ({
+  name: 'Fake',
+  pageSizeParam: '$top',
+  nextLinkAccessor: '@odata.nextLink',
+  endpoints: [{ name: 'Users', path: '/v1.0/users', pagination: true }],
+});
+
+test('callDataSourceEndpoints: follows nextLink through the proxy, up to maxPages', async (t) => {
+  const { results, urls } = await fakeRun(pagedSource(),
+    (url, n) => ({ value: [`u${n}`], '@odata.nextLink': `https://graph.microsoft.com/v1.0/users?$skiptoken=t${n}` }),
+    { paginate: true, pageSize: 2, maxPages: 2 });
+
+  t.deepEqual(urls, [
+    'https://proxy.example/v1.0/users?%24top=2',
+    // nextLink host swapped for the proxy's, path and query kept
+    'https://proxy.example/v1.0/users?$skiptoken=t1',
+  ]);
+  t.is(results.Users.pages.length, 2);
+});
+
+test('callDataSourceEndpoints: single call without page size when pagination is off', async (t) => {
+  const { results, urls } = await fakeRun(pagedSource(),
+    () => ({ value: ['u1'], '@odata.nextLink': 'https://graph.microsoft.com/v1.0/users?$skiptoken=t1' }));
+
+  t.deepEqual(urls, ['https://proxy.example/v1.0/users']);
+  t.is(results.Users.pages, undefined);
+});
+
+test('callDataSourceEndpoints: chains refs from a later page when the first page is empty', async (t) => {
+  const source = pagedSource();
+  source.endpoints = [
+    { name: 'Users', path: '/v1.0/users', pagination: true, refs: [{ name: 'User', accessor: 'value[0].id', pathReplacement: '[user_id]' }] },
+    { name: 'User', path: '/v1.0/users/[user_id]' },
+  ];
+  const { results, urls } = await fakeRun(source, (url) => {
+    if (url.includes('$skiptoken')) {
+      return { value: [{ id: 'abc' }] };
+    }
+    return url.includes('/users/') ? { id: 'abc' } : { value: [], '@odata.nextLink': 'https://graph.microsoft.com/v1.0/users?$skiptoken=t1' };
+  }, { paginate: true });
+
+  t.is(urls[2], 'https://proxy.example/v1.0/users/abc');
+  t.falsy(results.User.skipped);
 });
