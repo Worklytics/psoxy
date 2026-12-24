@@ -177,7 +177,7 @@ endpoints:
     jsonPaths:
     - "$..body.content"
     - "$..bodyPreview"
-    delimiter: "[\\s\"'<>()]+"
+    delimiter: "(?:[\\s\"'<>()\\u00a0]|&nbsp;|&#160;|&#xa0;)+"
     filters:
     - "https://[a-zA-Z0-9-]+\\.zoom\\.us/.*"
   - !<redactRegexMatches>
@@ -289,7 +289,7 @@ endpoints:
     jsonPaths:
     - "$..body.content"
     - "$..bodyPreview"
-    delimiter: "[\\s\"'<>()]+"
+    delimiter: "(?:[\\s\"'<>()\\u00a0]|&nbsp;|&#160;|&#xa0;)+"
     filters:
     - "https://[a-zA-Z0-9-]+\\.zoom\\.us/.*"
   - !<redactRegexMatches>
@@ -475,7 +475,7 @@ endpoints:
     jsonPaths:
     - "$..body.content"
     - "$..bodyPreview"
-    delimiter: "[\\s\"'<>()]+"
+    delimiter: "(?:[\\s\"'<>()\\u00a0]|&nbsp;|&#160;|&#xa0;)+"
     filters:
     - "https://[a-zA-Z0-9-]+\\.zoom\\.us/.*"
   - !<redactRegexMatches>
@@ -671,7 +671,7 @@ endpoints:
     jsonPaths:
     - "$..body.content"
     - "$..bodyPreview"
-    delimiter: "[\\s\"'<>()]+"
+    delimiter: "(?:[\\s\"'<>()\\u00a0]|&nbsp;|&#160;|&#xa0;)+"
     filters:
     - "https://[a-zA-Z0-9-]+\\.zoom\\.us/.*"
   - !<redactRegexMatches>
