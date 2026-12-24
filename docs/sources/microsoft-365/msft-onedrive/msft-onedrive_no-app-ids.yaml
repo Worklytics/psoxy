@@ -173,7 +173,7 @@ endpoints:
   - !<tokenize>
     jsonPaths:
     - "$.['@odata.nextLink']"
-    regex: "^https://graph\\.microsoft\\.com/v1\\.0/users\\?.*\\$skiptoken=([^&]+).*$"
+    regex: "^https://graph\\.microsoft\\.com/v1\\.0/users\\?.*(?:\\$|%24)skiptoken=([^&]+).*$"
     includeEncrypted: true
   responseSchema:
     type: "object"

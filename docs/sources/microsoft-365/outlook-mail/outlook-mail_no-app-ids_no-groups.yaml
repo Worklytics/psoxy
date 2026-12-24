@@ -34,7 +34,7 @@ endpoints:
   - !<tokenize>
     jsonPaths:
     - "$.['@odata.nextLink']"
-    regex: "^https://graph\\.microsoft\\.com/v1\\.0/users\\?.*\\$skiptoken=([^&]+).*$"
+    regex: "^https://graph\\.microsoft\\.com/v1\\.0/users\\?.*(?:\\$|%24)skiptoken=([^&]+).*$"
     includeEncrypted: true
   responseSchema:
     type: "object"
@@ -254,7 +254,7 @@ endpoints:
         items:
           $ref: "#/definitions/Recipient"
       body:
-        $ref: "#/definitions/ItemBody"
+        $ref: "#/definitions/MessageBody"
       categories:
         type: "array"
         items:
@@ -409,13 +409,6 @@ definitions:
           type: "string"
       userType:
         type: "string"
-  ItemBody:
-    type: "object"
-    properties:
-      content:
-        type: "string"
-      contentType:
-        type: "string"
   LocaleInfo:
     type: "object"
     properties:
@@ -465,7 +458,7 @@ definitions:
         items:
           $ref: "#/definitions/Recipient"
       body:
-        $ref: "#/definitions/ItemBody"
+        $ref: "#/definitions/MessageBody"
       categories:
         type: "array"
         items:
@@ -535,6 +528,13 @@ definitions:
       unsubscribeEnabled:
         type: "boolean"
       webLink:
+        type: "string"
+  MessageBody:
+    type: "object"
+    properties:
+      content:
+        type: "string"
+      contentType:
         type: "string"
   Offset:
     type: "object"

@@ -82,7 +82,7 @@ endpoints:
   - !<tokenize>
     jsonPaths:
     - "$.['@odata.nextLink']"
-    regex: "^https://graph\\.microsoft\\.com/v1\\.0/users\\?.*\\$skiptoken=([^&]+).*$"
+    regex: "^https://graph\\.microsoft\\.com/v1\\.0/users\\?.*(?:\\$|%24)skiptoken=([^&]+).*$"
     includeEncrypted: true
   responseSchema:
     type: "object"
@@ -174,7 +174,7 @@ endpoints:
     jsonPaths:
     - "$..body.content"
     - "$..bodyPreview"
-    delimiter: "\\s+"
+    delimiter: "[\\s\"'<>()]+"
     filters:
     - "https://[a-zA-Z0-9-]+\\.zoom\\.us/.*"
   - !<redactRegexMatches>
@@ -286,7 +286,7 @@ endpoints:
     jsonPaths:
     - "$..body.content"
     - "$..bodyPreview"
-    delimiter: "\\s+"
+    delimiter: "[\\s\"'<>()]+"
     filters:
     - "https://[a-zA-Z0-9-]+\\.zoom\\.us/.*"
   - !<redactRegexMatches>
@@ -472,7 +472,7 @@ endpoints:
     jsonPaths:
     - "$..body.content"
     - "$..bodyPreview"
-    delimiter: "\\s+"
+    delimiter: "[\\s\"'<>()]+"
     filters:
     - "https://[a-zA-Z0-9-]+\\.zoom\\.us/.*"
   - !<redactRegexMatches>
@@ -668,7 +668,7 @@ endpoints:
     jsonPaths:
     - "$..body.content"
     - "$..bodyPreview"
-    delimiter: "\\s+"
+    delimiter: "[\\s\"'<>()]+"
     filters:
     - "https://[a-zA-Z0-9-]+\\.zoom\\.us/.*"
   - !<redactRegexMatches>

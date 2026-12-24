@@ -192,7 +192,9 @@ public class EntraIDTests extends JavaRulesTestBaseCase {
                 // users page with an @odata.nextLink
                 InvocationExample.of("https://graph.microsoft.com/v1.0/users?$top=100&$select=id,mail,otherMails,proxyAddresses,employeeId,accountEnabled", "users_paginated.json"),
                 // continuation request following that @odata.nextLink
-                InvocationExample.of("https://graph.microsoft.com/v1.0/users?$top=100&$select=id,mail,otherMails,proxyAddresses,employeeId,accountEnabled&$skiptoken=RFNwdAIAAQAAABc6QWRlbGVWQE0zNjV4MjE0MzU1Lm9ubWljcm9zb2Z0LmNvbSlVc2VyXzg3ZDM0OWVkLTQ0ZDctNDNlMS05YTgzLTVmMjQwNmRlZTViZLkAAAAAAAAAAAAA", "users.json")
+                InvocationExample.of("https://graph.microsoft.com/v1.0/users?$top=100&$select=id,mail,otherMails,proxyAddresses,employeeId,accountEnabled&$skiptoken=RFNwdAIAAQAAABc6QWRlbGVWQE0zNjV4MjE0MzU1Lm9ubWljcm9zb2Z0LmNvbSlVc2VyXzg3ZDM0OWVkLTQ0ZDctNDNlMS05YTgzLTVmMjQwNmRlZTViZLkAAAAAAAAAAAAA", "users.json"),
+                // users page whose @odata.nextLink uses URL-encoded query keys (%24skiptoken)
+                InvocationExample.of("https://graph.microsoft.com/v1.0/users?$top=100&$select=id,mail,otherMails,proxyAddresses,employeeId,accountEnabled", "users_paginated_encoded.json")
         );
     }
 }
