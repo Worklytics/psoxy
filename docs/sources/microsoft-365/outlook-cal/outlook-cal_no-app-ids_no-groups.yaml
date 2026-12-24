@@ -137,7 +137,7 @@ endpoints:
     - "$..body.content"
     - "$..bodyPreview"
     redactions:
-    - "(?i)pwd=[^&]*"
+    - "(?i)pwd=[^&\\s]*"
   - !<redactExceptPhrases>
     jsonPaths:
     - "$..subject"
@@ -393,7 +393,7 @@ endpoints:
     - "$..body.content"
     - "$..bodyPreview"
     redactions:
-    - "(?i)pwd=[^&]*"
+    - "(?i)pwd=[^&\\s]*"
   - !<redactExceptPhrases>
     jsonPaths:
     - "$..subject"
