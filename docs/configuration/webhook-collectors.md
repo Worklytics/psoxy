@@ -187,7 +187,7 @@ webhook_collectors = {
 - **`rules_file`** (required): Path to YAML-encoded sanitization rules file
 - **`provision_auth_key`** (optional): Configuration for provisioning authentication keys
   - `rotation_days` (optional): Number of days between key rotations; null means no rotation
-  - `key_spec` (optional, GCP-specific): Key specification algorithm (e.g., `"RSA_SIGN_PKCS1_2048_SHA256"`)
+  - `key_spec` (optional): AWS `RSA_3072` (also `RSA_2048` or `RSA_4096`) or GCP `RSA_SIGN_PKCS1_3072_SHA256`. New keys default to RSA-3072. A key that already exists is left as it was created.
 - **`auth_public_keys`** (optional, default: `[]`): List of public keys to use for verifying webhook signatures
 - **`allow_origins`** (optional, default: `["*"]`): List of origins allowed for CORS (e.g., `["https://my-app.com"]`)
 - **`example_payload_file`** (optional): Path to example payload file for testing

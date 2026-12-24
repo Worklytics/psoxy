@@ -14,9 +14,9 @@
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <dependency.lombok.version>1.18.48</dependency.lombok.version>
         <dependency.dagger.version>2.60.1</dependency.dagger.version>
-        <dependency.jackson.version>2.22.4</dependency.jackson.version>
+        <dependency.jackson.version>2.23.1</dependency.jackson.version>
         <!-- Jackson 3 (transitive via json-schema-validator); align modules for security fixes -->
-        <dependency.jackson3.version>3.3.0</dependency.jackson3.version>
+        <dependency.jackson3.version>3.3.1</dependency.jackson3.version>
         <dependency.apache-commons-lang3.version>3.21.0</dependency.apache-commons-lang3.version>
         <dependency.apache-commons-csv.version>1.14.1</dependency.apache-commons-csv.version>
         <dependency.snappy-java.version>1.1.10.12</dependency.snappy-java.version>
@@ -35,7 +35,7 @@
         <skipOpenNlpModelDownload>true</skipOpenNlpModelDownload>
         <dependency.langchain4j.version>1.22.0</dependency.langchain4j.version>
         <!-- Shared beta channel for langchain4j-* modules that are not yet GA (e.g. google-genai). -->
-        <dependency.langchain4j-beta.version>1.22.0-beta32</dependency.langchain4j-beta.version>
+        <dependency.langchain4j-beta.version>1.25.0-beta35</dependency.langchain4j-beta.version>
         <plugin.surefire.version>3.6.1</plugin.surefire.version>
         <dependency.bouncycastle.version>1.86</dependency.bouncycastle.version>
         <plugin.compiler.version>3.16.0</plugin.compiler.version>
