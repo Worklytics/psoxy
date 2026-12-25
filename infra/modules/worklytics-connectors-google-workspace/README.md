@@ -14,4 +14,6 @@ module from your Terraform configuration to avoid these errors.
 
 Set `google_workspace_connector_settings.api_client_auth_method` to `workload_identity_federation` on this module to provision keyless DWD (IAM `signJwt`) instead of downloaded service-account keys. Pass `host_platform_id` (`AWS` or `GCP`); AWS also needs `aws_account_id`.
 
+`workload_identity_federation` calls IAM `signJwt`. That API does not take an algorithm. Google signs with the service account's managed key. RSA and ECDSA are not quantum-resistant at any size, and there is no stronger choice on `signJwt` today. A downloaded `service_account_key` logs once per instance when the key is a smaller classical size (RSA below 3072 bits, or a curve other than P-384). RSA-3072 and P-384 are larger classical keys, not quantum-resistant ones. The migration path off the JSON key is `workload_identity_federation`.
+
 See [Google Workspace](../../../docs/sources/google-workspace/README.md) for the opt-in snippet, which provisioner roles are required vs no longer needed, and the matching `psoxy-constants` outputs.
