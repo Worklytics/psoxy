@@ -238,6 +238,7 @@ endpoints:
         items:
           $ref: "#/definitions/Message"
 - pathTemplate: "/v1.0/users/{userId}/mailboxSettings"
+  allowedQueryParams: []
   transforms:
   - !<redact>
     jsonPaths:

@@ -161,7 +161,7 @@ public class Calendar_NoAppIds_Tests extends EntraIDTests {
                 "/users/p~JuB1uFI_rtVS0Ygtc3m4uxhEiLI-6vn5ySKma20etlGvAJvlFOlnYuRejZSdIm5tmHzio-TdKzazWRwL50vNeFravJETR0l1WAvE219Jwug/mailboxSettings";
 
         assertUrlAllowed(endpoint);
-        assertUrlWithQueryParamsAllowed(endpoint);
+        assertUrlWithQueryParamsBlocked(endpoint); // as the previous rule: no query parameters
         assertUrlWithSubResourcesBlocked(endpoint);
     }
 

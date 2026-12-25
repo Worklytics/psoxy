@@ -186,7 +186,7 @@ public class CalendarTests extends EntraIDTests {
             "/users/48d31887-5fad-4d73-a9f5-3c356e68a038/mailboxSettings";
 
         assertUrlAllowed(endpoint);
-        assertUrlWithQueryParamsAllowed(endpoint);
+        assertUrlWithQueryParamsBlocked(endpoint); // as the previous rule: no query parameters
         assertUrlWithSubResourcesBlocked(endpoint);
     }
 

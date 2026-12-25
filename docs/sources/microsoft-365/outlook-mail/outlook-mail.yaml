@@ -208,6 +208,7 @@ endpoints:
         items:
           $ref: "#/definitions/Message"
 - pathTemplate: "/v1.0/users/{userId}/mailboxSettings"
+  allowedQueryParams: []
   responseSchema:
     type: "object"
     properties:
