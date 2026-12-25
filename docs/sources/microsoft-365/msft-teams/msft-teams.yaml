@@ -10,7 +10,6 @@ endpoints:
   - "$count"
   - "$expand"
   - "$format"
-  - "$search"
   - "$skip"
   augments:
   - !<textDigest>
@@ -115,7 +114,6 @@ endpoints:
   allowedQueryParams:
   - "$select"
   - "$expand"
-  - "$filter"
   transforms:
   - !<pseudonymize>
     jsonPaths:
@@ -213,7 +211,6 @@ endpoints:
   - "$select"
   - "$top"
   - "$skiptoken"
-  - "$filter"
   - "$count"
   transforms:
   - !<pseudonymize>
@@ -235,7 +232,6 @@ endpoints:
 - pathTemplate: "/v1.0/teams/{teamId}/allChannels"
   allowedQueryParams:
   - "$select"
-  - "$filter"
   transforms:
   - !<pseudonymize>
     jsonPaths:
@@ -534,7 +530,6 @@ endpoints:
   - "$count"
   - "$expand"
   - "$format"
-  - "$search"
   - "$skip"
   transforms:
   - !<pseudonymize>
@@ -570,12 +565,10 @@ endpoints:
   - "$select"
   - "$top"
   - "$skiptoken"
-  - "$filter"
   - "$orderby"
   - "$count"
   - "$expand"
   - "$format"
-  - "$search"
   - "$skip"
   transforms:
   - !<pseudonymize>
@@ -600,12 +593,10 @@ endpoints:
   - "$select"
   - "$top"
   - "$skiptoken"
-  - "$filter"
   - "$orderby"
   - "$count"
   - "$expand"
   - "$format"
-  - "$search"
   - "$skip"
   transforms:
   - !<pseudonymize>

@@ -512,10 +512,10 @@ public class TeamsTests extends JavaRulesTestBaseCase {
         return Stream.of(
                 InvocationExample.of(baseEndpoint + "/teams", "Teams_" + apiVersion + ".json"),
                 // /teams - with all allowed query params
-                InvocationExample.of(baseEndpoint + "/teams?$select=id,displayName&$top=50&$skiptoken=abcXYZ123&$filter=startswith(displayName,'C')&$count=true", "Teams_" + apiVersion + ".json"),
+                InvocationExample.of(baseEndpoint + "/teams?$select=id,displayName&$top=50&$skiptoken=abcXYZ123&$count=true", "Teams_" + apiVersion + ".json"),
                 InvocationExample.of(baseEndpoint + "/teams/893075dd-2487-4122-925f-022c42e20265/allChannels", "Teams_allChannels_" + apiVersion + ".json"),
                 // /teams/{id}/allChannels - with all allowed query params
-                InvocationExample.of(baseEndpoint + "/teams/893075dd-2487-4122-925f-022c42e20265/allChannels?$select=id,displayName&$filter=membershipType%20eq%20'standard'", "Teams_allChannels_" + apiVersion + ".json"),
+                InvocationExample.of(baseEndpoint + "/teams/893075dd-2487-4122-925f-022c42e20265/allChannels?$select=id,displayName", "Teams_allChannels_" + apiVersion + ".json"),
                 InvocationExample.of(baseEndpoint + "/users/8b081ef6-4792-4def-b2c9-c363a1bf41d5/chats", "Users_chats_" + apiVersion + ".json"),
                 // /users/{id}/chats - with all allowed query params
                 InvocationExample.of(baseEndpoint + "/users/8b081ef6-4792-4def-b2c9-c363a1bf41d5/chats?$select=id,topic&$top=50&$skiptoken=abcXYZ123&$filter=chatType%20eq%20'group'&$orderby=lastUpdatedDateTime&$expand=members", "Users_chats_" + apiVersion + ".json"),
@@ -533,7 +533,7 @@ public class TeamsTests extends JavaRulesTestBaseCase {
                 InvocationExample.of(baseEndpoint + "/chats/19:2da4c29f6d7041eca70b638b43d45437@thread.v2/messages", "Chats_messages_" + apiVersion + ".json"),
                 InvocationExample.of(baseEndpoint + "/chats/19:2da4c29f6d7041eca70b638b43d45437@thread.v2/messages", "Chats_messages_" + apiVersion + ".json"),
                 // /chats/{id}/messages - with all allowed query params
-                InvocationExample.of(baseEndpoint + "/chats/19:2da4c29f6d7041eca70b638b43d45437@thread.v2/messages?$select=id,body&$top=50&$skiptoken=abcXYZ123&$filter=lastModifiedDateTime%20gt%202015-01-01T00:00:00Z&$orderby=lastModifiedDateTime&$count=true&$expand=replies&$format=json&$search=test&$skip=10", "Chats_messages_" + apiVersion + ".json"),
+                InvocationExample.of(baseEndpoint + "/chats/19:2da4c29f6d7041eca70b638b43d45437@thread.v2/messages?$select=id,body&$top=50&$skiptoken=abcXYZ123&$filter=lastModifiedDateTime%20gt%202015-01-01T00:00:00Z&$orderby=lastModifiedDateTime&$count=true&$expand=replies&$format=json&$skip=10", "Chats_messages_" + apiVersion + ".json"),
                 // /chats/{id}/messages - real shape sent by MessageFetchStrategy (compound gt-and-lt date-range $filter, no other params)
                 InvocationExample.of(baseEndpoint + "/chats/19:2da4c29f6d7041eca70b638b43d45437@thread.v2/messages?$filter=lastModifiedDateTime%20gt%202015-01-01T00:00:00Z%20and%20lastModifiedDateTime%20lt%202015-06-01T00:00:00Z", "Chats_messages_" + apiVersion + ".json"),
                 InvocationExample.of(baseEndpoint + "/communications/calls/2f1a1100-b174-40a0-aba7-0b405e01ed92", "Communications_calls_" + apiVersion + ".json"),
@@ -544,7 +544,7 @@ public class TeamsTests extends JavaRulesTestBaseCase {
                 InvocationExample.of(baseEndpoint + "/communications/callRecords?$select=id&$expand=sessions($expand=segments)&$filter=startDateTime%20ge%202020-01-01", "Communications_callRecords_" + apiVersion + ".json"),
                 InvocationExample.of(baseEndpoint + "/communications/callRecords/2f1a1100-b174-40a0-aba7-0b405e01ed92?$expand=sessions($expand=segments)", "Communications_callRecord_" + apiVersion + ".json"),
                 // /communications/callRecords/{id} - with all allowed query params
-                InvocationExample.of(baseEndpoint + "/communications/callRecords/2f1a1100-b174-40a0-aba7-0b405e01ed92?$select=id&$expand=sessions($expand=segments)&$filter=startDateTime%20ge%202020-01-01", "Communications_callRecord_" + apiVersion + ".json"),
+                InvocationExample.of(baseEndpoint + "/communications/callRecords/2f1a1100-b174-40a0-aba7-0b405e01ed92?$select=id&$expand=sessions($expand=segments)", "Communications_callRecord_" + apiVersion + ".json"),
                 InvocationExample.of(baseEndpoint + "/communications/callRecords/getDirectRoutingCalls(fromDateTime=2019-11-01,toDateTime=2019-12-01)", "Communications_callRecords_getDirectRoutingCalls_" + apiVersion + ".json"),
                 // getDirectRoutingCalls - with all allowed query params
                 InvocationExample.of(baseEndpoint + "/communications/callRecords/getDirectRoutingCalls(fromDateTime=2019-11-01,toDateTime=2019-12-01)?$skip=10", "Communications_callRecords_getDirectRoutingCalls_" + apiVersion + ".json"),
@@ -558,13 +558,13 @@ public class TeamsTests extends JavaRulesTestBaseCase {
                 InvocationExample.of(baseEndpoint + "/users/dc17674c-81d9-4adb-bfb2-8f6a442e4622?$select=id,mail", "user.json"),
                 InvocationExample.of(baseEndpoint + "/users/dc17674c-81d9-4adb-bfb2-8f6a442e4622/onlineMeetings", "Users_onlineMeetings_" + apiVersion + ".json"),
                 // /users/{id}/onlineMeetings - with all allowed query params
-                InvocationExample.of(baseEndpoint + "/users/dc17674c-81d9-4adb-bfb2-8f6a442e4622/onlineMeetings?$select=id,subject&$top=50&$skiptoken=abcXYZ123&$filter=startDateTime%20ge%202020-01-01T00:00:00Z&$orderby=startDateTime&$count=true&$expand=attendanceReports&$format=json&$search=test&$skip=10", "Users_onlineMeetings_" + apiVersion + ".json"),
+                InvocationExample.of(baseEndpoint + "/users/dc17674c-81d9-4adb-bfb2-8f6a442e4622/onlineMeetings?$select=id,subject&$top=50&$skiptoken=abcXYZ123&$filter=startDateTime%20ge%202020-01-01T00:00:00Z&$orderby=startDateTime&$count=true&$expand=attendanceReports&$format=json&$skip=10", "Users_onlineMeetings_" + apiVersion + ".json"),
                 InvocationExample.of(baseEndpoint + "/users/dc17674c-81d9-4adb-bfb2-8f6a442e4622/onlineMeetings/MSpkYzE3Njc0Yy04MWQ5LTRhZGItYmZ/attendanceReports", "Users_onlineMeetings_attendanceReports_" + apiVersion + ".json"),
                 // .../onlineMeetings/{id}/attendanceReports - with all allowed query params
-                InvocationExample.of(baseEndpoint + "/users/dc17674c-81d9-4adb-bfb2-8f6a442e4622/onlineMeetings/MSpkYzE3Njc0Yy04MWQ5LTRhZGItYmZ/attendanceReports?$select=id&$top=50&$skiptoken=abcXYZ123&$filter=totalParticipantCount%20gt%200&$orderby=id&$count=true&$expand=attendanceRecords&$format=json&$search=test&$skip=10", "Users_onlineMeetings_attendanceReports_" + apiVersion + ".json"),
+                InvocationExample.of(baseEndpoint + "/users/dc17674c-81d9-4adb-bfb2-8f6a442e4622/onlineMeetings/MSpkYzE3Njc0Yy04MWQ5LTRhZGItYmZ/attendanceReports?$select=id&$top=50&$skiptoken=abcXYZ123&$orderby=id&$count=true&$expand=attendanceRecords&$format=json&$skip=10", "Users_onlineMeetings_attendanceReports_" + apiVersion + ".json"),
                 InvocationExample.of(baseEndpoint + "/users/dc17674c-81d9-4adb-bfb2-8f6a442e4622/onlineMeetings/MSpkYzE3Njc0Yy04MWQ5LTRhZGItYmZ/attendanceReports/c9b6db1c-d5eb-427d-a5c0-20088d9b22d7?$expand=attendanceRecords", "Users_onlineMeetings_attendanceReport_" + apiVersion + ".json"),
                 // .../attendanceReports/{id} - with all allowed query params
-                InvocationExample.of(baseEndpoint + "/users/dc17674c-81d9-4adb-bfb2-8f6a442e4622/onlineMeetings/MSpkYzE3Njc0Yy04MWQ5LTRhZGItYmZ/attendanceReports/c9b6db1c-d5eb-427d-a5c0-20088d9b22d7?$select=id&$top=50&$skiptoken=abcXYZ123&$filter=totalParticipantCount%20gt%200&$orderby=id&$count=true&$expand=attendanceRecords&$format=json&$search=test&$skip=10", "Users_onlineMeetings_attendanceReport_" + apiVersion + ".json"),
+                InvocationExample.of(baseEndpoint + "/users/dc17674c-81d9-4adb-bfb2-8f6a442e4622/onlineMeetings/MSpkYzE3Njc0Yy04MWQ5LTRhZGItYmZ/attendanceReports/c9b6db1c-d5eb-427d-a5c0-20088d9b22d7?$select=id&$top=50&$skiptoken=abcXYZ123&$orderby=id&$count=true&$expand=attendanceRecords&$format=json&$skip=10", "Users_onlineMeetings_attendanceReport_" + apiVersion + ".json"),
                 // system events: role update and callEnded with a phone participant
                 InvocationExample.of(baseEndpoint + "/chats/19:2da4c29f6d7041eca70b638b43d45437@thread.v2/messages", "system-events-messages_phone.json"),
                 // 1:1 chat whose lastMessagePreview has a user sender
@@ -575,4 +575,17 @@ public class TeamsTests extends JavaRulesTestBaseCase {
                 InvocationExample.of(baseEndpoint + "/communications/callRecords?$filter=startDateTime%20ge%202026-12-01T00:00:00Z&$skiptoken=MTI6MTIzNDU2Nzg5MCMxNjk0MDQyNzQ2MDAw", "Communications_callRecords_" + "v1.0" + ".json")
         );
     }
+
+    @Test
+    public void unusedFilterAndSearch_blocked() {
+        // as evalengin's rules (main #9521): Worklytics doesn't send these, and they could be used to look people up
+        assertUrlBlocked("https://graph.microsoft.com/v1.0/teams?$filter=startswith(displayName,'C')");
+        assertUrlBlocked("https://graph.microsoft.com/v1.0/teams/893075dd-2487-4122-925f-022c42e20265/allChannels?$filter=membershipType%20eq%20'standard'");
+        assertUrlBlocked("https://graph.microsoft.com/v1.0/communications/callRecords/2f1a1100-b174-40a0-aba7-0b405e01ed92?$filter=startDateTime%20ge%202020-01-01");
+        assertUrlBlocked("https://graph.microsoft.com/v1.0/chats/19:2da4c29f6d7041eca70b638b43d45437@thread.v2/messages?$search=test");
+        assertUrlBlocked("https://graph.microsoft.com/v1.0/users/dc17674c-81d9-4adb-bfb2-8f6a442e4622/onlineMeetings?$search=test");
+        assertUrlBlocked("https://graph.microsoft.com/v1.0/users/dc17674c-81d9-4adb-bfb2-8f6a442e4622/onlineMeetings/MSpkYzE3Njc0Yy04MWQ5LTRhZGItYmZ/attendanceReports?$filter=totalParticipantCount%20gt%200");
+        assertUrlBlocked("https://graph.microsoft.com/v1.0/users/dc17674c-81d9-4adb-bfb2-8f6a442e4622/onlineMeetings/MSpkYzE3Njc0Yy04MWQ5LTRhZGItYmZ/attendanceReports?$search=test");
+    }
+
 }

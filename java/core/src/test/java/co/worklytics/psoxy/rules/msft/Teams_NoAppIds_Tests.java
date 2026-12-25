@@ -338,10 +338,10 @@ public class Teams_NoAppIds_Tests extends JavaRulesTestBaseCase {
         return Stream.of(
                 InvocationExample.of(baseEndpoint + "/teams", "Teams_" + "v1.0" + ".json"),
                 // /teams - with all allowed query params
-                InvocationExample.of(baseEndpoint + "/teams?$select=id,displayName&$top=50&$skiptoken=abcXYZ123&$filter=startswith(displayName,'C')&$count=true", "Teams_" + "v1.0" + ".json"),
+                InvocationExample.of(baseEndpoint + "/teams?$select=id,displayName&$top=50&$skiptoken=abcXYZ123&$count=true", "Teams_" + "v1.0" + ".json"),
                 InvocationExample.of(baseEndpoint + "/teams/893075dd-2487-4122-925f-022c42e20265/allChannels", "Teams_allChannels_" + "v1.0" + ".json"),
                 // /teams/{id}/allChannels - with all allowed query params
-                InvocationExample.of(baseEndpoint + "/teams/893075dd-2487-4122-925f-022c42e20265/allChannels?$select=id,displayName&$filter=membershipType%20eq%20'standard'", "Teams_allChannels_" + "v1.0" + ".json"),
+                InvocationExample.of(baseEndpoint + "/teams/893075dd-2487-4122-925f-022c42e20265/allChannels?$select=id,displayName", "Teams_allChannels_" + "v1.0" + ".json"),
                 InvocationExample.of(baseEndpoint + "/users/p~JuB1uFI_rtVS0Ygtc3m4uxhEiLI-6vn5ySKma20etlGvAJvlFOlnYuRejZSdIm5tmHzio-TdKzazWRwL50vNeFravJETR0l1WAvE219Jwug/chats", "Users_chats_" + "v1.0" + ".json"),
                 InvocationExample.of(baseEndpoint + "/users/p~SIoJOpeSgYF7YUPQ28IWZexVuHyN9A80SJXrbfawKpDRcddGnKI4QDKyjQI9KtjJZDb8FZ27UE_toS68FyWz7Y22fnQYLP91SHJGVwQiN3E/chats?$expand=lastMessagePreview&$skiptoken=1.kscDYs0BDcYAAAEP8D2BqlByb3BlcnRpZXOCqVN5bmNTdGF0ZdnkZXlKa1pXeHBkbVZ5WldSVFpXZHRaVzUwY3lJNlczc2ljM1JoY25RaU9pSXlNREkwTFRBBADwrnhWREV3T2pBNE9qQTNMamsxTVNzd01Eb3dNQ0lzSW1WdVpDSTZJakl3TWpRdE1EZ3RNRFZVTURJNk1UVTZNVGd1TVRFck1EQTZNREFpZlYwc0lucGxjbTlNVFZOVVJHVnNhWFpsY21Wa1UyVm5iV1Z1ZEhNaU9sdGRMQ0p6YjNKMFQzSmtaWElpT2pBc0ltbHVZMngxWkdWYVpYSnZURTFUVkNJNlptRnNjMlY5rExhc3RQYWdlU2l6ZaIyMA%3d%3d", "Users_chats_" + "v1.0" + ".json"),
                 // /users/{id}/chats - allowedQueryParams is "*" (unrestricted); proves an arbitrary/unlisted param is still allowed
@@ -363,7 +363,7 @@ public class Teams_NoAppIds_Tests extends JavaRulesTestBaseCase {
                 InvocationExample.of(baseEndpoint + "/communications/callRecords?$select=id&$expand=sessions($expand=segments)&$filter=startDateTime%20ge%202020-01-01", "Communications_callRecords_" + "v1.0" + ".json"),
                 InvocationExample.of(baseEndpoint + "/communications/callRecords/2f1a1100-b174-40a0-aba7-0b405e01ed92?$expand=sessions($expand=segments)", "Communications_callRecord_" + "v1.0" + ".json"),
                 // /communications/callRecords/{id} - with all allowed query params
-                InvocationExample.of(baseEndpoint + "/communications/callRecords/2f1a1100-b174-40a0-aba7-0b405e01ed92?$select=id&$expand=sessions($expand=segments)&$filter=startDateTime%20ge%202020-01-01", "Communications_callRecord_" + "v1.0" + ".json"),
+                InvocationExample.of(baseEndpoint + "/communications/callRecords/2f1a1100-b174-40a0-aba7-0b405e01ed92?$select=id&$expand=sessions($expand=segments)", "Communications_callRecord_" + "v1.0" + ".json"),
                 InvocationExample.of(baseEndpoint + "/communications/callRecords/getDirectRoutingCalls(fromDateTime=2019-11-01,toDateTime=2019-12-01)", "Communications_callRecords_getDirectRoutingCalls_" + "v1.0" + ".json"),
                 // getDirectRoutingCalls - with all allowed query params
                 InvocationExample.of(baseEndpoint + "/communications/callRecords/getDirectRoutingCalls(fromDateTime=2019-11-01,toDateTime=2019-12-01)?$skip=10", "Communications_callRecords_getDirectRoutingCalls_" + "v1.0" + ".json"),
@@ -394,4 +394,13 @@ public class Teams_NoAppIds_Tests extends JavaRulesTestBaseCase {
                 InvocationExample.of(baseEndpoint + "/communications/callRecords?$filter=startDateTime%20ge%202026-12-01T00:00:00Z&$skiptoken=MTI6MTIzNDU2Nzg5MCMxNjk0MDQyNzQ2MDAw", "Communications_callRecords_" + "v1.0" + ".json")
         );
     }
+
+    @Test
+    public void unusedFilterAndSearch_blocked() {
+        // as evalengin's rules (main #9521): Worklytics doesn't send these, and they could be used to look people up
+        assertUrlBlocked("https://graph.microsoft.com/v1.0/teams?$filter=startswith(displayName,'C')");
+        assertUrlBlocked("https://graph.microsoft.com/v1.0/teams/893075dd-2487-4122-925f-022c42e20265/allChannels?$filter=membershipType%20eq%20'standard'");
+        assertUrlBlocked("https://graph.microsoft.com/v1.0/communications/callRecords/2f1a1100-b174-40a0-aba7-0b405e01ed92?$filter=startDateTime%20ge%202020-01-01");
+    }
+
 }
