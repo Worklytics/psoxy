@@ -48,6 +48,30 @@ test('Transform data sources spec with API responses: path replacement', (t) => 
   t.true(eventEndpoint.path.endsWith(calendarEventsResponse.items[0].id));
 });
 
+test('Transform data sources spec with API responses: templated param replacement', (t) => {
+  // eg, MSFT Teams online meeting looked up by the join URL of a meeting chat
+  const msftSpec = {
+    endpoints: [
+      {
+        name: 'User Meeting Chats',
+        refs: [
+          { name: 'Online Meeting', accessor: 'value[0].onlineMeetingInfo.organizer.id', pathReplacement: '[organizer_id]' },
+          { name: 'Online Meeting', accessor: 'value[0].onlineMeetingInfo.joinWebUrl', paramReplacement: '$filter', paramTemplate: "JoinWebUrl eq '{value}'" },
+        ],
+      },
+      { name: 'Online Meeting', path: '/v1.0/users/[organizer_id]/onlineMeetings' },
+    ],
+  };
+  const response = { value: [{ onlineMeetingInfo: { joinWebUrl: 'https://teams.microsoft.com/l/meetup-join/x', organizer: { id: 'p~abc' } } }] };
+
+  const result = transformSpecWithResponse('User Meeting Chats', response, msftSpec);
+  const onlineMeeting = result.endpoints.find((endpoint) => endpoint.name === 'Online Meeting');
+
+  t.is(onlineMeeting.path, '/v1.0/users/p~abc/onlineMeetings');
+  // target had no params: created, with the templated value
+  t.deepEqual(onlineMeeting.params, { $filter: "JoinWebUrl eq 'https://teams.microsoft.com/l/meetup-join/x'" });
+});
+
 test('Resolve HTTP method', (t) => {
   // Endpoint without method specified, defaults to 'GET'
   t.is(resolveHTTPMethod('/gmail/v1/users/me/messages'), 'GET');

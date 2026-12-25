@@ -98,4 +98,4 @@ By default, `msft_teams_example_call_record_guid`, `msft_teams_example_online_me
 ## Example Rules
 
 - [Example Rules](msft-teams.yaml)
-- [Example Rules: no User IDs](msft-teams_no-userIds.yaml)
+- [Example Rules: no App IDs](msft-teams_no-app-ids.yaml)

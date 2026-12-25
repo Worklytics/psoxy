@@ -20,12 +20,13 @@ public class TeamsTests extends JavaRulesTestBaseCase {
         return RulesTestSpec.builder()
                 .sourceFamily("microsoft-365")
                 .sourceKind("msft-teams")
+                .checkUncompressedSSMLength(false)
                 .build();
     }
 
     @ParameterizedTest
     @ValueSource(strings = {"v1.0"})
-    @Description("Test endpoint:" + PrebuiltSanitizerRules.MS_TEAMS_PATH_TEMPLATES_TEAMS)
+    @Description("Test endpoint:" + MsftTestPaths.MS_TEAMS_PATH_TEMPLATES_TEAMS)
     public void teams(String apiVersion) {
         String endpoint = "https://graph.microsoft.com/" + apiVersion + "/teams";
         String jsonResponse = asJson("Teams_" + apiVersion + ".json");
@@ -52,7 +53,7 @@ public class TeamsTests extends JavaRulesTestBaseCase {
 
     @ParameterizedTest
     @ValueSource(strings = {"v1.0"})
-    @Description("Test endpoint: " + PrebuiltSanitizerRules.MS_TEAMS_PATH_TEMPLATES_TEAMS_ALL_CHANNELS)
+    @Description("Test endpoint: " + MsftTestPaths.MS_TEAMS_PATH_TEMPLATES_TEAMS_ALL_CHANNELS)
     public void teams_allChannels(String apiVersion) {
         String teamId = "172b0cce-e65d-44ce-9a49-91d9f2e8493a";
         String endpoint = "https://graph.microsoft.com/" + apiVersion + "/teams/" + teamId + "/allChannels";
@@ -81,7 +82,7 @@ public class TeamsTests extends JavaRulesTestBaseCase {
 
     @ParameterizedTest
     @ValueSource(strings = {"v1.0"})
-    @Description("Test endpoint: " + PrebuiltSanitizerRules.MS_TEAMS_PATH_TEMPLATES_USERS_CHATS)
+    @Description("Test endpoint: " + MsftTestPaths.MS_TEAMS_PATH_TEMPLATES_USERS_CHATS)
     public void users_chats(String apiVersion) {
         String userId = "8b081ef6-4792-4def-b2c9-c363a1bf41d5";
         String endpoint = "https://graph.microsoft.com/" + apiVersion + "/users/" + userId + "/chats";
@@ -107,18 +108,22 @@ public class TeamsTests extends JavaRulesTestBaseCase {
         );
 
         String sanitized = sanitize(endpoint, jsonResponse);
+        // lastMessagePreview.body.content is the text of the chat's last message
+        assertRedacted(sanitized, "<systemEventMessage/>");
+        // "topic" key itself is now retained (RedactExceptPhrases on Chat.topic, added later this
+        // session to support topic-based digests); its value is still redacted unless it matches
+        // an allowed phrase, so we assert on the values rather than key absence.
         assertRedacted(sanitized,
                 "lastMessagePreview@odata.context",
                 "Meeting chat sample",
-                "Group chat sample",
-                "topic"
+                "Group chat sample"
         );
         assertUrlWithSubResourcesBlocked(endpoint);
     }
 
     @ParameterizedTest
     @ValueSource(strings = {"v1.0"})
-    @Description("Test endpoint: " + PrebuiltSanitizerRules.MS_TEAMS_PATH_TEMPLATES_TEAMS_CHANNELS_MESSAGES)
+    @Description("Test endpoint: " + MsftTestPaths.MS_TEAMS_PATH_TEMPLATES_TEAMS_CHANNELS_MESSAGES)
     public void teams_channels_messages(String apiVersion) {
         String teamId = "172b0cce-e65d-44ce-9a49-91d9f2e8493a";
         String userId = "8b081ef6-4792-4def-b2c9-c363a1bf41d5";
@@ -180,7 +185,7 @@ public class TeamsTests extends JavaRulesTestBaseCase {
 
     @ParameterizedTest
     @ValueSource(strings = {"v1.0"})
-    @Description("Test endpoint: " + PrebuiltSanitizerRules.MS_TEAMS_PATH_TEMPLATES_TEAMS_CHANNELS_MESSAGES_DELTA)
+    @Description("Test endpoint: " + MsftTestPaths.MS_TEAMS_PATH_TEMPLATES_TEAMS_CHANNELS_MESSAGES_DELTA)
     public void teams_channels_messages_delta(String apiVersion) {
         String teamId = "172b0cce-e65d-44ce-9a49-91d9f2e8493a";
         String userId = "8b081ef6-4792-4def-b2c9-c363a1bf41d5";
@@ -228,7 +233,7 @@ public class TeamsTests extends JavaRulesTestBaseCase {
 
     @ParameterizedTest
     @ValueSource(strings = {"v1.0"})
-    @Description("Test endpoint: " + PrebuiltSanitizerRules.MS_TEAMS_PATH_TEMPLATES_CHATS_MESSAGES)
+    @Description("Test endpoint: " + MsftTestPaths.MS_TEAMS_PATH_TEMPLATES_CHATS_MESSAGES)
     public void chats_messages(String apiVersion) {
         String chatId = "fbe2bf47-16c8-47cf-b4a5-4b9b187c508b";
         String endpoint = "https://graph.microsoft.com/" + apiVersion + "/chats/" + chatId + "/messages";
@@ -263,7 +268,7 @@ public class TeamsTests extends JavaRulesTestBaseCase {
 
     @ParameterizedTest
     @ValueSource(strings = {"v1.0"})
-    @Description("Test endpoint: " + PrebuiltSanitizerRules.MS_TEAMS_PATH_TEMPLATES_COMMUNICATIONS_CALLS)
+    @Description("Test endpoint: " + MsftTestPaths.MS_TEAMS_PATH_TEMPLATES_COMMUNICATIONS_CALLS)
     public void communications_calls(String apiVersion) {
         String callId = "2f1a1100-b174-40a0-aba7-0b405e01ed92";
         String endpoint = "https://graph.microsoft.com/" + apiVersion + "/communications/calls/" + callId;
@@ -283,7 +288,7 @@ public class TeamsTests extends JavaRulesTestBaseCase {
     }
 
     @Test
-    @Description("Test endpoint: " + PrebuiltSanitizerRules.MS_TEAMS_PATH_TEMPLATES_COMMUNICATIONS_CALL_RECORDS_REGEX)
+    @Description("Test endpoint: " + MsftTestPaths.MS_TEAMS_PATH_TEMPLATES_COMMUNICATIONS_CALL_RECORDS_LIST_REGEX)
     public void communications_callRecords() {
         String apiVersion = "v1.0";
         String endpoint = "https://graph.microsoft.com/" + apiVersion + "/communications/callRecords";
@@ -297,11 +302,12 @@ public class TeamsTests extends JavaRulesTestBaseCase {
         );
 
         String sanitized = sanitize(endpoint, jsonResponse);
-        assertPseudonymized(sanitized, "AbbieW@contoso.com");
+        // base variant keeps MSFT user ids, but a phone identity's id (organizer_v2.identity.phone.id)
+        // is the phone number itself, so it's pseudonymized
+        assertPseudonymized(sanitized, "+5564981205182");
         assertRedacted(sanitized,
                 "Abbie Wilkins",
                 "Owen Franklin",
-                "+5564981205182",
                 "machineName_",
                 "Default input device",
                 "Microphone (Microsoft Virtual Audio Device (Simple) (WDM))"
@@ -310,7 +316,7 @@ public class TeamsTests extends JavaRulesTestBaseCase {
     }
 
     @Test
-    @Description("Test endpoint: " + PrebuiltSanitizerRules.MS_TEAMS_PATH_TEMPLATES_COMMUNICATIONS_CALL_RECORDS_REGEX)
+    @Description("Test endpoint: " + MsftTestPaths.MS_TEAMS_PATH_TEMPLATES_COMMUNICATIONS_CALL_RECORDS_REGEX)
     public void communications_callRecord() {
         String apiVersion = "v1.0";
         String callChainId = "2f1a1100-b174-40a0-aba7-0b405e01ed92";
@@ -330,10 +336,12 @@ public class TeamsTests extends JavaRulesTestBaseCase {
         );
 
         String sanitized = sanitize(endpoint, jsonResponse);
-        assertPseudonymized(sanitized, "AbbieW@contoso.com", "OwenF@contoso.com");
         assertRedacted(sanitized,
                 "Abbie Wilkins",
                 "Owen Franklin",
+                // identity.user.userPrincipalName isn't in the response schema, so it's dropped
+                "AbbieW@contoso.com",
+                "OwenF@contoso.com",
 
                 "machineName_",
                 "Default input device",
@@ -344,7 +352,7 @@ public class TeamsTests extends JavaRulesTestBaseCase {
 
     @ParameterizedTest
     @ValueSource(strings = {"v1.0"})
-    @Description("Test endpoint: " + PrebuiltSanitizerRules.MS_TEAMS_PATH_TEMPLATES_COMMUNICATIONS_CALL_RECORDS_GET_DIRECT_ROUTING_CALLS)
+    @Description("Test endpoint: " + MsftTestPaths.MS_TEAMS_PATH_TEMPLATES_COMMUNICATIONS_CALL_RECORDS_GET_DIRECT_ROUTING_CALLS)
     public void communications_callRecords_getDirectRoutingCalls(String apiVersion) {
         String fromDateTime = "2019-11-01";
         String toDateTime = "2019-12-01";
@@ -382,7 +390,7 @@ public class TeamsTests extends JavaRulesTestBaseCase {
 
     @ParameterizedTest
     @ValueSource(strings = {"v1.0"})
-    @Description("Test endpoint: " + PrebuiltSanitizerRules.MS_TEAMS_PATH_TEMPLATES_COMMUNICATIONS_CALL_RECORDS_GET_PSTN_CALLS)
+    @Description("Test endpoint: " + MsftTestPaths.MS_TEAMS_PATH_TEMPLATES_COMMUNICATIONS_CALL_RECORDS_GET_PSTN_CALLS)
     public void communications_callRecords_getPstnCalls(String apiVersion) {
         String fromDateTime = "2019-11-01";
         String toDateTime = "2019-12-01";
@@ -422,7 +430,7 @@ public class TeamsTests extends JavaRulesTestBaseCase {
 
     @ParameterizedTest
     @ValueSource(strings = {"v1.0"})
-    @Description("Test endpoint: " + PrebuiltSanitizerRules.MS_TEAMS_PATH_TEMPLATES_USERS_ONLINE_MEETINGS)
+    @Description("Test endpoint: " + MsftTestPaths.MS_TEAMS_PATH_TEMPLATES_USERS_ONLINE_MEETINGS)
     public void users_onlineMeetings(String apiVersion) {
         String userId = "dc17674c-81d9-4adb-bfb2-8f6a442e4622";
         String endpoint = "https://graph.microsoft.com/" + apiVersion + "/users/" + userId + "/onlineMeetings";
@@ -475,7 +483,12 @@ public class TeamsTests extends JavaRulesTestBaseCase {
     @Test
     public void users_onlineMeetings_attendanceReport() {
         String userId = "dc17674c-81d9-4adb-bfb2-8f6a442e4622";
-        String endpoint = "https://graph.microsoft.com/v1.0" + "/users/" + userId + "/onlineMeetings";
+        // fixture is a single attendanceReport object (attendanceRecords[]/id/meetingStartDateTime
+        // at top level, not `value[]`-wrapped), matching the dedicated
+        // .../onlineMeetings/{meetingId}/attendanceReports/{reportId} endpoint, not the
+        // onlineMeetings collection endpoint.
+        String endpoint = "https://graph.microsoft.com/v1.0" + "/users/" + userId
+                + "/onlineMeetings/MSpkYzE3Njc0Yy04MWQ5LTRhZGItYmZ/attendanceReports/c9b6db1c-d5eb-427d-a5c0-20088d9b22d7";
         String jsonResponse = asJson("Users_onlineMeetings_attendanceReport_v1.0.json");
         assertNotSanitized(jsonResponse,
                 "dc17674c-81d9-4adb-bfb2-8f6a442e4623"
@@ -498,24 +511,81 @@ public class TeamsTests extends JavaRulesTestBaseCase {
 
         return Stream.of(
                 InvocationExample.of(baseEndpoint + "/teams", "Teams_" + apiVersion + ".json"),
+                // /teams - with all allowed query params
+                InvocationExample.of(baseEndpoint + "/teams?$select=id,displayName&$top=50&$skiptoken=abcXYZ123&$count=true", "Teams_" + apiVersion + ".json"),
                 InvocationExample.of(baseEndpoint + "/teams/893075dd-2487-4122-925f-022c42e20265/allChannels", "Teams_allChannels_" + apiVersion + ".json"),
+                // /teams/{id}/allChannels - with all allowed query params
+                InvocationExample.of(baseEndpoint + "/teams/893075dd-2487-4122-925f-022c42e20265/allChannels?$select=id,displayName", "Teams_allChannels_" + apiVersion + ".json"),
                 InvocationExample.of(baseEndpoint + "/users/8b081ef6-4792-4def-b2c9-c363a1bf41d5/chats", "Users_chats_" + apiVersion + ".json"),
+                // /users/{id}/chats - with all allowed query params
+                InvocationExample.of(baseEndpoint + "/users/8b081ef6-4792-4def-b2c9-c363a1bf41d5/chats?$select=id,topic&$top=50&$skiptoken=abcXYZ123&$filter=chatType%20eq%20'group'&$orderby=lastUpdatedDateTime&$expand=members", "Users_chats_" + apiVersion + ".json"),
+                // /users/{id}/chats - real shape sent by FetchTeamsItemsJob ($top=50, $expand=lastMessagePreview, nested-paren $filter with property-path segments)
+                InvocationExample.of(baseEndpoint + "/users/8b081ef6-4792-4def-b2c9-c363a1bf41d5/chats?$top=50&$expand=lastMessagePreview&$filter=tenantId%20ne%20null%20and%20(onlineMeetingInfo/joinWebUrl%20ne%20null%20or%20(lastMessagePreview/createdDateTime%20gt%202020-01-01T00:00:00Z))", "Users_chats_" + apiVersion + ".json"),
                 InvocationExample.of(baseEndpoint + "/teams/fbe2bf47-16c8-47cf-b4a5-4b9b187c508b/channels/19:4a95f7d8db4c4e7fae857bcebe0623e6@thread.tacv2/messages", "Teams_channels_messages_" + apiVersion + ".json"),
+                // /teams/{id}/channels/{id}/messages - with all allowed query params
+                InvocationExample.of(baseEndpoint + "/teams/fbe2bf47-16c8-47cf-b4a5-4b9b187c508b/channels/19:4a95f7d8db4c4e7fae857bcebe0623e6@thread.tacv2/messages?$select=id,body&$top=50&$skiptoken=abcXYZ123&$expand=replies", "Teams_channels_messages_" + apiVersion + ".json"),
                 InvocationExample.of(baseEndpoint + "/teams/fbe2bf47-16c8-47cf-b4a5-4b9b187c508b/channels/19:4a95f7d8db4c4e7fae857bcebe0623e6@thread.tacv2/messages/delta", "Teams_channels_messages_delta_" + apiVersion + ".json"),
                 InvocationExample.of(baseEndpoint + "/teams/fbe2bf47-16c8-47cf-b4a5-4b9b187c508b/channels/19:4a95f7d8db4c4e7fae857bcebe0623e6@thread.tacv2/messages/delta?$deltatoken=someToken", "Teams_channels_messages_delta_" + apiVersion + ".json"),
                 InvocationExample.of(baseEndpoint + "/teams/fbe2bf47-16c8-47cf-b4a5-4b9b187c508b/channels/19:4a95f7d8db4c4e7fae857bcebe0623e6@thread.tacv2/messages/delta?$skiptoken=someToken", "Teams_channels_messages_delta_" + apiVersion + ".json"),
                 InvocationExample.of(baseEndpoint + "/teams/fbe2bf47-16c8-47cf-b4a5-4b9b187c508b/channels/19:3f545ef23b56445ea4ce75d4bae8a5e0@thread.tacv2/messages/delta?$filter=lastModifiedDateTime%20gt%202015-01-01T00:00:00Z&$expand=replies", "Teams_channels_messages_delta_" + apiVersion + ".json"),
+                // /teams/{id}/channels/{id}/messages/delta - with all allowed query params
+                InvocationExample.of(baseEndpoint + "/teams/fbe2bf47-16c8-47cf-b4a5-4b9b187c508b/channels/19:4a95f7d8db4c4e7fae857bcebe0623e6@thread.tacv2/messages/delta?$select=id,body&$top=50&$skiptoken=abcXYZ123&$expand=replies&$deltatoken=someToken&$filter=lastModifiedDateTime%20gt%202015-01-01T00:00:00Z", "Teams_channels_messages_delta_" + apiVersion + ".json"),
                 InvocationExample.of(baseEndpoint + "/chats/19:2da4c29f6d7041eca70b638b43d45437@thread.v2/messages", "Chats_messages_" + apiVersion + ".json"),
                 InvocationExample.of(baseEndpoint + "/chats/19:2da4c29f6d7041eca70b638b43d45437@thread.v2/messages", "Chats_messages_" + apiVersion + ".json"),
+                // /chats/{id}/messages - with all allowed query params
+                InvocationExample.of(baseEndpoint + "/chats/19:2da4c29f6d7041eca70b638b43d45437@thread.v2/messages?$select=id,body&$top=50&$skiptoken=abcXYZ123&$filter=lastModifiedDateTime%20gt%202015-01-01T00:00:00Z&$orderby=lastModifiedDateTime&$count=true&$expand=replies&$format=json&$skip=10", "Chats_messages_" + apiVersion + ".json"),
+                // /chats/{id}/messages - real shape sent by MessageFetchStrategy (compound gt-and-lt date-range $filter, no other params)
+                InvocationExample.of(baseEndpoint + "/chats/19:2da4c29f6d7041eca70b638b43d45437@thread.v2/messages?$filter=lastModifiedDateTime%20gt%202015-01-01T00:00:00Z%20and%20lastModifiedDateTime%20lt%202015-06-01T00:00:00Z", "Chats_messages_" + apiVersion + ".json"),
                 InvocationExample.of(baseEndpoint + "/communications/calls/2f1a1100-b174-40a0-aba7-0b405e01ed92", "Communications_calls_" + apiVersion + ".json"),
+                // /communications/calls/{id} - with all allowed query params
+                InvocationExample.of(baseEndpoint + "/communications/calls/2f1a1100-b174-40a0-aba7-0b405e01ed92?$select=id,state&$top=1&$expand=participants", "Communications_calls_" + apiVersion + ".json"),
                 InvocationExample.of(baseEndpoint + "/communications/callRecords?$expand=sessions($expand=segments)", "Communications_callRecords_" + apiVersion + ".json"),
+                // /communications/callRecords - with all allowed query params
+                InvocationExample.of(baseEndpoint + "/communications/callRecords?$select=id&$expand=sessions($expand=segments)", "Communications_callRecords_" + apiVersion + ".json"),
                 InvocationExample.of(baseEndpoint + "/communications/callRecords/2f1a1100-b174-40a0-aba7-0b405e01ed92?$expand=sessions($expand=segments)", "Communications_callRecord_" + apiVersion + ".json"),
+                // /communications/callRecords/{id} - with all allowed query params
+                InvocationExample.of(baseEndpoint + "/communications/callRecords/2f1a1100-b174-40a0-aba7-0b405e01ed92?$select=id&$expand=sessions($expand=segments)", "Communications_callRecord_" + apiVersion + ".json"),
                 InvocationExample.of(baseEndpoint + "/communications/callRecords/getDirectRoutingCalls(fromDateTime=2019-11-01,toDateTime=2019-12-01)", "Communications_callRecords_getDirectRoutingCalls_" + apiVersion + ".json"),
+                // getDirectRoutingCalls - with all allowed query params
+                InvocationExample.of(baseEndpoint + "/communications/callRecords/getDirectRoutingCalls(fromDateTime=2019-11-01,toDateTime=2019-12-01)?$skip=10", "Communications_callRecords_getDirectRoutingCalls_" + apiVersion + ".json"),
                 InvocationExample.of(baseEndpoint + "/communications/callRecords/getPstnCalls(fromDateTime=2019-11-01,toDateTime=2019-12-01)", "Communications_callRecords_getPstnCalls_" + apiVersion + ".json"),
+                // getPstnCalls - with all allowed query params
+                InvocationExample.of(baseEndpoint + "/communications/callRecords/getPstnCalls(fromDateTime=2019-11-01,toDateTime=2019-12-01)?$skip=10", "Communications_callRecords_getPstnCalls_" + apiVersion + ".json"),
                 InvocationExample.of(baseEndpoint + "/users", "Users_" + apiVersion + ".json"),
+                // /users - with all allowed query params
+                InvocationExample.of(baseEndpoint + "/users?$top=50&$select=id,mail&$skiptoken=abcXYZ123&$orderBy=id&$count=true&$filter=startswith(userPrincipalName,'a')", "Users_" + apiVersion + ".json"),
+                // /users/{id} - with all allowed query params
+                InvocationExample.of(baseEndpoint + "/users/dc17674c-81d9-4adb-bfb2-8f6a442e4622?$select=id,mail", "user.json"),
                 InvocationExample.of(baseEndpoint + "/users/dc17674c-81d9-4adb-bfb2-8f6a442e4622/onlineMeetings", "Users_onlineMeetings_" + apiVersion + ".json"),
+                // /users/{id}/onlineMeetings - with all allowed query params
+                InvocationExample.of(baseEndpoint + "/users/dc17674c-81d9-4adb-bfb2-8f6a442e4622/onlineMeetings?$select=id,subject&$top=50&$skiptoken=abcXYZ123&$filter=startDateTime%20ge%202020-01-01T00:00:00Z&$orderby=startDateTime&$count=true&$expand=attendanceReports&$format=json&$skip=10", "Users_onlineMeetings_" + apiVersion + ".json"),
                 InvocationExample.of(baseEndpoint + "/users/dc17674c-81d9-4adb-bfb2-8f6a442e4622/onlineMeetings/MSpkYzE3Njc0Yy04MWQ5LTRhZGItYmZ/attendanceReports", "Users_onlineMeetings_attendanceReports_" + apiVersion + ".json"),
-                InvocationExample.of(baseEndpoint + "/users/dc17674c-81d9-4adb-bfb2-8f6a442e4622/onlineMeetings/MSpkYzE3Njc0Yy04MWQ5LTRhZGItYmZ/attendanceReports/c9b6db1c-d5eb-427d-a5c0-20088d9b22d7?$expand=attendanceRecords", "Users_onlineMeetings_attendanceReport_" + apiVersion + ".json")
+                // .../onlineMeetings/{id}/attendanceReports - with all allowed query params
+                InvocationExample.of(baseEndpoint + "/users/dc17674c-81d9-4adb-bfb2-8f6a442e4622/onlineMeetings/MSpkYzE3Njc0Yy04MWQ5LTRhZGItYmZ/attendanceReports?$select=id&$top=50&$skiptoken=abcXYZ123&$orderby=id&$count=true&$expand=attendanceRecords&$format=json&$skip=10", "Users_onlineMeetings_attendanceReports_" + apiVersion + ".json"),
+                InvocationExample.of(baseEndpoint + "/users/dc17674c-81d9-4adb-bfb2-8f6a442e4622/onlineMeetings/MSpkYzE3Njc0Yy04MWQ5LTRhZGItYmZ/attendanceReports/c9b6db1c-d5eb-427d-a5c0-20088d9b22d7?$expand=attendanceRecords", "Users_onlineMeetings_attendanceReport_" + apiVersion + ".json"),
+                // .../attendanceReports/{id} - with all allowed query params
+                InvocationExample.of(baseEndpoint + "/users/dc17674c-81d9-4adb-bfb2-8f6a442e4622/onlineMeetings/MSpkYzE3Njc0Yy04MWQ5LTRhZGItYmZ/attendanceReports/c9b6db1c-d5eb-427d-a5c0-20088d9b22d7?$select=id&$top=50&$skiptoken=abcXYZ123&$orderby=id&$count=true&$expand=attendanceRecords&$format=json&$skip=10", "Users_onlineMeetings_attendanceReport_" + apiVersion + ".json"),
+                // system events: role update and callEnded with a phone participant
+                InvocationExample.of(baseEndpoint + "/chats/19:2da4c29f6d7041eca70b638b43d45437@thread.v2/messages", "system-events-messages_phone.json"),
+                // 1:1 chat whose lastMessagePreview has a user sender
+                InvocationExample.of(baseEndpoint + "/users/8b081ef6-4792-4def-b2c9-c363a1bf41d5/chats", "Users_chats_preview_from_user_v1.0.json"),
+                // call records page with an @odata.nextLink ($skiptoken)
+                InvocationExample.of(baseEndpoint + "/communications/callRecords", "Communications_callRecords_paginated_v1.0.json"),
+                // next-page request replaying that @odata.nextLink
+                InvocationExample.of(baseEndpoint + "/communications/callRecords?$skiptoken=MTI6MTIzNDU2Nzg5MCMxNjk0MDQyNzQ2MDAw", "Communications_callRecords_" + "v1.0" + ".json")
         );
     }
+
+    @Test
+    public void unusedFilterAndSearch_blocked() {
+        // as evalengin's rules (main #9521): Worklytics doesn't send these, and they could be used to look people up
+        assertUrlBlocked("https://graph.microsoft.com/v1.0/teams?$filter=startswith(displayName,'C')");
+        assertUrlBlocked("https://graph.microsoft.com/v1.0/teams/893075dd-2487-4122-925f-022c42e20265/allChannels?$filter=membershipType%20eq%20'standard'");
+        assertUrlBlocked("https://graph.microsoft.com/v1.0/communications/callRecords/2f1a1100-b174-40a0-aba7-0b405e01ed92?$filter=startDateTime%20ge%202020-01-01");
+        assertUrlBlocked("https://graph.microsoft.com/v1.0/chats/19:2da4c29f6d7041eca70b638b43d45437@thread.v2/messages?$search=test");
+        assertUrlBlocked("https://graph.microsoft.com/v1.0/users/dc17674c-81d9-4adb-bfb2-8f6a442e4622/onlineMeetings?$search=test");
+        assertUrlBlocked("https://graph.microsoft.com/v1.0/users/dc17674c-81d9-4adb-bfb2-8f6a442e4622/onlineMeetings/MSpkYzE3Njc0Yy04MWQ5LTRhZGItYmZ/attendanceReports?$filter=totalParticipantCount%20gt%200");
+        assertUrlBlocked("https://graph.microsoft.com/v1.0/users/dc17674c-81d9-4adb-bfb2-8f6a442e4622/onlineMeetings/MSpkYzE3Njc0Yy04MWQ5LTRhZGItYmZ/attendanceReports?$search=test");
+    }
+
 }

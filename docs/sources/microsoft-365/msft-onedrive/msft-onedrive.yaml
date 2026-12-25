@@ -161,6 +161,11 @@ endpoints:
     jsonPaths:
     - "$..proxyAddresses[*]"
     regex: "(?i)^smtp:(.*)$"
+  - !<tokenize>
+    jsonPaths:
+    - "$.['@odata.nextLink']"
+    regex: "^https://graph\\.microsoft\\.com/v1\\.0/users\\?.*(?:\\$|%24)skiptoken=([^&]+).*$"
+    includeEncrypted: true
   responseSchema:
     type: "object"
     properties:
@@ -211,7 +216,7 @@ definitions:
         type: "string"
       scheduledEndDateTime:
         $ref: "#/definitions/DateTimeTimeZone"
-      scheduledEndStartTime:
+      scheduledStartDateTime:
         $ref: "#/definitions/DateTimeTimeZone"
       status:
         type: "string"
@@ -226,6 +231,19 @@ definitions:
         type: "array"
         items:
           $ref: "#/definitions/IdentitySet"
+  CustomTimeZone:
+    type: "object"
+    properties:
+      '@odata.type':
+        type: "string"
+      bias:
+        type: "integer"
+      daylightOffset:
+        $ref: "#/definitions/Offset"
+      name:
+        type: "string"
+      standardOffset:
+        $ref: "#/definitions/Offset"
   DateTimeTimeZone:
     type: "object"
     properties:
@@ -330,6 +348,8 @@ definitions:
   GraphGroup:
     type: "object"
     properties:
+      displayName:
+        type: "string"
       id:
         type: "string"
       mail:
@@ -365,11 +385,15 @@ definitions:
   Identity:
     type: "object"
     properties:
+      applicationIdentityType:
+        type: "string"
       email:
         type: "string"
       id:
         type: "string"
       tenantId:
+        type: "string"
+      userIdentityType:
         type: "string"
   IdentitySet:
     type: "object"
@@ -486,6 +510,21 @@ definitions:
         type: "array"
         items:
           $ref: "#/definitions/IdentitySet"
+  Offset:
+    type: "object"
+    properties:
+      dayOccurrence:
+        type: "integer"
+      dayOfWeek:
+        type: "string"
+      daylightBias:
+        type: "integer"
+      month:
+        type: "integer"
+      time:
+        type: "string"
+      year:
+        type: "integer"
   Package:
     type: "object"
     properties:
@@ -593,3 +632,6 @@ definitions:
       startTime:
         type: "string"
         format: "time"
+      timeZone:
+        anyOf:
+        - $ref: "#/definitions/CustomTimeZone"

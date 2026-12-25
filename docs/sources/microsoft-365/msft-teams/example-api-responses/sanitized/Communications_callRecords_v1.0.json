@@ -1,5 +1,4 @@
 {
-  "@odata.context":"https://graph.microsoft.com/v1.0/$metadata#communications/callRecords",
   "value":[
     {
       "id":"3cf3bbc8-b21d-4f2e-bfd0-b13603ae6c65",
@@ -21,8 +20,7 @@
         "identity":{
           "user":{
             "id":"821809f5-0000-0000-0000-3b5136c0e777",
-            "tenantId":"dc368399-474c-4d40-900c-6265431fd81f",
-            "userPrincipalName":"t~DMenrVJ4oR_ItE9uwpbzQg8a03d451YKiTL-RvgvtFQ@contoso.com"
+            "tenantId":"dc368399-474c-4d40-900c-6265431fd81f"
           }
         }
       },
@@ -31,8 +29,7 @@
           "identity":{
             "user":{
               "id":"821809f5-0000-0000-0000-3b5136c0e777",
-              "tenantId":"dc368399-474c-4d40-900c-6265431fd81f",
-              "userPrincipalName":"t~DMenrVJ4oR_ItE9uwpbzQg8a03d451YKiTL-RvgvtFQ@contoso.com"
+              "tenantId":"dc368399-474c-4d40-900c-6265431fd81f"
             }
           }
         }
@@ -57,8 +54,10 @@
       "organizer_v2":{
         "identity":{
           "user":null,
-          "acsUser":null,
-          "spoolUser":null
+          "phone":{
+            "id":"t~6H69wr8oy_BY0VqG_KZNlLKl-4g86kOAK37vAuGrbUw",
+            "tenantId":null
+          }
         }
       }
     }
