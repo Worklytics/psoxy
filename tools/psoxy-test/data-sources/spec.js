@@ -614,6 +614,7 @@ const spec = {
       {
         name: 'Meeting Attendance Reports',
         path: '/v1.0/users/[organizer_id]/onlineMeetings/[meeting_id]/attendanceReports',
+        pagination: true,
         refs: [
           {
             name: 'Meeting Attendance Report',
