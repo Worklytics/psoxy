@@ -1,6 +1,10 @@
 ---
 endpoints:
 - pathTemplate: "/beta/copilot/users/{id}/interactionHistory/getAllEnterpriseInteractions"
+  allowedQueryParams:
+  - "$filter"
+  - "$top"
+  - "$skiptoken"
   augments:
   - !<textDigest>
     jsonPaths:

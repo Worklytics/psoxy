@@ -1,6 +1,6 @@
 {
   "@odata.context": "https://graph.microsoft.com/v1.0/$metadata#communications/callRecords",
-  "@odata.nextLink": "https://graph.microsoft.com/v1.0/communications/callRecords?$filter=startDateTime%20ge%202026-12-01T00:00:00Z&$skiptoken=MTI6MTIzNDU2Nzg5MCMxNjk0MDQyNzQ2MDAw",
+  "@odata.nextLink": "https://graph.microsoft.com/v1.0/communications/callRecords?$skiptoken=MTI6MTIzNDU2Nzg5MCMxNjk0MDQyNzQ2MDAw",
   "value": [
     {
       "id": "3cf3bbc8-b21d-4f2e-bfd0-b13603ae6c65",

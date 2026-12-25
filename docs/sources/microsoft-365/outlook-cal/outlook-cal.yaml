@@ -1,6 +1,12 @@
 ---
 endpoints:
 - pathTemplate: "/v1.0/groups"
+  allowedQueryParams:
+  - "$select"
+  - "$filter"
+  - "$count"
+  - "$top"
+  - "$skiptoken"
   allowedRequestHeaders:
   - "ConsistencyLevel"
   transforms:
@@ -27,6 +33,7 @@ endpoints:
         items:
           $ref: "#/definitions/GraphGroup"
 - pathTemplate: "/v1.0/groups/{groupId}"
+  allowedQueryParams: []
   allowedRequestHeaders:
   - "ConsistencyLevel"
   transforms:
@@ -150,6 +157,13 @@ endpoints:
       userType:
         type: "string"
 - pathTemplate: "/v1.0/users/{userId}/calendar/calendarView"
+  allowedQueryParams:
+  - "startDateTime"
+  - "endDateTime"
+  - "$top"
+  - "$skip"
+  - "$skiptoken"
+  - "limit"
   transforms:
   - !<pseudonymize>
     jsonPaths:
@@ -248,6 +262,13 @@ endpoints:
         items:
           $ref: "#/definitions/Event"
 - pathTemplate: "/v1.0/users/{userId}/events"
+  allowedQueryParams:
+  - "startDateTime"
+  - "endDateTime"
+  - "$top"
+  - "$skip"
+  - "$skiptoken"
+  - "limit"
   transforms:
   - !<pseudonymize>
     jsonPaths:
@@ -374,7 +395,8 @@ endpoints:
         type: "string"
       workingHours:
         $ref: "#/definitions/WorkingHours"
-- pathRegex: "^/v1.0/groups/[^/]+/members(/[^/?]+)?(\\?.*)?$"
+- pathRegex: "^/v1.0/groups/[^/?]+/members(/microsoft\\.graph\\.(user|group))?(\\\
+    ?.*)?$"
   allowedQueryParams:
   - "$top"
   - "$select"
@@ -415,6 +437,7 @@ endpoints:
           $ref: "#/definitions/GraphGroupMember"
 - pathRegex: "^/v1.0/users/[^/]+/(calendars(/[^/]+|\\('[^/]+'\\))/)?events/[^/?]+(\\\
     ?.*)?$"
+  allowedQueryParams: []
   transforms:
   - !<pseudonymize>
     jsonPaths:
@@ -599,6 +622,13 @@ endpoints:
       workItemId:
         type: "string"
 - pathRegex: "^/v1.0/users/[^/]+/calendars(/[^/]+|\\('[^/]+'\\))/events(\\?.*)?$"
+  allowedQueryParams:
+  - "startDateTime"
+  - "endDateTime"
+  - "$top"
+  - "$skip"
+  - "$skiptoken"
+  - "limit"
   transforms:
   - !<pseudonymize>
     jsonPaths:

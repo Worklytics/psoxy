@@ -107,6 +107,13 @@ endpoints:
       userType:
         type: "string"
 - pathTemplate: "/v1.0/users/{userId}/calendar/calendarView"
+  allowedQueryParams:
+  - "startDateTime"
+  - "endDateTime"
+  - "$top"
+  - "$skip"
+  - "$skiptoken"
+  - "limit"
   transforms:
   - !<pseudonymize>
     jsonPaths:
@@ -219,6 +226,13 @@ endpoints:
         items:
           $ref: "#/definitions/Event"
 - pathTemplate: "/v1.0/users/{userId}/events"
+  allowedQueryParams:
+  - "startDateTime"
+  - "endDateTime"
+  - "$top"
+  - "$skip"
+  - "$skiptoken"
+  - "limit"
   transforms:
   - !<pseudonymize>
     jsonPaths:
@@ -364,6 +378,7 @@ endpoints:
         $ref: "#/definitions/WorkingHours"
 - pathRegex: "^/v1.0/users/p~[a-zA-Z0-9_-]+/(calendars(/[^/]+|\\('[^/]+'\\))/)?events/[^/?]+(\\\
     ?.*)?$"
+  allowedQueryParams: []
   transforms:
   - !<pseudonymize>
     jsonPaths:
@@ -560,6 +575,13 @@ endpoints:
         type: "string"
 - pathRegex: "^/v1.0/users/p~[a-zA-Z0-9_-]+/calendars(/[^/]+|\\('[^/]+'\\))/events(\\\
     ?.*)?$"
+  allowedQueryParams:
+  - "startDateTime"
+  - "endDateTime"
+  - "$top"
+  - "$skip"
+  - "$skiptoken"
+  - "limit"
   transforms:
   - !<pseudonymize>
     jsonPaths:

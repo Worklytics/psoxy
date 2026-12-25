@@ -91,7 +91,7 @@ public class CalendarTests extends EntraIDTests {
             "/users/48d31887-5fad-4d73-a9f5-3c356e68a038/calendar/calendarView";
 
         assertUrlAllowed(endpoint);
-        assertUrlWithQueryParamsAllowed(endpoint);
+        assertUrlWithQueryParamsBlocked(endpoint); // only the params Worklytics sends, and Graph's next links carry
         assertUrlWithSubResourcesBlocked(endpoint);
 
         String jsonResponse = asJson("CalendarView_" + apiVersion + ".json");
@@ -120,7 +120,7 @@ public class CalendarTests extends EntraIDTests {
                 "/users/48d31887-5fad-4d73-a9f5-3c356e68a038/calendar/calendarView?startDateTime=2020-01-01T00%3a00%3a00Z&endDateTime=2024-09-07T00%3a00%3a00Z&%24top=100&%24skip=100";
 
         assertUrlAllowed(endpoint);
-        assertUrlWithQueryParamsAllowed(endpoint);
+        assertUrlBlocked(endpoint + "&param=value"); // only the params Worklytics sends, and Graph's next links carry
         assertUrlWithSubResourcesBlocked(endpoint.split("\\?")[0]);
 
         String jsonResponse = asJson("CalendarView_" + apiVersion + ".json");
@@ -247,26 +247,15 @@ public class CalendarTests extends EntraIDTests {
             //    "CalendarView_v1.0.json"),
             InvocationExample.of("https://graph.microsoft.com/v1.0/users/48d31887-5fad-4d73-a9f5-3c356e68a038/events",
                 "Events_v1.0.json"),
-            // events - allowedQueryParams is "*" (unrestricted); proves an arbitrary/unlisted param is still allowed
-            InvocationExample.of("https://graph.microsoft.com/v1.0/users/48d31887-5fad-4d73-a9f5-3c356e68a038/events?arbitraryTestParam=shouldBeAllowed",
-                "Events_v1.0.json"),
             // events pagination - real shape of @odata.nextLink from this fixture's own captured response
             InvocationExample.of("https://graph.microsoft.com/v1.0/users/48d31887-5fad-4d73-a9f5-3c356e68a038/events?%24top=10&%24skip=10",
                 "Events_v1.0.json"),
             // calendars/{id}/events pagination - real shape of @odata.nextLink from this fixture's own captured response
             InvocationExample.of("https://graph.microsoft.com/v1.0/users/48d31887-5fad-4d73-a9f5-3c356e68a038/calendars/AAMkAGVmMDEzMTM4LTZmYWUtNDdkNC1hMDZiLTU1OGY5OTZhYmY4OABGAAAAAAAiQ8W967B7TKBjgx9rVEURBwAiIsqMbYjsT5e-T7KzowPTAAAAAAEGAAAiIsqMbYjsT5e-T7KzowPTAAABuC35AAA=/events?%24top=10&%24skip=10",
                 "CalendarEvents_v1.0.json"),
-            // calendarView - allowedQueryParams is "*" (unrestricted); proves an arbitrary/unlisted param is still allowed
-            InvocationExample.of("https://graph.microsoft.com/v1.0/users/48d31887-5fad-4d73-a9f5-3c356e68a038/calendar/calendarView?arbitraryTestParam=shouldBeAllowed",
-                "CalendarView_v1.0.json"),
             InvocationExample.of("https://graph.microsoft.com/v1.0/users/48d31887-5fad-4d73-a9f5-3c356e68a038/events/asdfasdf",
                 "Event_v1.0.json"),
-            // events/{id} - allowedQueryParams is "*" (unrestricted); proves an arbitrary/unlisted param is still allowed
-            InvocationExample.of("https://graph.microsoft.com/v1.0/users/48d31887-5fad-4d73-a9f5-3c356e68a038/events/asdfasdf?arbitraryTestParam=shouldBeAllowed",
-                "Event_v1.0.json"),
             InvocationExample.of("https://graph.microsoft.com/v1.0/groups/02bd9fd6-8f93-4758-87c3-1fb73740a315", "group.json"),
-            // groups/{id} - allowedQueryParams is "*" (unrestricted); proves an arbitrary/unlisted param is still allowed
-            InvocationExample.of("https://graph.microsoft.com/v1.0/groups/02bd9fd6-8f93-4758-87c3-1fb73740a315?arbitraryTestParam=shouldBeAllowed", "group.json"),
             // users/{id} - with all allowed query params
             InvocationExample.of("https://graph.microsoft.com/v1.0/users/48d31887-5fad-4d73-a9f5-3c356e68a038?$select=id,mail", "user.json"),
             // groups/{id}/members - with all allowed query params

@@ -107,6 +107,12 @@ endpoints:
       userType:
         type: "string"
 - pathTemplate: "/v1.0/users/{userId}/mailFolders('SentItems')/messages"
+  allowedQueryParams:
+  - "$top"
+  - "$filter"
+  - "$orderBy"
+  - "$skip"
+  - "$skiptoken"
   allowedRequestHeaders:
   - "ConsistencyLevel"
   augments:
@@ -147,6 +153,12 @@ endpoints:
         items:
           $ref: "#/definitions/Message"
 - pathTemplate: "/v1.0/users/{userId}/mailFolders/SentItems/messages"
+  allowedQueryParams:
+  - "$top"
+  - "$filter"
+  - "$orderBy"
+  - "$skip"
+  - "$skiptoken"
   allowedRequestHeaders:
   - "ConsistencyLevel"
   augments:
@@ -220,6 +232,7 @@ endpoints:
         $ref: "#/definitions/WorkingHours"
 - pathRegex: "^/v1.0/users/p~[a-zA-Z0-9_-]+/(mailFolders(/SentItems|\\('SentItems'\\\
     ))/)?messages/[^/?]+(\\?.*)?$"
+  allowedQueryParams: []
   augments:
   - !<textDigest>
     jsonPaths:

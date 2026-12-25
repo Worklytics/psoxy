@@ -41,7 +41,6 @@ endpoints:
   allowedQueryParams:
   - "$select"
   - "$expand"
-  - "$filter"
   - "$skiptoken"
   transforms:
   - !<pseudonymize>

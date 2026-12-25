@@ -360,7 +360,7 @@ public class Teams_NoAppIds_Tests extends JavaRulesTestBaseCase {
                 InvocationExample.of(baseEndpoint + "/communications/calls/2f1a1100-b174-40a0-aba7-0b405e01ed92?$select=id,state&$top=1&$expand=participants", "Communications_calls_" + "v1.0" + ".json"),
                 InvocationExample.of(baseEndpoint + "/communications/callRecords?$expand=sessions($expand=segments)", "Communications_callRecords_" + "v1.0" + ".json"),
                 // /communications/callRecords - with all allowed query params
-                InvocationExample.of(baseEndpoint + "/communications/callRecords?$select=id&$expand=sessions($expand=segments)&$filter=startDateTime%20ge%202020-01-01", "Communications_callRecords_" + "v1.0" + ".json"),
+                InvocationExample.of(baseEndpoint + "/communications/callRecords?$select=id&$expand=sessions($expand=segments)", "Communications_callRecords_" + "v1.0" + ".json"),
                 InvocationExample.of(baseEndpoint + "/communications/callRecords/2f1a1100-b174-40a0-aba7-0b405e01ed92?$expand=sessions($expand=segments)", "Communications_callRecord_" + "v1.0" + ".json"),
                 // /communications/callRecords/{id} - with all allowed query params
                 InvocationExample.of(baseEndpoint + "/communications/callRecords/2f1a1100-b174-40a0-aba7-0b405e01ed92?$select=id&$expand=sessions($expand=segments)", "Communications_callRecord_" + "v1.0" + ".json"),
@@ -389,9 +389,9 @@ public class Teams_NoAppIds_Tests extends JavaRulesTestBaseCase {
                 // 1:1 chat whose lastMessagePreview has a user sender
                 InvocationExample.of(baseEndpoint + "/users/p~JuB1uFI_rtVS0Ygtc3m4uxhEiLI-6vn5ySKma20etlGvAJvlFOlnYuRejZSdIm5tmHzio-TdKzazWRwL50vNeFravJETR0l1WAvE219Jwug/chats", "Users_chats_preview_from_user_v1.0.json"),
                 // call records page with an @odata.nextLink ($skiptoken)
-                InvocationExample.of(baseEndpoint + "/communications/callRecords?$filter=startDateTime%20ge%202026-12-01T00:00:00Z", "Communications_callRecords_paginated_v1.0.json"),
+                InvocationExample.of(baseEndpoint + "/communications/callRecords", "Communications_callRecords_paginated_v1.0.json"),
                 // next-page request replaying that @odata.nextLink
-                InvocationExample.of(baseEndpoint + "/communications/callRecords?$filter=startDateTime%20ge%202026-12-01T00:00:00Z&$skiptoken=MTI6MTIzNDU2Nzg5MCMxNjk0MDQyNzQ2MDAw", "Communications_callRecords_" + "v1.0" + ".json")
+                InvocationExample.of(baseEndpoint + "/communications/callRecords?$skiptoken=MTI6MTIzNDU2Nzg5MCMxNjk0MDQyNzQ2MDAw", "Communications_callRecords_" + "v1.0" + ".json")
         );
     }
 

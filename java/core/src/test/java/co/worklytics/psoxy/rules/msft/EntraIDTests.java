@@ -122,13 +122,13 @@ public class EntraIDTests extends JavaRulesTestBaseCase {
     @Test
     void group() {
         String endpoint = "https://graph.microsoft.com/v1.0/groups/02bd9fd6-8f93-4758-87c3-1fb73740a315";
-        assertUrlWithQueryParamsAllowed(endpoint);
+        assertUrlWithQueryParamsBlocked(endpoint); // only the params Worklytics sends, and Graph's next links carry
     }
 
     @Test
     void groups() {
         String endpoint = "https://graph.microsoft.com/v1.0/groups";
-        assertUrlWithQueryParamsAllowed(endpoint);
+        assertUrlWithQueryParamsBlocked(endpoint); // only the params Worklytics sends, and Graph's next links carry
     }
 
     @Test
@@ -176,11 +176,7 @@ public class EntraIDTests extends JavaRulesTestBaseCase {
                 // users - with all allowed query params
                 InvocationExample.of("https://graph.microsoft.com/v1.0/users?$top=50&$select=id,mail&$skiptoken=abcXYZ123&$orderBy=id&$count=true&$filter=startswith(userPrincipalName,'a')", "users.json"),
                 InvocationExample.of("https://graph.microsoft.com/v1.0/groups/02bd9fd6-8f93-4758-87c3-1fb73740a315", "group.json"),
-                // groups/{id} - allowedQueryParams is "*" (unrestricted); proves an arbitrary/unlisted param is still allowed
-                InvocationExample.of("https://graph.microsoft.com/v1.0/groups/02bd9fd6-8f93-4758-87c3-1fb73740a315?arbitraryTestParam=shouldBeAllowed", "group.json"),
                 InvocationExample.of("https://graph.microsoft.com/v1.0/groups", "groups.json"),
-                // groups - allowedQueryParams is "*" (unrestricted); proves an arbitrary/unlisted param is still allowed
-                InvocationExample.of("https://graph.microsoft.com/v1.0/groups?arbitraryTestParam=shouldBeAllowed", "groups.json"),
                 // groups - real shape sent by AzureADGroupInput ($select=id,mail,displayName&$top=<pageSize>)
                 InvocationExample.of("https://graph.microsoft.com/v1.0/groups?$select=id,mail,displayName&$top=100", "groups.json"),
                 // groups pagination - real shape of a page-2 request following @odata.nextLink (no captured

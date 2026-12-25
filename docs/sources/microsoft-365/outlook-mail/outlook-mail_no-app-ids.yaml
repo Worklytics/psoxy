@@ -1,6 +1,12 @@
 ---
 endpoints:
 - pathTemplate: "/v1.0/groups"
+  allowedQueryParams:
+  - "$select"
+  - "$filter"
+  - "$count"
+  - "$top"
+  - "$skiptoken"
   allowedRequestHeaders:
   - "ConsistencyLevel"
   transforms:
@@ -27,6 +33,7 @@ endpoints:
         items:
           $ref: "#/definitions/GraphGroup"
 - pathTemplate: "/v1.0/groups/{groupId}"
+  allowedQueryParams: []
   allowedRequestHeaders:
   - "ConsistencyLevel"
   transforms:
@@ -158,6 +165,12 @@ endpoints:
       userType:
         type: "string"
 - pathTemplate: "/v1.0/users/{userId}/mailFolders('SentItems')/messages"
+  allowedQueryParams:
+  - "$top"
+  - "$filter"
+  - "$orderBy"
+  - "$skip"
+  - "$skiptoken"
   allowedRequestHeaders:
   - "ConsistencyLevel"
   augments:
@@ -198,6 +211,12 @@ endpoints:
         items:
           $ref: "#/definitions/Message"
 - pathTemplate: "/v1.0/users/{userId}/mailFolders/SentItems/messages"
+  allowedQueryParams:
+  - "$top"
+  - "$filter"
+  - "$orderBy"
+  - "$skip"
+  - "$skiptoken"
   allowedRequestHeaders:
   - "ConsistencyLevel"
   augments:
@@ -269,7 +288,8 @@ endpoints:
         type: "string"
       workingHours:
         $ref: "#/definitions/WorkingHours"
-- pathRegex: "^/v1.0/groups/[^/]+/members(/[^/?]+)?(\\?.*)?$"
+- pathRegex: "^/v1.0/groups/[^/?]+/members(/microsoft\\.graph\\.(user|group))?(\\\
+    ?.*)?$"
   allowedQueryParams:
   - "$top"
   - "$select"
@@ -313,6 +333,7 @@ endpoints:
           $ref: "#/definitions/GraphGroupMember"
 - pathRegex: "^/v1.0/users/p~[a-zA-Z0-9_-]+/(mailFolders(/SentItems|\\('SentItems'\\\
     ))/)?messages/[^/?]+(\\?.*)?$"
+  allowedQueryParams: []
   augments:
   - !<textDigest>
     jsonPaths:

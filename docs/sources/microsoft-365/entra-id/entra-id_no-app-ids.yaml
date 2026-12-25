@@ -1,6 +1,12 @@
 ---
 endpoints:
 - pathTemplate: "/v1.0/groups"
+  allowedQueryParams:
+  - "$select"
+  - "$filter"
+  - "$count"
+  - "$top"
+  - "$skiptoken"
   allowedRequestHeaders:
   - "ConsistencyLevel"
   transforms:
@@ -27,6 +33,7 @@ endpoints:
         items:
           $ref: "#/definitions/GraphGroup"
 - pathTemplate: "/v1.0/groups/{groupId}"
+  allowedQueryParams: []
   allowedRequestHeaders:
   - "ConsistencyLevel"
   transforms:
@@ -157,7 +164,8 @@ endpoints:
           type: "string"
       userType:
         type: "string"
-- pathRegex: "^/v1.0/groups/[^/]+/members(/[^/?]+)?(\\?.*)?$"
+- pathRegex: "^/v1.0/groups/[^/?]+/members(/microsoft\\.graph\\.(user|group))?(\\\
+    ?.*)?$"
   allowedQueryParams:
   - "$top"
   - "$select"
