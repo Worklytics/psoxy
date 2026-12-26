@@ -383,6 +383,8 @@ locals {
           "lambda:GetFunctionConcurrency",
           "lambda:GetProvisionedConcurrencyConfig",
           "lambda:GetFunctionCodeSigningConfig",
+          "lambda:GetRuntimeManagementConfig", # aws_lambda_runtime_management_config
+          "lambda:PutRuntimeManagementConfig", # aws_lambda_runtime_management_config
 
           "lambda:ListVersionsByFunction",
           "lambda:ListProvisionedConcurrencyConfigs",

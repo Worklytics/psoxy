@@ -111,6 +111,18 @@ resource "aws_lambda_function" "instance" {
   }
 }
 
+# Explicitly pin AWS-managed runtime updates (JRE / Amazon Linux base image patches for the
+# function's configured `runtime`) to 'Auto', so security fixes roll out without redeploying the
+# proxy. 'Auto' is already AWS's default; we set it anyway, out of caution, so that Terraform
+# reverts any out-of-band change to 'FunctionUpdate' or 'Manual'. Parity w/ the
+# `automatic_update_policy` set on GCP Cloud Functions.
+# NOTE: no `qualifier`, as we don't publish versions; this applies to $LATEST, which is what's invoked
+# see https://docs.aws.amazon.com/lambda/latest/dg/runtimes-update.html
+resource "aws_lambda_runtime_management_config" "instance" {
+  function_name     = aws_lambda_function.instance.function_name
+  update_runtime_on = "Auto"
+}
+
 module "side_output_iam_statements" {
   source = "../aws-bucket-read-write-iam-policy-statement"
 
