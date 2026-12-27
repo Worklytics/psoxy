@@ -32,12 +32,22 @@ output "required_gcp_perms_to_provision_host_core" {
 
 output "required_gcp_roles_to_provision_webhook_collectors" {
   value       = local.required_gcp_roles_to_provision_webhook_collectors
-  description = "GCP roles needed, beyond required_gcp_roles_to_provision_host_core, only if webhook collectors are configured (Pub/Sub, Cloud Scheduler, Cloud KMS)."
+  description = "GCP roles needed, beyond required_gcp_roles_to_provision_host_core, only if webhook collectors are configured (Pub/Sub, Cloud Scheduler). Add required_gcp_roles_to_provision_webhook_auth_keys if any collector sets provision_auth_key."
 }
 
 output "required_gcp_permissions_to_provision_webhook_collectors" {
   value       = local.required_gcp_perms_to_provision_webhook_collectors
   description = "GCP permissions needed, beyond required_gcp_perms_to_provision_host_core, only if webhook collectors are configured."
+}
+
+output "required_gcp_roles_to_provision_webhook_auth_keys" {
+  value       = local.required_gcp_roles_to_provision_webhook_auth_keys
+  description = "GCP roles needed only if any webhook collector sets provision_auth_key (Cloud KMS signing keys). Can be granted on a supplied kms_key_ring instead of project-wide."
+}
+
+output "required_gcp_permissions_to_provision_webhook_auth_keys" {
+  value       = local.required_gcp_perms_to_provision_webhook_auth_keys
+  description = "GCP permissions needed only if any webhook collector sets provision_auth_key (Cloud KMS signing keys)."
 }
 
 output "required_gcp_roles_to_use_async_api" {

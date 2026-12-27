@@ -139,13 +139,24 @@ run "gcp_feature_groups_consistent" {
   }
 
   assert {
-    condition     = length(setintersection(keys(output.required_gcp_roles_to_provision_host_core), keys(output.required_gcp_roles_to_provision_webhook_collectors))) == 0 && length(setintersection(keys(output.required_gcp_roles_to_provision_host_core), keys(output.required_gcp_roles_to_use_async_api))) == 0
+    condition     = length(setintersection(keys(output.required_gcp_roles_to_provision_host_core), setunion(keys(output.required_gcp_roles_to_provision_webhook_collectors), keys(output.required_gcp_roles_to_provision_webhook_auth_keys), keys(output.required_gcp_roles_to_use_async_api)))) == 0
     error_message = "Feature-specific role groups should not repeat core roles."
   }
 
   assert {
-    condition     = toset(keys(output.required_gcp_roles_to_provision_webhook_collectors)) == toset(["roles/cloudkms.admin", "roles/cloudscheduler.admin", "roles/pubsub.admin"])
-    error_message = "Webhook collectors need Pub/Sub, Cloud Scheduler and Cloud KMS admin (gcp-webhook-collector creates topics, a scheduler job and a KMS key)."
+    condition     = toset(keys(output.required_gcp_roles_to_provision_webhook_collectors)) == toset(["roles/cloudscheduler.admin", "roles/pubsub.admin"])
+    error_message = "Webhook collectors need Pub/Sub and Cloud Scheduler admin (gcp-webhook-collector creates topics and a scheduler job)."
+  }
+
+  assert {
+    condition     = toset(keys(output.required_gcp_roles_to_provision_webhook_auth_keys)) == toset(["roles/cloudkms.admin"])
+    error_message = "Managed webhook signing keys (provision_auth_key) need Cloud KMS admin."
+  }
+
+  # creating a subscription on a topic needs attachSubscription; custom roles without it fail on first apply
+  assert {
+    condition     = contains(output.required_gcp_permissions_to_provision_webhook_collectors, "pubsub.topics.attachSubscription") && contains(output.required_gcp_permissions_to_use_async_api, "pubsub.topics.attachSubscription")
+    error_message = "Pub/Sub permission groups must include pubsub.topics.attachSubscription."
   }
 
   assert {
@@ -160,7 +171,7 @@ run "gcp_feature_groups_consistent" {
   }
 
   assert {
-    condition     = length(setintersection(output.required_gcp_perms_to_provision_host_core, concat(output.required_gcp_permissions_to_provision_webhook_collectors, output.required_gcp_permissions_to_use_async_api))) == 0
+    condition     = length(setintersection(output.required_gcp_perms_to_provision_host_core, concat(output.required_gcp_permissions_to_provision_webhook_collectors, output.required_gcp_permissions_to_provision_webhook_auth_keys, output.required_gcp_permissions_to_use_async_api))) == 0
     error_message = "Core permissions should not include webhook collector or async API permissions."
   }
 }
@@ -179,6 +190,7 @@ run "gcp_values_well_formed" {
       output.required_gcp_perms_to_provision_host_core,
       output.required_gcp_permissions_to_provision_webhook_collectors,
       output.required_gcp_permissions_to_use_async_api,
+      output.required_gcp_permissions_to_provision_webhook_auth_keys,
     ] : [for p in perms : can(regex("^[a-z][a-zA-Z0-9]*(\\.[a-zA-Z0-9]+){2,}$", p))]]))
     error_message = "GCP permission IDs must look like service.resource.verb."
   }
@@ -194,6 +206,7 @@ run "gcp_values_well_formed" {
       output.required_gcp_perms_to_provision_host_core,
       output.required_gcp_permissions_to_provision_webhook_collectors,
       output.required_gcp_permissions_to_use_async_api,
+      output.required_gcp_permissions_to_provision_webhook_auth_keys,
     ] : length(perms) == length(distinct(perms))])
     error_message = "A GCP permission list contains duplicates."
   }
@@ -209,6 +222,7 @@ run "gcp_values_well_formed" {
       output.required_gcp_roles_to_provision_host_core,
       output.required_gcp_roles_to_provision_webhook_collectors,
       output.required_gcp_roles_to_use_async_api,
+      output.required_gcp_roles_to_provision_webhook_auth_keys,
     ] : [for id, r in roles : can(regex("^roles/[a-zA-Z0-9]+\\.[a-zA-Z0-9]+$", id)) && try(r.display_name, "") != "" && can(regex("^https://(docs\\.)?cloud\\.google\\.com/", try(r.description_url, "")))]]))
     error_message = "GCP roles must be roles/service.role with a display_name and a (docs.)cloud.google.com description_url."
   }

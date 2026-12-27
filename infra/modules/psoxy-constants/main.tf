@@ -684,35 +684,46 @@ locals {
     }
   }
 
-  # roles to provision webhook collectors (gcp-webhook-collector: Pub/Sub batching, Cloud Scheduler batch trigger,
-  # KMS key for webhook auth), beyond required_gcp_roles_to_provision_host_core
-  required_gcp_roles_to_provision_webhook_collectors = merge(
-    local.required_gcp_roles_bundled_in_host_for_webhook_collectors,
-    {
-      "roles/cloudkms.admin" = {
-        display_name    = "Cloud KMS Admin",
-        description_url = "https://cloud.google.com/iam/docs/roles-permissions/cloudkms#cloudkms.admin"
-      },
-    }
-  )
+  # roles to provision webhook collectors (gcp-webhook-collector: Pub/Sub batching, Cloud Scheduler batch trigger),
+  # beyond required_gcp_roles_to_provision_host_core. Managed signing keys are a separate, opt-in group below.
+  required_gcp_roles_to_provision_webhook_collectors = local.required_gcp_roles_bundled_in_host_for_webhook_collectors
 
   required_gcp_perms_to_provision_webhook_collectors = distinct(concat(
     local.required_gcp_perms_bundled_in_host_for_webhook_collectors,
     [
+      "pubsub.topics.update",
+      "pubsub.topics.attachSubscription", # creating a subscription on the topic
+      "pubsub.subscriptions.update",
       # IAM bindings on topic/subscription
       "pubsub.topics.getIamPolicy",
       "pubsub.topics.setIamPolicy",
       "pubsub.subscriptions.getIamPolicy",
       "pubsub.subscriptions.setIamPolicy",
-      # key ring (gcp-host, unless BYO kms_key_ring) + webhook auth key and its IAM bindings
-      "cloudkms.keyRings.create",
-      "cloudkms.keyRings.get",
-      "cloudkms.cryptoKeys.create",
-      "cloudkms.cryptoKeys.get",
-      "cloudkms.cryptoKeys.getIamPolicy",
-      "cloudkms.cryptoKeys.setIamPolicy",
+      "cloudscheduler.jobs.update",
     ]
   ))
+
+  # roles to provision Cloud KMS signing keys for webhook auth; only if any webhook collector sets
+  # provision_auth_key (not needed when collectors accept supplied webhook_auth_public_keys). If you supply an
+  # existing kms_key_ring, you can grant this on that key ring rather than project-wide.
+  required_gcp_roles_to_provision_webhook_auth_keys = {
+    "roles/cloudkms.admin" = {
+      display_name    = "Cloud KMS Admin",
+      description_url = "https://cloud.google.com/iam/docs/roles-permissions/cloudkms#cloudkms.admin"
+    },
+  }
+
+  required_gcp_perms_to_provision_webhook_auth_keys = [
+    # key ring (created by gcp-host unless kms_key_ring is supplied)
+    "cloudkms.keyRings.create",
+    "cloudkms.keyRings.get",
+    # signing key per collector, and its IAM bindings (collector verifies; test principals sign)
+    "cloudkms.cryptoKeys.create",
+    "cloudkms.cryptoKeys.get",
+    "cloudkms.cryptoKeys.update",
+    "cloudkms.cryptoKeys.getIamPolicy",
+    "cloudkms.cryptoKeys.setIamPolicy",
+  ]
 
   # roles to use async API processing (gcp-proxy-api: Pub/Sub output topic + subscription), beyond
   # required_gcp_roles_to_provision_host_core
@@ -727,11 +738,14 @@ locals {
     "pubsub.topics.create",
     "pubsub.topics.get",
     "pubsub.topics.list",
+    "pubsub.topics.update",
+    "pubsub.topics.attachSubscription", # creating a subscription on the topic
     "pubsub.topics.getIamPolicy",
     "pubsub.topics.setIamPolicy",
     "pubsub.subscriptions.create",
     "pubsub.subscriptions.get",
     "pubsub.subscriptions.list",
+    "pubsub.subscriptions.update",
   ]
 
   # assumes you actually need to create the subnetwork, VPC serverless connector; if your VPC, subnetwork, and connector exist,
