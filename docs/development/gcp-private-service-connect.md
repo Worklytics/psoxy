@@ -237,7 +237,7 @@ resource "google_privateca_certificate_authority" "this" {
   }
 
   key_spec {
-    algorithm = "EC_P256_SHA256"
+    algorithm = "EC_P384_SHA384"
   }
 }
 

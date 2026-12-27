@@ -76,6 +76,12 @@ resource "google_kms_crypto_key" "webhook_auth_key" {
   version_template {
     algorithm = var.provision_auth_key.key_spec
   }
+
+  # The algorithm template applies to versions created later. Ignore it so a default
+  # change to RSA-3072 does not modify a key that already has versions.
+  lifecycle {
+    ignore_changes = [version_template]
+  }
 }
 
 locals {
