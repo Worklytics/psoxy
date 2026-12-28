@@ -478,7 +478,6 @@ endpoints:
   - "$top"
   - "$select"
   - "$skiptoken"
-  - "$orderBy"
   - "$count"
   allowedRequestHeaders:
   - "ConsistencyLevel"

@@ -462,6 +462,7 @@ endpoints:
     jsonPaths:
     - "$..id"
     - "$..eventDetail.chatId"
+    - "$..eventDetail.meetingChatId"
     includeEncrypted: true
   - !<pseudonymizeRegexMatches>
     jsonPaths:
