@@ -24,6 +24,11 @@ import java.util.Set;
  * - <a href="https://datatracker.ietf.org/doc/html/rfc7521">...</a>
  * - <a href="https://datatracker.ietf.org/doc/html/rfc6749#section-4.4.2">...</a>
  *
+ * <p>GitHub's certificate grant signs the bearer JWT through
+ * {@link ClientCredentialsGrantTokenRequestBuilder#buildJwtAssertion}. GitHub requires
+ * {@code RS256} and generates the App private key, so {@code CLIENT_ASSERTION_ALGORITHM} must
+ * stay unset. RSA and ECDSA are not quantum-resistant at any size. RS256 is the only algorithm
+ * GitHub accepts, so there is no stronger alternative today and this connector does not warn.
  */
 @NoArgsConstructor(onConstructor_ = @Inject)
 public class CertificateGrantTokenRequestBuilder
@@ -81,5 +86,19 @@ public class CertificateGrantTokenRequestBuilder
     @Override
     protected void setJWTCustomHeaders(JsonWebSignature.Header header) {
         // do nothing
+    }
+
+    @Override
+    protected Optional<String> algorithmConstraintError(ClientAssertionAlgorithm algorithm) {
+        if (algorithm != ClientAssertionAlgorithm.RS256) {
+            return Optional.of(
+                "GitHub App client assertions must use RS256. GitHub rejects any other algorithm. Unset CLIENT_ASSERTION_ALGORITHM.");
+        }
+        return Optional.empty();
+    }
+
+    @Override
+    protected boolean peerRequiresRs256() {
+        return true;
     }
 }

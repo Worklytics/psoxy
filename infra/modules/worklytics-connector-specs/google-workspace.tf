@@ -12,6 +12,10 @@ locals {
   # How the proxy authenticates as each GWS API client (the DWD-enabled GCP SA).
   # service_account_key (default): downloaded JSON key; Java gcp_service_account_key.
   # workload_identity_federation: IAM signJwt (no user-managed key); Java gcp_iam_sign_jwt.
+  # signJwt does not take an algorithm. Google signs with the managed key. RSA and ECDSA are
+  # not quantum-resistant at any size, and there is no stronger choice on that API today.
+  # A downloaded key below RSA-3072 or other than P-384 logs once. Those sizes are larger
+  # classical keys, not quantum-resistant ones.
   gws_api_client_auth_method = try(var.google_workspace_connector_settings["api_client_auth_method"], "service_account_key")
 
   # tflint-ignore: terraform_unused_declarations

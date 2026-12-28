@@ -27,7 +27,15 @@ import java.io.ByteArrayOutputStream;
 import java.nio.charset.StandardCharsets;
 import java.security.Security;
 import java.time.Clock;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
+import java.util.logging.Handler;
+import java.util.logging.Level;
+import java.util.logging.LogRecord;
+import java.util.logging.Logger;
+
+import co.worklytics.psoxy.gateway.OncePerInstanceLogger;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
@@ -349,6 +357,89 @@ class ClientCredentialsGrantTokenRequestBuilderTest {
     @Test
     public void parsePKCS8() {
         assertNotNull(payloadBuilder.parsePrivateKey(EXAMPLE_PRIVATE_KEY));
+    }
+
+    @SneakyThrows
+    @Test
+    public void jwtAssertion_warnsOnce_clientSecretDoesNot() {
+        OncePerInstanceLogger.resetForTests();
+        Logger logger = Logger.getLogger(ClientCredentialsGrantTokenRequestBuilder.class.getName());
+        List<String> warnings = new ArrayList<>();
+        Handler handler = quantumWarningHandler(warnings);
+        Level previous = logger.getLevel();
+        logger.setLevel(Level.ALL);
+        logger.addHandler(handler);
+        try {
+            when(configService.getConfigPropertyAsOptional(ClientCredentialsGrantTokenRequestBuilder.ConfigProperty.CREDENTIALS_FLOW))
+                .thenReturn(Optional.of("client_secret"));
+            when(secretStore.getConfigPropertyOrError(ClientCredentialsGrantTokenRequestBuilder.ConfigProperty.CLIENT_SECRET))
+                .thenReturn("fake");
+            refreshConfigPojos();
+            payloadBuilder.buildPayload();
+            assertEquals(List.of(), warnings);
+
+            when(configService.getConfigPropertyAsOptional(ClientCredentialsGrantTokenRequestBuilder.ConfigProperty.CREDENTIALS_FLOW))
+                .thenReturn(Optional.empty());
+            when(secretStore.getConfigPropertyWithMetadata(eq(ClientCredentialsGrantTokenRequestBuilder.ConfigProperty.PRIVATE_KEY)))
+                .thenReturn(Optional.of(ConfigService.ConfigValueWithMetadata.builder().value(EXAMPLE_PRIVATE_KEY).build()));
+            when(secretStore.getConfigPropertyOrError(ClientCredentialsGrantTokenRequestBuilder.ConfigProperty.PRIVATE_KEY_ID))
+                .thenReturn("F4194D924E8471C804F65E77BCF90418CEEB0DA2");
+            refreshConfigPojos();
+            payloadBuilder.buildPayload();
+            payloadBuilder.buildPayload();
+
+            assertEquals(1, warnings.size());
+            assertTrue(warnings.get(0).contains("RS256"));
+            assertTrue(warnings.get(0).contains("RSA-"));
+            assertFalse(warnings.get(0).contains("BEGIN PRIVATE KEY"));
+
+            OncePerInstanceLogger.resetForTests();
+            warnings.clear();
+            when(configService.getConfigPropertyAsOptional(
+                ClientCredentialsGrantTokenRequestBuilder.ConfigProperty.CLIENT_ASSERTION_ALGORITHM))
+                .thenReturn(Optional.of("PS384"));
+            refreshConfigPojos();
+            HttpContent signed = payloadBuilder.buildPayload();
+            ByteArrayOutputStream signedOut = new ByteArrayOutputStream();
+            signed.writeTo(signedOut);
+            String assertion = signedOut.toString(StandardCharsets.UTF_8);
+            int assertionStart = assertion.indexOf("client_assertion=") + "client_assertion=".length();
+            String jwt = java.net.URLDecoder.decode(
+                assertion.substring(assertionStart, assertion.indexOf('&', assertionStart)),
+                StandardCharsets.UTF_8);
+            String headerJson = new String(java.util.Base64.getUrlDecoder().decode(jwt.split("\\.")[0]),
+                StandardCharsets.UTF_8);
+            assertTrue(headerJson.contains("\"alg\":\"PS384\"") || headerJson.contains("\"alg\": \"PS384\""));
+            assertEquals(1, warnings.size());
+            assertTrue(warnings.get(0).contains("PS384"));
+        } finally {
+            logger.removeHandler(handler);
+            logger.setLevel(previous);
+            OncePerInstanceLogger.resetForTests();
+        }
+    }
+
+    private static Handler quantumWarningHandler(List<String> warnings) {
+        Handler handler = new Handler() {
+            @Override
+            public void publish(LogRecord record) {
+                if (record.getLevel().intValue() >= Level.WARNING.intValue()
+                    && record.getMessage() != null
+                    && record.getMessage().contains("not quantum-resistant")) {
+                    warnings.add(record.getMessage());
+                }
+            }
+
+            @Override
+            public void flush() {
+            }
+
+            @Override
+            public void close() {
+            }
+        };
+        handler.setLevel(Level.ALL);
+        return handler;
     }
 
 }

@@ -15,6 +15,10 @@ import java.util.Date;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
+import java.util.logging.Handler;
+import java.util.logging.Level;
+import java.util.logging.LogRecord;
+import java.util.logging.Logger;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import com.fasterxml.jackson.databind.JsonNode;
@@ -192,6 +196,44 @@ class GcpIamSignJwtAuthStrategyTest {
 
         assertEquals(AwsWifGoogleCloudProcessIdentity.CONFIG_IDENTIFIER, identity.getConfigIdentifier());
         assertInstanceOf(AwsCredentials.class, identity.getCredentials());
+    }
+
+    @Test
+    void signJwt_doesNotLogQuantumReadinessWarning() throws Exception {
+        Logger logger = Logger.getLogger(GcpIamSignJwtAuthStrategy.class.getName());
+        List<String> warnings = new ArrayList<>();
+        Handler handler = new Handler() {
+            @Override
+            public void publish(LogRecord record) {
+                if (record.getMessage() != null && record.getMessage().contains("not quantum-resistant")) {
+                    warnings.add(record.getMessage());
+                }
+            }
+
+            @Override
+            public void flush() {
+            }
+
+            @Override
+            public void close() {
+            }
+        };
+        handler.setLevel(Level.ALL);
+        logger.setLevel(Level.ALL);
+        logger.addHandler(handler);
+        try {
+            strategy.validateConfigValues();
+            GcpIamSignJwtAuthStrategy other = new GcpIamSignJwtAuthStrategy();
+            other.authConfig = strategy.authConfig;
+            other.processIdentities = strategy.processIdentities;
+            other.validateConfigValues();
+            strategy.refreshDelegatedAccessToken(USER);
+            strategy.refreshDelegatedAccessToken(USER);
+
+            assertEquals(List.of(), warnings);
+        } finally {
+            logger.removeHandler(handler);
+        }
     }
 
     @Test
