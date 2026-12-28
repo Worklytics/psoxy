@@ -191,7 +191,7 @@ endpoints:
     - "$..bodyPreview"
     delimiter: "(?:[\\s\"'<>()\\u00a0]|&nbsp;|&#160;|&#xa0;)+"
     filters:
-    - "https://[a-zA-Z0-9-]+\\.zoom\\.us/j/\\d+([?#].*)?"
+    - "https://[a-zA-Z0-9-]+\\.zoom\\.us/j/\\d+([?#].*|[.,;:!]+)?"
   - !<redactRegexMatches>
     jsonPaths:
     - "$..location.uniqueId"
@@ -208,10 +208,24 @@ endpoints:
     - "(?i)pwd=[^&\\s]*"
   - !<redactRegexMatches>
     jsonPaths:
+    - "$..location.uniqueId"
+    - "$..locations[*].uniqueId"
+    - "$..location.displayName"
+    - "$..locations[*].displayName"
+    - "$..location.locationUri"
+    - "$..locations[*].locationUri"
+    - "$..onlineMeeting.joinUrl"
+    - "$..onlineMeetingUrl"
+    redactions:
+    - "https://[a-zA-Z0-9-]+\\.zoom\\.us/s/\\S*"
+    - "(?i)[?&]zak=[^&\\s]*"
+  - !<redactRegexMatches>
+    jsonPaths:
     - "$..body.content"
     - "$..bodyPreview"
     redactions:
     - "[?#]\\S*"
+    - "(?<=\\d)[.,;:!]+"
   - !<redactExceptPhrases>
     jsonPaths:
     - "$..subject"
@@ -316,7 +330,7 @@ endpoints:
     - "$..bodyPreview"
     delimiter: "(?:[\\s\"'<>()\\u00a0]|&nbsp;|&#160;|&#xa0;)+"
     filters:
-    - "https://[a-zA-Z0-9-]+\\.zoom\\.us/j/\\d+([?#].*)?"
+    - "https://[a-zA-Z0-9-]+\\.zoom\\.us/j/\\d+([?#].*|[.,;:!]+)?"
   - !<redactRegexMatches>
     jsonPaths:
     - "$..location.uniqueId"
@@ -333,10 +347,24 @@ endpoints:
     - "(?i)pwd=[^&\\s]*"
   - !<redactRegexMatches>
     jsonPaths:
+    - "$..location.uniqueId"
+    - "$..locations[*].uniqueId"
+    - "$..location.displayName"
+    - "$..locations[*].displayName"
+    - "$..location.locationUri"
+    - "$..locations[*].locationUri"
+    - "$..onlineMeeting.joinUrl"
+    - "$..onlineMeetingUrl"
+    redactions:
+    - "https://[a-zA-Z0-9-]+\\.zoom\\.us/s/\\S*"
+    - "(?i)[?&]zak=[^&\\s]*"
+  - !<redactRegexMatches>
+    jsonPaths:
     - "$..body.content"
     - "$..bodyPreview"
     redactions:
     - "[?#]\\S*"
+    - "(?<=\\d)[.,;:!]+"
   - !<redactExceptPhrases>
     jsonPaths:
     - "$..subject"
@@ -511,7 +539,7 @@ endpoints:
     - "$..bodyPreview"
     delimiter: "(?:[\\s\"'<>()\\u00a0]|&nbsp;|&#160;|&#xa0;)+"
     filters:
-    - "https://[a-zA-Z0-9-]+\\.zoom\\.us/j/\\d+([?#].*)?"
+    - "https://[a-zA-Z0-9-]+\\.zoom\\.us/j/\\d+([?#].*|[.,;:!]+)?"
   - !<redactRegexMatches>
     jsonPaths:
     - "$..location.uniqueId"
@@ -528,10 +556,24 @@ endpoints:
     - "(?i)pwd=[^&\\s]*"
   - !<redactRegexMatches>
     jsonPaths:
+    - "$..location.uniqueId"
+    - "$..locations[*].uniqueId"
+    - "$..location.displayName"
+    - "$..locations[*].displayName"
+    - "$..location.locationUri"
+    - "$..locations[*].locationUri"
+    - "$..onlineMeeting.joinUrl"
+    - "$..onlineMeetingUrl"
+    redactions:
+    - "https://[a-zA-Z0-9-]+\\.zoom\\.us/s/\\S*"
+    - "(?i)[?&]zak=[^&\\s]*"
+  - !<redactRegexMatches>
+    jsonPaths:
     - "$..body.content"
     - "$..bodyPreview"
     redactions:
     - "[?#]\\S*"
+    - "(?<=\\d)[.,;:!]+"
   - !<redactExceptPhrases>
     jsonPaths:
     - "$..subject"
@@ -720,7 +762,7 @@ endpoints:
     - "$..bodyPreview"
     delimiter: "(?:[\\s\"'<>()\\u00a0]|&nbsp;|&#160;|&#xa0;)+"
     filters:
-    - "https://[a-zA-Z0-9-]+\\.zoom\\.us/j/\\d+([?#].*)?"
+    - "https://[a-zA-Z0-9-]+\\.zoom\\.us/j/\\d+([?#].*|[.,;:!]+)?"
   - !<redactRegexMatches>
     jsonPaths:
     - "$..location.uniqueId"
@@ -737,10 +779,24 @@ endpoints:
     - "(?i)pwd=[^&\\s]*"
   - !<redactRegexMatches>
     jsonPaths:
+    - "$..location.uniqueId"
+    - "$..locations[*].uniqueId"
+    - "$..location.displayName"
+    - "$..locations[*].displayName"
+    - "$..location.locationUri"
+    - "$..locations[*].locationUri"
+    - "$..onlineMeeting.joinUrl"
+    - "$..onlineMeetingUrl"
+    redactions:
+    - "https://[a-zA-Z0-9-]+\\.zoom\\.us/s/\\S*"
+    - "(?i)[?&]zak=[^&\\s]*"
+  - !<redactRegexMatches>
+    jsonPaths:
     - "$..body.content"
     - "$..bodyPreview"
     redactions:
     - "[?#]\\S*"
+    - "(?<=\\d)[.,;:!]+"
   - !<redactExceptPhrases>
     jsonPaths:
     - "$..subject"

@@ -586,7 +586,7 @@
       "reactions":[ ],
       "eventDetail":{
         "@odata.type":"#microsoft.graph.meetingPolicyUpdatedEventMessageDetail",
-        "meetingChatId":"19:meeting_OTFkNDQzMjMtZWQyYi00ZjI4LTk1ZmUtZmI2NjBmNTFmMzg1@thread.v2",
+        "meetingChatId":"p~TACNW73wDmEPTbVUfBe-eO2G7ecjbTKPpWtuAzjb6ZkbuVYNWSJAM-UqARU9qopOOQKka2rroz6p2FPZFoBDco0p5O7CuFqsQgufTmIuX6BleM8lsqOKMyqXpn5l0COhznssOYT193dty_ef9VM73Q",
         "meetingChatEnabled":true,
         "initiator":{
           "application":null,
