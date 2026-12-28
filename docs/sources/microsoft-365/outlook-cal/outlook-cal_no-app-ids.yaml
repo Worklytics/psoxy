@@ -63,8 +63,6 @@ endpoints:
   - "$top"
   - "$select"
   - "$skiptoken"
-  - "$orderBy"
-  - "$count"
   - "$filter"
   allowedRequestHeaders:
   - "ConsistencyLevel"
@@ -193,7 +191,7 @@ endpoints:
     - "$..bodyPreview"
     delimiter: "(?:[\\s\"'<>()\\u00a0]|&nbsp;|&#160;|&#xa0;)+"
     filters:
-    - "https://[a-zA-Z0-9-]+\\.zoom\\.us/.*"
+    - "https://[a-zA-Z0-9-]+\\.zoom\\.us/j/\\d+([?#].*)?"
   - !<redactRegexMatches>
     jsonPaths:
     - "$..location.uniqueId"
@@ -208,6 +206,12 @@ endpoints:
     - "$..bodyPreview"
     redactions:
     - "(?i)pwd=[^&\\s]*"
+  - !<redactRegexMatches>
+    jsonPaths:
+    - "$..body.content"
+    - "$..bodyPreview"
+    redactions:
+    - "[?#]\\S*"
   - !<redactExceptPhrases>
     jsonPaths:
     - "$..subject"
@@ -312,7 +316,7 @@ endpoints:
     - "$..bodyPreview"
     delimiter: "(?:[\\s\"'<>()\\u00a0]|&nbsp;|&#160;|&#xa0;)+"
     filters:
-    - "https://[a-zA-Z0-9-]+\\.zoom\\.us/.*"
+    - "https://[a-zA-Z0-9-]+\\.zoom\\.us/j/\\d+([?#].*)?"
   - !<redactRegexMatches>
     jsonPaths:
     - "$..location.uniqueId"
@@ -327,6 +331,12 @@ endpoints:
     - "$..bodyPreview"
     redactions:
     - "(?i)pwd=[^&\\s]*"
+  - !<redactRegexMatches>
+    jsonPaths:
+    - "$..body.content"
+    - "$..bodyPreview"
+    redactions:
+    - "[?#]\\S*"
   - !<redactExceptPhrases>
     jsonPaths:
     - "$..subject"
@@ -501,7 +511,7 @@ endpoints:
     - "$..bodyPreview"
     delimiter: "(?:[\\s\"'<>()\\u00a0]|&nbsp;|&#160;|&#xa0;)+"
     filters:
-    - "https://[a-zA-Z0-9-]+\\.zoom\\.us/.*"
+    - "https://[a-zA-Z0-9-]+\\.zoom\\.us/j/\\d+([?#].*)?"
   - !<redactRegexMatches>
     jsonPaths:
     - "$..location.uniqueId"
@@ -516,6 +526,12 @@ endpoints:
     - "$..bodyPreview"
     redactions:
     - "(?i)pwd=[^&\\s]*"
+  - !<redactRegexMatches>
+    jsonPaths:
+    - "$..body.content"
+    - "$..bodyPreview"
+    redactions:
+    - "[?#]\\S*"
   - !<redactExceptPhrases>
     jsonPaths:
     - "$..subject"
@@ -704,7 +720,7 @@ endpoints:
     - "$..bodyPreview"
     delimiter: "(?:[\\s\"'<>()\\u00a0]|&nbsp;|&#160;|&#xa0;)+"
     filters:
-    - "https://[a-zA-Z0-9-]+\\.zoom\\.us/.*"
+    - "https://[a-zA-Z0-9-]+\\.zoom\\.us/j/\\d+([?#].*)?"
   - !<redactRegexMatches>
     jsonPaths:
     - "$..location.uniqueId"
@@ -719,6 +735,12 @@ endpoints:
     - "$..bodyPreview"
     redactions:
     - "(?i)pwd=[^&\\s]*"
+  - !<redactRegexMatches>
+    jsonPaths:
+    - "$..body.content"
+    - "$..bodyPreview"
+    redactions:
+    - "[?#]\\S*"
   - !<redactExceptPhrases>
     jsonPaths:
     - "$..subject"

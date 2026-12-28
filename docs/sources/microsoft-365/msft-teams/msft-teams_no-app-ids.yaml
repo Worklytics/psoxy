@@ -96,31 +96,6 @@ endpoints:
         type: "array"
         items:
           $ref: "#/definitions/DirectRoutingCall"
-- pathTemplate: "/v1.0/communications/callRecords/getPstnCalls(fromDateTime={startDate},toDateTime={endDate})"
-  allowedQueryParams:
-  - "$skip"
-  transforms:
-  - !<pseudonymize>
-    jsonPaths:
-    - "$..user.id"
-    - "$..userId"
-  - !<pseudonymize>
-    jsonPaths:
-    - "$..callId"
-    includeEncrypted: true
-  responseSchema:
-    type: "object"
-    properties:
-      '@microsoft.graph.hasMoreData':
-        type: "boolean"
-      '@odata.deltaLink':
-        type: "string"
-      '@odata.nextLink':
-        type: "string"
-      value:
-        type: "array"
-        items:
-          $ref: "#/definitions/PSTNCall"
 - pathTemplate: "/v1.0/communications/callRecords/{callId}"
   allowedQueryParams:
   - "$select"
@@ -690,6 +665,32 @@ endpoints:
         format: "date-time"
       totalParticipantCount:
         type: "integer"
+- pathRegex: "^/v1.0/communications/callRecords/getPstnCalls\\((fromDateTime|from)=[^,)/]+,(toDateTime|to)=[^)/]+\\\
+    )(\\?.*)?$"
+  allowedQueryParams:
+  - "$skip"
+  transforms:
+  - !<pseudonymize>
+    jsonPaths:
+    - "$..user.id"
+    - "$..userId"
+  - !<tokenize>
+    jsonPaths:
+    - "$..callId"
+    includeEncrypted: true
+  responseSchema:
+    type: "object"
+    properties:
+      '@microsoft.graph.hasMoreData':
+        type: "boolean"
+      '@odata.deltaLink':
+        type: "string"
+      '@odata.nextLink':
+        type: "string"
+      value:
+        type: "array"
+        items:
+          $ref: "#/definitions/PSTNCall"
 definitions:
   AttendanceInterval:
     type: "object"
