@@ -129,6 +129,20 @@ node cli-call.js -u https://us-central1-acme.cloudfunctions.net -d zoom
 
 Notice how the URL changes, and any other option the Psoxy may need doesn't.
 
+#### Pagination (Microsoft Graph data sources)
+
+Collection-returning endpoints for all Microsoft Graph data sources (`msft-entra-id`, `outlook-cal`, `outlook-mail`, `msft-teams`, `msft-copilot`, `msft-onedrive`) are marked in the spec (`data-sources/spec.js`) with `pagination: true`, but this is opt-in at runtime: pass `--paginate` to enable it. Without the flag, endpoints run exactly one call each, with no `$top` or other pagination-only params added — the same behavior as before pagination support existed.
+
+With `--paginate`, endpoints marked `pagination: true` add `$top` (page size, default `1`) to their initial call and, if the response contains an `@odata.nextLink`, the runner follows it — rewriting the Graph `https://graph.microsoft.com/...` cursor URL to the equivalent path/query on your Psoxy deploy, so pagination is exercised through the proxy rather than calling Graph directly. Single-resource endpoints (e.g. `outlook-mail`'s `Mailbox Settings`) aren't marked paginated since Graph doesn't page those. A few collection endpoints whose rules don't allow `$top` (e.g. `msft-teams`'s `Teams Channels` and call records, `msft-onedrive`'s activities) follow `@odata.nextLink` without adding it.
+
+Each Microsoft data source calls the endpoints Worklytics uses, chaining ids from earlier responses (e.g. a user's id from `Users`, then that user's chats, then a chat's messages). For example, `msft-teams` looks up an online meeting and its attendance reports from the first meeting chat found, and `outlook-cal` reads the last 30 days of the first user's calendar view. If a previous response has no value to chain (e.g. the user has no meeting chats), the dependent endpoints are reported as `skipped` rather than called.
+
+By default the page size is `1` and up to 3 pages are followed per endpoint; override with `--page-size <n>` and `--max-pages <n>`:
+
+```shell
+node cli-call.js -u https://acme.lambda-url.us-east-1.on.aws -r <ROLE> -d msft-teams --paginate --page-size 50 --max-pages 5
+```
+
 ### Zoom: finding a meeting that has a summary
 
 `GET /v2/meetings/{MEETING_ID}/meeting_summary` requires a past meeting instance UUID where Zoom AI Companion actually produced a meeting summary. Numeric IDs from `GET /v2/users/{USER_ID}/meetings` are scheduled meetings and usually return `Invalid meeting id`.

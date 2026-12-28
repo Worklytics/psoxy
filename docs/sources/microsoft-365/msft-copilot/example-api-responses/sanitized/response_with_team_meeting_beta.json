@@ -27,6 +27,9 @@
       "body":{
         "contentType":"text",
         "+content:textDigest":{
+          "keywords":{
+            "generate":1
+          },
           "length":236,
           "word_count":27
         }

@@ -1,0 +1,249 @@
+{
+  "value":[
+    {
+      "id":"02bd9fd6-8f93-4758-87c3-1fb73740a315",
+      "displayName":"HR Taskforce",
+      "mail":"{\"domain\":\"M365x214355.onmicrosoft.com\",\"hash\":\"fTO4QfBNOhWw3GVNW6CBnOEGcXqa--EgnerUt-o_xu0\",\"original\":\"HRTaskforce@M365x214355.onmicrosoft.com\"}"
+    },
+    {
+      "id":"06f62f70-9827-4e6e-93ef-8e0f2d9b7b23",
+      "displayName":"Video Production",
+      "mail":"{\"domain\":\"M365x214355.onmicrosoft.com\",\"hash\":\"bff4fFVStB69yOPoftP4TjhCVSyvx8nK4PU7JLXTVLY\",\"original\":\"VideoProduction@M365x214355.onmicrosoft.com\"}"
+    },
+    {
+      "id":"0a53828f-36c9-44c3-be3d-99a7fce977ac",
+      "displayName":"Marketing Campaigns",
+      "mail":"{\"domain\":\"M365x214355.onmicrosoft.com\",\"hash\":\"YxNRGJhmxyuiroeDVwx04GRrq1z1XEkdaVT8Zx4x_ic\",\"original\":\"marketingcampaigns@M365x214355.onmicrosoft.com\"}"
+    },
+    {
+      "id":"1381c058-2ee8-41ce-a005-aae7d91fe086",
+      "displayName":"Ideas",
+      "mail":"{\"domain\":\"M365x214355.onmicrosoft.com\",\"hash\":\"xKNSc-94c7-j-VnzbCxBsuvc3PNVPOszH8Hr34s8vmg\",\"original\":\"Ideas@M365x214355.onmicrosoft.com\"}"
+    },
+    {
+      "id":"13be6971-79db-4f33-9d41-b25589ca25af",
+      "displayName":"Business Development",
+      "mail":"{\"domain\":\"M365x214355.onmicrosoft.com\",\"hash\":\"hm1o7wNzmcEvTI_NJPyMkA6wT8Fp75jnuHE3H8ZAHwY\",\"original\":\"BusinessDevelopment@M365x214355.onmicrosoft.com\"}"
+    },
+    {
+      "id":"14d0da09-90ed-4ec6-a7b1-8e234e542fff",
+      "displayName":"Quality Assurance",
+      "mail":"{\"domain\":\"M365x214355.onmicrosoft.com\",\"hash\":\"dWRPoM_hQdFxGe03aDmzl1JZR6NUYoUTW8bzuxE9wOA\",\"original\":\"qualityassurance@M365x214355.onmicrosoft.com\"}"
+    },
+    {
+      "id":"1c602d17-dd54-416b-b172-f3d070df0d64",
+      "displayName":"New Managers March 2017",
+      "mail":"{\"domain\":\"M365x214355.onmicrosoft.com\",\"hash\":\"r0ku-dcmN14jOHEs0zt74Vwexg3bH9fqqnWtdnvEBFU\",\"original\":\"newMan201703@M365x214355.onmicrosoft.com\"}"
+    },
+    {
+      "id":"1e770bc2-3c5f-487f-871f-16fbdf1c8ed8",
+      "displayName":"Activewear",
+      "mail":"{\"domain\":\"M365x214355.onmicrosoft.com\",\"hash\":\"VPrbqKvCddh-F4QIQnJx2YtrV8zyaLAtpvNxJWuhN80\",\"original\":\"Activewear@M365x214355.onmicrosoft.com\"}"
+    },
+    {
+      "id":"26496b80-7c41-4e72-bcda-12aec3c7ad8b",
+      "displayName":"Social Campaigns",
+      "mail":"{\"domain\":\"M365x214355.onmicrosoft.com\",\"hash\":\"l4idaAIvZAHAB_MkEVRYdi16qGf66Ezvj5OccapMjCU\",\"original\":\"socialcampaigns@M365x214355.onmicrosoft.com\"}"
+    },
+    {
+      "id":"278cd687-5121-43cd-b397-ec45f432c4f8",
+      "displayName":"Software Development",
+      "mail":"{\"domain\":\"M365x214355.onmicrosoft.com\",\"hash\":\"3LjcWzI5hgeGfd8RfYCRlcAaxSIlzIFvDtyHJfSR-jc\",\"original\":\"softwaredevelopment@M365x214355.onmicrosoft.com\"}"
+    },
+    {
+      "id":"33b43a5b-87d6-41ec-91f8-a2610048105f",
+      "displayName":"Marketing",
+      "mail":"{\"domain\":\"M365x214355.onmicrosoft.com\",\"hash\":\"JI66UTnFUIE9eS_6rk-l2mS-K5OhqMj1oQOc58mmtt8\",\"original\":\"Marketing@M365x214355.onmicrosoft.com\"}"
+    },
+    {
+      "id":"56e1d078-2ec9-40aa-8f24-042d393c79cd",
+      "displayName":"IT Department",
+      "mail":"{\"domain\":\"M365x214355.onmicrosoft.com\",\"hash\":\"MSP-H-cO0OzPFSNczE1Lh1EiH1KN67lj3dXVZ5wPO5I\",\"original\":\"itdepartment@M365x214355.onmicrosoft.com\"}"
+    },
+    {
+      "id":"5b22aa31-973b-4457-8d41-53c0f06117b9",
+      "displayName":"Northwind Traders",
+      "mail":"{\"domain\":\"M365x214355.onmicrosoft.com\",\"hash\":\"4DsjGcFEpmw6GKrC4TBxxWjHZd0TOEOJtxp090Cx01w\",\"original\":\"Northwind@M365x214355.onmicrosoft.com\"}"
+    },
+    {
+      "id":"5c9f8694-89f3-4a5a-84ff-10c18315fbff",
+      "displayName":"Product Launch",
+      "mail":"{\"domain\":\"M365x214355.onmicrosoft.com\",\"hash\":\"VSMCkcK6eo6ZjVFvT0EbqH8Towo92jumBtIAtJ1Kf3o\",\"original\":\"productlaunch@M365x214355.onmicrosoft.com\"}"
+    },
+    {
+      "id":"733b514d-790b-4542-9efd-1558644d8b1e",
+      "displayName":"Negotiation For Beginners",
+      "mail":"{\"domain\":\"M365x214355.onmicrosoft.com\",\"hash\":\"dACwODZ3Rk04x6xqu8h4hsmjP70xT71FExx18F9Hllc\",\"original\":\"NegotiationForBeginners@M365x214355.onmicrosoft.com\"}"
+    },
+    {
+      "id":"7e4ec76c-8276-43ef-ba10-9aaa197cb212",
+      "displayName":"Leadership 101",
+      "mail":"{\"domain\":\"M365x214355.onmicrosoft.com\",\"hash\":\"TkNLRyQRmqZIUOqVaJmEgCzC151etojtFvsnWjTto8s\",\"original\":\"Leadership101@M365x214355.onmicrosoft.com\"}"
+    },
+    {
+      "id":"7fb15d45-c47d-4364-b6e6-96e649d635f5",
+      "displayName":"Operations and Facilities",
+      "mail":"{\"domain\":\"M365x214355.onmicrosoft.com\",\"hash\":\"96FJAVm-7y4Wc6q8r369B-2kCDIRbi2jj8Z-UpdX-A4\",\"original\":\"operationsandfacilities@M365x214355.onmicrosoft.com\"}"
+    },
+    {
+      "id":"801f2093-de7e-4883-a786-8a5f30874ff4",
+      "displayName":"Growing Future Leaders",
+      "mail":"{\"domain\":\"M365x214355.onmicrosoft.com\",\"hash\":\"iQ0xBole1D0O3ZEreWKbgVmEG_iPXtarARD9R4w6Oyk\",\"original\":\"GrowingFutureLeaders@M365x214355.onmicrosoft.com\"}"
+    },
+    {
+      "id":"8090c93e-ba7c-433e-9f39-08c7ba07c0b3",
+      "displayName":"X1050 Launch Team",
+      "mail":"{\"domain\":\"M365x214355.onmicrosoft.com\",\"hash\":\"FNAjvrrHAXFucVsBAsvOJRF3jbe63hpR9nlut1Vpplg\",\"original\":\"X1050LaunchTeam@M365x214355.onmicrosoft.com\"}"
+    },
+    {
+      "id":"80b12dc5-31d5-4094-98bb-c5eb3ab7fb77",
+      "displayName":"Legal Team",
+      "mail":"{\"domain\":\"M365x214355.onmicrosoft.com\",\"hash\":\"RghFDmSo21stGVQqsvwnjCBzAqRdbDoHCqebPqXsIl0\",\"original\":\"Legal2@M365x214355.onmicrosoft.com\"}"
+    },
+    {
+      "id":"832f20ff-f7a5-4e44-be9d-02a33fe18938",
+      "displayName":"Telemedicine Workflow",
+      "mail":"{\"domain\":\"M365x214355.onmicrosoft.com\",\"hash\":\"z2VSyfOs8YvKkDd7G0Ax3mQPyZI_Ktvq7CvEXYNdp44\",\"original\":\"telemedicineworkflow@M365x214355.onmicrosoft.com\"}"
+    },
+    {
+      "id":"8540ce78-1d6e-4e1f-957a-15507a636988",
+      "displayName":"Product Launch Event",
+      "mail":"{\"domain\":\"M365x214355.onmicrosoft.com\",\"hash\":\"IBE5hivAbcBqnc1ImKUrnXMAJ8TdqM78s6qAXBsDpH4\",\"original\":\"productlaunchevent@M365x214355.onmicrosoft.com\"}"
+    },
+    {
+      "id":"8da06639-1730-4ad1-830a-29a5fe506104",
+      "displayName":"IT Support",
+      "mail":"{\"domain\":\"M365x214355.onmicrosoft.com\",\"hash\":\"Gz_iLtI9PORU_KM3bUduz6JfLnPHMSOvTEqcNMNggds\",\"original\":\"itsupport@M365x214355.onmicrosoft.com\"}"
+    },
+    {
+      "id":"914dd61c-09ae-4ce5-8452-6d43606d38b0",
+      "displayName":"Product Launch follow-up",
+      "mail":"{\"domain\":\"M365x214355.onmicrosoft.com\",\"hash\":\"yGi8dGYYFvH-zSyjpDpMMHlKWcSG2LwLbtqcR8GA3Dk\",\"original\":\"ProductLaunchfollow-up@M365x214355.onmicrosoft.com\"}"
+    },
+    {
+      "id":"94cb7dd0-cb3b-49e0-ad15-4efeb3c7d3e9",
+      "displayName":"Finance",
+      "mail":"{\"domain\":\"M365x214355.onmicrosoft.com\",\"hash\":\"NJD5vhpZVLONUxJH7J8LCc8ocYE-QvA2S9fn8_GIHzI\",\"original\":\"Finance@M365x214355.onmicrosoft.com\"}"
+    },
+    {
+      "id":"9a6a616e-5637-4306-b1fe-bceeaa750873",
+      "displayName":"Engineering",
+      "mail":"{\"domain\":\"M365x214355.onmicrosoft.com\",\"hash\":\"_UsB0Yw8M953FpyOz6V9ikDhugZE6P3W72AwwCmmYe8\",\"original\":\"engineering@M365x214355.onmicrosoft.com\"}"
+    },
+    {
+      "id":"9d036600-daf4-477a-bdd3-00e9db13214f",
+      "displayName":"Tailspin Toys",
+      "mail":"{\"domain\":\"M365x214355.onmicrosoft.com\",\"hash\":\"gvSJYK0_9PRWOGOU_fsUpYdAD3bkXgmlbCC4qCvCuKc\",\"original\":\"Tailspin@M365x214355.onmicrosoft.com\"}"
+    },
+    {
+      "id":"a258a179-27d0-4af1-bb17-9a9d9669f7ef",
+      "displayName":"Human Resources",
+      "mail":"{\"domain\":\"M365x214355.onmicrosoft.com\",\"hash\":\"ByQMHJn8zT1GwrOKVSGaB65PsiJ_RITKojFQqWW4Txg\",\"original\":\"humanresources@M365x214355.onmicrosoft.com\"}"
+    },
+    {
+      "id":"a8873b19-1b42-4931-b923-234d7a00c5d8",
+      "displayName":"Electronic Events",
+      "mail":"{\"domain\":\"M365x214355.onmicrosoft.com\",\"hash\":\"zmtJa56snCOJ6M0NF733dMVxuEYwVOaFLh0IML5v29Q\",\"original\":\"ElectronicEvents@M365x214355.onmicrosoft.com\"}"
+    },
+    {
+      "id":"ae908c30-a360-4264-9bb8-ca0c5a19d05c",
+      "displayName":"Legal",
+      "mail":"{\"domain\":\"M365x214355.onmicrosoft.com\",\"hash\":\"YenpHz-eYxXaE3_aID_GYuW4_MIdVJuXk95UKaecVus\",\"original\":\"Legal@M365x214355.onmicrosoft.com\"}"
+    },
+    {
+      "id":"bb765cc0-235c-425b-aed2-64826dab6fd8",
+      "displayName":"Online Marketing",
+      "mail":"{\"domain\":\"M365x214355.onmicrosoft.com\",\"hash\":\"l6bvVCt76-n-c9CcTM_BrhlJ5FNFCq27iOh7uJasTEQ\",\"original\":\"onlinemarketing@M365x214355.onmicrosoft.com\"}"
+    },
+    {
+      "id":"be29b3cb-f58e-4c83-9f58-ed082c317c2d",
+      "displayName":"Advanced Presentation Skills",
+      "mail":"{\"domain\":\"M365x214355.onmicrosoft.com\",\"hash\":\"Yp10h4kTBLoIrIww-fpR3S0TrgAGe_cSQl87cYX3dnM\",\"original\":\"AdvancedPresentationSkills@M365x214355.onmicrosoft.com\"}"
+    },
+    {
+      "id":"c333f4a9-7acf-452c-81b2-2748fa5baece",
+      "displayName":"Employee Training",
+      "mail":"{\"domain\":\"M365x214355.onmicrosoft.com\",\"hash\":\"Ew3YB7elGhy1h5itlhZtdiiR_dzUP-BpKWrJmrEgwg8\",\"original\":\"employeetraining@M365x214355.onmicrosoft.com\"}"
+    },
+    {
+      "id":"cc92cd0d-3d9e-4bc5-9453-109610353952",
+      "displayName":"IT",
+      "mail":"{\"domain\":\"M365x214355.onmicrosoft.com\",\"hash\":\"EUzNTm93pmXFe5g3O_DJoU80GFqSoZZNwNGMph11kUU\",\"original\":\"IT@M365x214355.onmicrosoft.com\"}"
+    },
+    {
+      "id":"d00ad3ee-9f6b-48df-a0a8-1342083ebed4",
+      "displayName":"All Employees",
+      "mail":"{\"domain\":\"M365x214355.onmicrosoft.com\",\"hash\":\"eTD1vvoS_jNgUX3SL86T5CBuUDYVtkCbuW6eWDnPz6E\",\"original\":\"Employees@M365x214355.onmicrosoft.com\"}"
+    },
+    {
+      "id":"d174fcb7-6569-4f8a-84c2-907d34826d4e",
+      "displayName":"Research and Development",
+      "mail":"{\"domain\":\"M365x214355.onmicrosoft.com\",\"hash\":\"-cKNhoCSuIyPPfxgNPARK35LS95Vicwjq8BVTBQvjKo\",\"original\":\"researchanddevelopment@M365x214355.onmicrosoft.com\"}"
+    },
+    {
+      "id":"d17a5f86-57f4-48f8-87a0-79761dc8e706",
+      "displayName":"Fashion Events",
+      "mail":"{\"domain\":\"M365x214355.onmicrosoft.com\",\"hash\":\"sL9rFGnAoHdE4U-WvYgHFhqqw9kaOEzxmujKHbdgOPo\",\"original\":\"FashionEvents@M365x214355.onmicrosoft.com\"}"
+    },
+    {
+      "id":"d514c104-6351-4d20-a029-f4fa8a6badde",
+      "displayName":"Sales Team",
+      "mail":"{\"domain\":\"M365x214355.onmicrosoft.com\",\"hash\":\"TSZbxhb9eOwhMkDoBk1fFe8n6wj8TZWJWQTeGUXubq0\",\"original\":\"Sales2@M365x214355.onmicrosoft.com\"}"
+    },
+    {
+      "id":"d8e62a27-848b-437d-8cf1-a21f0e410ed7",
+      "displayName":"Executives",
+      "mail":"{\"domain\":\"M365x214355.onmicrosoft.com\",\"hash\":\"Lr5YoXX6cVWAqkA7RyS0woGuXvWlcVpUrlkpFehvHUs\",\"original\":\"Executives@M365x214355.onmicrosoft.com\"}"
+    },
+    {
+      "id":"e0a409e4-64c9-42d3-a291-326eca93a9fe",
+      "displayName":"Project Management",
+      "mail":"{\"domain\":\"M365x214355.onmicrosoft.com\",\"hash\":\"JBfOTdBvyAo6y4RqlHrzEKNPBM3Zx_-cIROvzpLgl2c\",\"original\":\"projectmanagement@M365x214355.onmicrosoft.com\"}"
+    },
+    {
+      "id":"e4ae9ed6-a509-48ae-b0a8-ae590bd6153b",
+      "displayName":"HR",
+      "mail":"{\"domain\":\"M365x214355.onmicrosoft.com\",\"hash\":\"D1_d8vjGxMepoG2Vzemr4PPUCY0NXUv6g_WxaUY4fgM\",\"original\":\"HR@M365x214355.onmicrosoft.com\"}"
+    },
+    {
+      "id":"e88d3b5c-a594-4ee8-a593-82dc016a6f75",
+      "displayName":"Retail",
+      "mail":"{\"domain\":\"M365x214355.onmicrosoft.com\",\"hash\":\"LA9QtCkMoRX17B44yriNHNv59iYFB8C9cipyi60CA3o\",\"original\":\"Retail@M365x214355.onmicrosoft.com\"}"
+    },
+    {
+      "id":"e8a654a1-f61f-408a-8241-a8ca0ce050c7",
+      "displayName":"Finance Team",
+      "mail":"{\"domain\":\"M365x214355.onmicrosoft.com\",\"hash\":\"_ASvM6RQS4lEWnJIPUV-Au07eUUxcNSd0RWk0jCyL5E\",\"original\":\"Finance2@M365x214355.onmicrosoft.com\"}"
+    },
+    {
+      "id":"ef18b112-d6dc-4b56-8cee-85f82dbe8a7d",
+      "displayName":"Presentation Skills 101",
+      "mail":"{\"domain\":\"M365x214355.onmicrosoft.com\",\"hash\":\"uVhIfZue0Bvg4RBHk-4Sq437hZ1Ps-zEtAeOcRJJl54\",\"original\":\"PresentationSkills101@M365x214355.onmicrosoft.com\"}"
+    },
+    {
+      "id":"f2861ed7-abca-4556-bf0c-39ddc717ad81",
+      "displayName":"Marketing Team",
+      "mail":"{\"domain\":\"M365x214355.onmicrosoft.com\",\"hash\":\"q4X5Sk_wB-vCYio4A7XvgmCiav2Q6YQavIWqOfn_cJU\",\"original\":\"marketingteam@M365x214355.onmicrosoft.com\"}"
+    },
+    {
+      "id":"f795caea-121d-49c7-8ae6-a95623add8aa",
+      "displayName":"Senior Leadership Team",
+      "mail":"{\"domain\":\"M365x214355.onmicrosoft.com\",\"hash\":\"EgQ1pi63A3S5sJtETnZobqRx5PnAs4vfMYPshIyDfi0\",\"original\":\"seniorleadershipteam@M365x214355.onmicrosoft.com\"}"
+    },
+    {
+      "id":"f9cd2c32-9c65-4e6e-8881-03b90b871a67",
+      "displayName":"Project Falcon",
+      "mail":"{\"domain\":\"M365x214355.onmicrosoft.com\",\"hash\":\"NlUJkLhHVhpaCNknPvvtLn7NqWe5Aso8sosXPSDmpTI\",\"original\":\"ProjectFalcon@M365x214355.onmicrosoft.com\"}"
+    },
+    {
+      "id":"fba674a5-8b3d-4017-be19-21074b7a3e37",
+      "displayName":"Finance and Accounting",
+      "mail":"{\"domain\":\"M365x214355.onmicrosoft.com\",\"hash\":\"lvuuUCcGTgQGwXyXnAhyxfCA5-VodFxqwXVyHqvAwbo\",\"original\":\"financeandaccounting@M365x214355.onmicrosoft.com\"}"
+    },
+    {
+      "id":"fec200ce-a7a9-42cd-9717-3a3179a99b72",
+      "displayName":"Sales",
+      "mail":"{\"domain\":\"M365x214355.onmicrosoft.com\",\"hash\":\"qlrR2jNH3hdQbp1irXW3IlMAL5OITecuJxITtrOum3w\",\"original\":\"Sales@M365x214355.onmicrosoft.com\"}"
+    }
+  ]
+}

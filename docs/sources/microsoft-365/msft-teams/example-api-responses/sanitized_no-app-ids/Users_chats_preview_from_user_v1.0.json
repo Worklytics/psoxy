@@ -1,0 +1,34 @@
+{
+  "@odata.nextLink":"https://graph.microsoft.com/v1.0/users/p~SIoJOpeSgYF7YUPQ28IWZexVuHyN9A80SJXrbfawKpDRcddGnKI4QDKyjQI9KtjJZDb8FZ27UE_toS68FyWz7Y22fnQYLP91SHJGVwQiN3E/chats?$expand=lastMessagePreview&$skiptoken=1.kscDYs0BDcYAAAEP8D2BqlByb3BlcnRpZXOCqVN5bmNTdGF0ZdnkZXlKa1pXeHBkbVZ5WldSVFpXZHRaVzUwY3lJNlczc2ljM1JoY25RaU9pSXlNREkwTFRBBADwrnhWREV3T2pBNE9qQTNMamsxTVNzd01Eb3dNQ0lzSW1WdVpDSTZJakl3TWpRdE1EZ3RNRFZVTURJNk1UVTZNVGd1TVRFck1EQTZNREFpZlYwc0lucGxjbTlNVFZOVVJHVnNhWFpsY21Wa1UyVm5iV1Z1ZEhNaU9sdGRMQ0p6YjNKMFQzSmtaWElpT2pBc0ltbHVZMngxWkdWYVpYSnZURTFUVkNJNlptRnNjMlY5rExhc3RQYWdlU2l6ZaIyMA%3d%3d",
+  "value":[
+    {
+      "id":"p~aJX3WmwJrFnW6NYoYNvmfZyf9MpGuea76VaGMx5NDsxv638S11wgw0-tCeZ4vjtohPAeWApBqHahtGjkNphj4qJd_TTUHNbkAIlbjJpxbUz6a8a5VrPqWggsCpypPGUMskaA0mmMGw_9Rb_HbJ5VDh_a7dMDTp8AAEVi71GOFkU",
+      "topic":"",
+      "createdDateTime":"2020-12-08T23:53:05.801Z",
+      "lastUpdatedDateTime":"2020-12-08T23:58:32.511Z",
+      "chatType":"oneOnOne",
+      "chatViewpoint":{
+        "isHidden":false,
+        "lastMessageReadDateTime":"2021-06-03T08:05:49.521Z"
+      },
+      "lastMessagePreview":{
+        "id":"p~Ba2Ai-U1E3l0NSZ_T5pGZjQdAoLMyERalZN99LSGdBKDb_04r4qg55sWdaVUTNfx",
+        "createdDateTime":"2024-12-03T14:02:47.89Z",
+        "messageType":"message",
+        "eventDetail":null,
+        "body":{
+          "contentType":"text"
+        },
+        "from":{
+          "application":null,
+          "device":null,
+          "user":{
+            "id":"p~SIoJOpeSgYF7YUPQ28IWZexVuHyN9A80SJXrbfawKpDRcddGnKI4QDKyjQI9KtjJZDb8FZ27UE_toS68FyWz7Y22fnQYLP91SHJGVwQiN3E",
+            "userIdentityType":"aadUser",
+            "tenantId":"dcd219dd-bc68-4b9b-bf0b-4a33a796be35"
+          }
+        }
+      }
+    }
+  ]
+}

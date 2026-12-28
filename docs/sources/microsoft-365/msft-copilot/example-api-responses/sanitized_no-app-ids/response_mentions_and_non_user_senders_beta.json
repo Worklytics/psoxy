@@ -1,0 +1,117 @@
+{
+  "@odata.nextLink":"https://graph.microsoft.com/beta/copilot/users/p~sMxhtJVS27r5MC4y2Z_akFQRDkAHruk6R5wDIq6powZ1iAsVwy2YDKEPVu2q6nfypG3bROgcL5AJcqe_h3YVyT0ZO6AlXOS3vSV6HXg1BeQ/interactionHistory/getAllEnterpriseInteractions?$filter=appClass+eq+%27IPM.SkypeTeams.Message.Copilot.BizChat%27&$skiptoken=U2tpcFZhbHVlPTAjTWFpbGJveEZvbGRlcj1NYWlsRm9sZGVycy9UZWFtQ2hhdA%3d%3d",
+  "value":[
+    {
+      "id":"1732148357401",
+      "sessionId":"p~_jOVpDJsSYTlwnDU-S30qzKC7CVepP2u6HkqSezw-o3U6x-2UOkSSKo3qTg8Us9SZ5aG5yrq2gpS6Txz0gIE3Klj3eRVeSaS9dtuUFm5U2tuPffACst5B3iaWTs2Db0v",
+      "requestId":"f128b7a9-657e-b420-201e-5602114a29f4",
+      "appClass":"IPM.SkypeTeams.Message.Copilot.BizChat",
+      "interactionType":"userPrompt",
+      "conversationType":"bizchat",
+      "etag":"1732148357401",
+      "createdDateTime":"2024-11-21T00:19:16.886Z",
+      "locale":"en-us",
+      "contexts":[ ],
+      "from":{
+        "application":null,
+        "device":null,
+        "user":{
+          "id":"t~sMxhtJVS27r5MC4y2Z_akFQRDkAHruk6R5wDIq6powY",
+          "userIdentityType":"aadUser",
+          "tenantId":"061ea7c2-cc15-418b-bfc0-9f6a7d98011c"
+        }
+      },
+      "body":{
+        "contentType":"text",
+        "+content:textDigest":{
+          "keywords":{
+            "hi":1
+          },
+          "length":2,
+          "word_count":1
+        }
+      },
+      "attachments":[ ],
+      "links":[ ],
+      "mentions":[
+        {
+          "mentionId":0,
+          "mentioned":{
+            "conversation":{
+              "id":"t~653N30LzgUvNey1XTLpp3RHVfXACdRT-uM2mqupmz-4",
+              "conversationIdentityType":"channel"
+            },
+            "tag":{
+              "id":"t~aVAiN-fRvntj0SFBW94SDs4LPwsjHriC7sLQ22cT1j4"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id":"1732148357402",
+      "sessionId":"p~_jOVpDJsSYTlwnDU-S30qzKC7CVepP2u6HkqSezw-o3U6x-2UOkSSKo3qTg8Us9SZ5aG5yrq2gpS6Txz0gIE3Klj3eRVeSaS9dtuUFm5U2tuPffACst5B3iaWTs2Db0v",
+      "requestId":"f128b7a9-657e-b420-201e-5602114a29f4",
+      "appClass":"IPM.SkypeTeams.Message.Copilot.BizChat",
+      "interactionType":"userPrompt",
+      "conversationType":"bizchat",
+      "etag":"1732148357402",
+      "createdDateTime":"2024-11-21T00:19:16.886Z",
+      "locale":"en-us",
+      "contexts":[ ],
+      "from":{
+        "application":null,
+        "user":null,
+        "device":{
+          "id":"t~34UWyNUUkjC9p49XrDNkK2F_GCA_z_U3uov9OeMmKIs"
+        }
+      },
+      "body":{
+        "contentType":"text",
+        "+content:textDigest":{
+          "keywords":{
+            "hi":1
+          },
+          "length":2,
+          "word_count":1
+        }
+      },
+      "attachments":[ ],
+      "links":[ ],
+      "mentions":[ ]
+    },
+    {
+      "id":"1732148357403",
+      "sessionId":"p~_jOVpDJsSYTlwnDU-S30qzKC7CVepP2u6HkqSezw-o3U6x-2UOkSSKo3qTg8Us9SZ5aG5yrq2gpS6Txz0gIE3Klj3eRVeSaS9dtuUFm5U2tuPffACst5B3iaWTs2Db0v",
+      "requestId":"f128b7a9-657e-b420-201e-5602114a29f4",
+      "appClass":"IPM.SkypeTeams.Message.Copilot.BizChat",
+      "interactionType":"userPrompt",
+      "conversationType":"bizchat",
+      "etag":"1732148357403",
+      "createdDateTime":"2024-11-21T00:19:16.886Z",
+      "locale":"en-us",
+      "contexts":[ ],
+      "from":{
+        "device":null,
+        "user":null,
+        "application":{
+          "id":"t~MN8fHnZMjXmSCKRrZHVVZasei_T4UkoqrjQbKUoafXk",
+          "applicationIdentityType":"connector"
+        }
+      },
+      "body":{
+        "contentType":"text",
+        "+content:textDigest":{
+          "keywords":{
+            "hi":1
+          },
+          "length":2,
+          "word_count":1
+        }
+      },
+      "attachments":[ ],
+      "links":[ ],
+      "mentions":[ ]
+    }
+  ]
+}
