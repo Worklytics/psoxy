@@ -13,14 +13,16 @@ env:
 # 18, 20, 25 are EOL (20 since Apr 2026) - no longer receive security fixes
 # 22 maintenance LTS; EOL Apr 2027
 # 24 LTS; EOL Apr 2028
-# 26 released Apr 2026; becomes LTS Oct 2026 - covered by "latest"
+# 26 LTS since Oct 2026; EOL Apr 2029
+# TODO(v0.8): require Node 24+ as the minimum (22 reaches EOL before 0.8 does); drop 22 from this matrix and update docs/README.md, docs/guides/psoxy-test-tool.md, tools/*/package.json
+# TODO(v0.8): Node 20 is already unmaintained; remove any remaining Node 20 compatibility (none is tested in this matrix)
 
 jobs:
   ci_tools:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        node-version: ["22", "24", "latest"]
+        node-version: ["22", "24", "26"]
     steps:
     - uses: actions/checkout@v5
     - name: Use Node.js ${{ matrix.node-version }}
@@ -40,7 +42,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        node-version: ["22", "24", "latest"]
+        node-version: ["22", "24", "26"]
     steps:
     - uses: actions/checkout@v5
     - name: Use Node.js ${{ matrix.node-version }}

@@ -511,7 +511,9 @@ locals {
     "serviceusage.googleapis.com" = "Service Usage API",
   }
 
-  required_gcp_perms_to_provision_webhook_collectors = [
+  # Pub/Sub + Cloud Scheduler permissions that have always been bundled into required_gcp_perms_to_provision_host.
+  # Kept there unchanged for backwards compatibility; TODO(0.8): drop from host, use the feature-specific outputs.
+  required_gcp_perms_bundled_in_host_for_webhook_collectors = [
     "pubsub.topics.create",
     "pubsub.topics.get",
     "pubsub.topics.list",
@@ -523,7 +525,9 @@ locals {
     "cloudscheduler.jobs.list",
   ]
 
-  required_gcp_roles_to_provision_host = merge({
+  # roles needed for any GCP-hosted proxy, excluding feature-specific ones (webhook collectors, async API, VPC,
+  # external ALB)
+  required_gcp_roles_to_provision_host_core = {
     "roles/storage.admin" = {
       display_name    = "Storage Admin",
       description_url = "https://cloud.google.com/iam/docs/roles-permissions/storage#storage.admin"
@@ -564,9 +568,16 @@ locals {
       display_name    = "Artifact Registry Editor",
       description_url = "https://cloud.google.com/iam/docs/roles-permissions/artifactregistry#artifactregistry.editor"
     },
-  }, local.required_gcp_roles_to_provision_webhook_collectors)
+  }
 
-  required_gcp_perms_to_provision_host = concat([
+  # unchanged for backwards compatibility: core + the Pub/Sub/Cloud Scheduler roles historically bundled in.
+  # TODO(0.8): make this core-only; callers merge feature-specific groups as needed.
+  required_gcp_roles_to_provision_host = merge(
+    local.required_gcp_roles_to_provision_host_core,
+    local.required_gcp_roles_bundled_in_host_for_webhook_collectors,
+  )
+
+  required_gcp_perms_to_provision_host_core = [
     # Project IAM administration
     "resourcemanager.projects.get",
     "resourcemanager.projects.getIamPolicy",
@@ -653,10 +664,16 @@ locals {
     "compute.projects.get",
     "compute.zones.get",
     "compute.zones.list",
-  ], local.required_gcp_perms_to_provision_webhook_collectors)
+  ]
 
-  # required roles to provision webhook collectors, beyond the core ones needed for any GCP instance
-  required_gcp_roles_to_provision_webhook_collectors = {
+  # unchanged for backwards compatibility (see required_gcp_roles_to_provision_host)
+  required_gcp_perms_to_provision_host = concat(
+    local.required_gcp_perms_to_provision_host_core,
+    local.required_gcp_perms_bundled_in_host_for_webhook_collectors,
+  )
+
+  # roles historically bundled into required_gcp_roles_to_provision_host (backwards compatibility)
+  required_gcp_roles_bundled_in_host_for_webhook_collectors = {
     "roles/pubsub.admin" = {
       display_name    = "Pub/Sub Admin",
       description_url = "https://cloud.google.com/iam/docs/roles-permissions/pubsub#pubsub.admin"
@@ -666,6 +683,70 @@ locals {
       description_url = "https://cloud.google.com/iam/docs/roles-permissions/cloudscheduler#cloudscheduler.admin"
     }
   }
+
+  # roles to provision webhook collectors (gcp-webhook-collector: Pub/Sub batching, Cloud Scheduler batch trigger),
+  # beyond required_gcp_roles_to_provision_host_core. Managed signing keys are a separate, opt-in group below.
+  required_gcp_roles_to_provision_webhook_collectors = local.required_gcp_roles_bundled_in_host_for_webhook_collectors
+
+  required_gcp_perms_to_provision_webhook_collectors = distinct(concat(
+    local.required_gcp_perms_bundled_in_host_for_webhook_collectors,
+    [
+      "pubsub.topics.update",
+      "pubsub.topics.attachSubscription", # creating a subscription on the topic
+      "pubsub.subscriptions.update",
+      # IAM bindings on topic/subscription
+      "pubsub.topics.getIamPolicy",
+      "pubsub.topics.setIamPolicy",
+      "pubsub.subscriptions.getIamPolicy",
+      "pubsub.subscriptions.setIamPolicy",
+      "cloudscheduler.jobs.update",
+    ]
+  ))
+
+  # roles to provision Cloud KMS signing keys for webhook auth; only if any webhook collector sets
+  # provision_auth_key (not needed when collectors accept supplied webhook_auth_public_keys). If you supply an
+  # existing kms_key_ring, you can grant this on that key ring rather than project-wide.
+  required_gcp_roles_to_provision_webhook_auth_keys = {
+    "roles/cloudkms.admin" = {
+      display_name    = "Cloud KMS Admin",
+      description_url = "https://cloud.google.com/iam/docs/roles-permissions/cloudkms#cloudkms.admin"
+    },
+  }
+
+  required_gcp_perms_to_provision_webhook_auth_keys = [
+    # key ring (created by gcp-host unless kms_key_ring is supplied)
+    "cloudkms.keyRings.create",
+    "cloudkms.keyRings.get",
+    # signing key per collector, and its IAM bindings (collector verifies; test principals sign)
+    "cloudkms.cryptoKeys.create",
+    "cloudkms.cryptoKeys.get",
+    "cloudkms.cryptoKeys.update",
+    "cloudkms.cryptoKeys.getIamPolicy",
+    "cloudkms.cryptoKeys.setIamPolicy",
+  ]
+
+  # roles to use async API processing (gcp-proxy-api: Pub/Sub output topic + subscription), beyond
+  # required_gcp_roles_to_provision_host_core
+  required_gcp_roles_to_use_async_api = {
+    "roles/pubsub.admin" = {
+      display_name    = "Pub/Sub Admin",
+      description_url = "https://cloud.google.com/iam/docs/roles-permissions/pubsub#pubsub.admin"
+    },
+  }
+
+  required_gcp_perms_to_use_async_api = [
+    "pubsub.topics.create",
+    "pubsub.topics.get",
+    "pubsub.topics.list",
+    "pubsub.topics.update",
+    "pubsub.topics.attachSubscription", # creating a subscription on the topic
+    "pubsub.topics.getIamPolicy",
+    "pubsub.topics.setIamPolicy",
+    "pubsub.subscriptions.create",
+    "pubsub.subscriptions.get",
+    "pubsub.subscriptions.list",
+    "pubsub.subscriptions.update",
+  ]
 
   # assumes you actually need to create the subnetwork, VPC serverless connector; if your VPC, subnetwork, and connector exist,
   # you probably can avoid
