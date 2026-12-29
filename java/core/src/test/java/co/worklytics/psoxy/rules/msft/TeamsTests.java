@@ -266,6 +266,30 @@ public class TeamsTests extends JavaRulesTestBaseCase {
         assertUrlWithSubResourcesBlocked(endpoint);
     }
 
+    @Test
+    @Description("Test endpoint: " + MsftTestPaths.MS_TEAMS_PATH_TEMPLATES_USERS_CHATS_GET_ALL_MESSAGES)
+    public void users_chats_getAllMessages() {
+        String endpoint = "https://graph.microsoft.com/v1.0/users/8b081ef6-4792-4def-b2c9-c363a1bf41d5/chats/getAllMessages";
+        String jsonResponse = asJson("Users_chats_getAllMessages_v1.0.json");
+        assertNotSanitized(jsonResponse,
+                "1726235648521",
+                "19:8b081ef6-4792-4def-b2c9-c363a1bf41d5_5fb7ef7c-2e1a-4e1d-a7f8-27a6c4b1e6a3@unq.gbl.spaces",
+                "2432b57b-0abd-43db-aa7b-16eadd115d34"
+        );
+
+        String sanitized = sanitize(endpoint, jsonResponse);
+        assertRedacted(sanitized,
+                "Alex Wilber",
+                "Megan Bowen",
+                "megan@contoso.com",
+                "Can you review the draft before tomorrow?",
+                "Saved channel message"
+        );
+        assertUrlWithSubResourcesBlocked(endpoint);
+        // only the params MessageFetchStrategy sends
+        assertUrlBlocked(endpoint + "?$select=id,body");
+    }
+
     @ParameterizedTest
     @ValueSource(strings = {"v1.0"})
     @Description("Test endpoint: " + MsftTestPaths.MS_TEAMS_PATH_TEMPLATES_COMMUNICATIONS_CALLS)
@@ -536,6 +560,11 @@ public class TeamsTests extends JavaRulesTestBaseCase {
                 InvocationExample.of(baseEndpoint + "/chats/19:2da4c29f6d7041eca70b638b43d45437@thread.v2/messages?$select=id,body&$top=50&$skiptoken=abcXYZ123&$filter=lastModifiedDateTime%20gt%202015-01-01T00:00:00Z&$orderby=lastModifiedDateTime&$count=true&$expand=replies&$format=json&$skip=10", "Chats_messages_" + apiVersion + ".json"),
                 // /chats/{id}/messages - real shape sent by MessageFetchStrategy (compound gt-and-lt date-range $filter, no other params)
                 InvocationExample.of(baseEndpoint + "/chats/19:2da4c29f6d7041eca70b638b43d45437@thread.v2/messages?$filter=lastModifiedDateTime%20gt%202015-01-01T00:00:00Z%20and%20lastModifiedDateTime%20lt%202015-06-01T00:00:00Z", "Chats_messages_" + apiVersion + ".json"),
+                InvocationExample.of(baseEndpoint + "/users/8b081ef6-4792-4def-b2c9-c363a1bf41d5/chats/getAllMessages", "Users_chats_getAllMessages_" + apiVersion + ".json"),
+                // /users/{id}/chats/getAllMessages - real shape sent by MessageFetchStrategy ($top=250, gt-and-lt date-range $filter)
+                InvocationExample.of(baseEndpoint + "/users/8b081ef6-4792-4def-b2c9-c363a1bf41d5/chats/getAllMessages?$top=250&$filter=lastModifiedDateTime%20gt%202015-01-01T00:00:00Z%20and%20lastModifiedDateTime%20lt%202015-06-01T00:00:00Z", "Users_chats_getAllMessages_" + apiVersion + ".json"),
+                // next page, as rewritten by MessageFetchStrategy from the nextLink
+                InvocationExample.of(baseEndpoint + "/users/8b081ef6-4792-4def-b2c9-c363a1bf41d5/chats/getAllMessages?$top=250&$skiptoken=U2tpcFZhbHVlPTMj", "Users_chats_getAllMessages_" + apiVersion + ".json"),
                 InvocationExample.of(baseEndpoint + "/communications/calls/2f1a1100-b174-40a0-aba7-0b405e01ed92", "Communications_calls_" + apiVersion + ".json"),
                 // /communications/calls/{id} - with all allowed query params
                 InvocationExample.of(baseEndpoint + "/communications/calls/2f1a1100-b174-40a0-aba7-0b405e01ed92?$select=id,state&$top=1&$expand=participants", "Communications_calls_" + apiVersion + ".json"),

@@ -9,6 +9,7 @@ class MsftTestPaths {
     static final String MS_TEAMS_PATH_TEMPLATES_TEAMS = "/v1.0/teams";
     static final String MS_TEAMS_PATH_TEMPLATES_TEAMS_ALL_CHANNELS = "/v1.0/teams/{teamId}/allChannels";
     static final String MS_TEAMS_PATH_TEMPLATES_USERS_CHATS = "/v1.0/users/{userId}/chats";
+    static final String MS_TEAMS_PATH_TEMPLATES_USERS_CHATS_GET_ALL_MESSAGES = "/v1.0/users/{userId}/chats/getAllMessages";
     static final String MS_TEAMS_PATH_TEMPLATES_TEAMS_CHANNELS_MESSAGES = "/v1.0/teams/{teamId}/channels/{channelId}/messages";
     static final String MS_TEAMS_PATH_TEMPLATES_TEAMS_CHANNELS_MESSAGES_DELTA = "/v1.0/teams/{teamId}/channels/{channelId}/messages/delta";
     static final String MS_TEAMS_PATH_TEMPLATES_CHATS_MESSAGES = "/v1.0/chats/{chatId}/messages";

@@ -495,6 +495,37 @@ endpoints:
         type: "array"
         items:
           $ref: "#/definitions/Chat"
+- pathTemplate: "/v1.0/users/{userId}/chats/getAllMessages"
+  allowedQueryParams:
+  - "$top"
+  - "$skiptoken"
+  - "$filter"
+  augments:
+  - !<textDigest>
+    jsonPaths:
+    - "$..body.content"
+  transforms:
+  - !<pseudonymize>
+    jsonPaths:
+    - "$..emailAddress"
+    - "$..email"
+    - "$..phone.id"
+  - !<redact>
+    jsonPaths:
+    - "$..body.content"
+  responseSchema:
+    type: "object"
+    properties:
+      '@microsoft.graph.hasMoreData':
+        type: "boolean"
+      '@odata.deltaLink':
+        type: "string"
+      '@odata.nextLink':
+        type: "string"
+      value:
+        type: "array"
+        items:
+          $ref: "#/definitions/ChatMessage"
 - pathTemplate: "/v1.0/users/{userId}/onlineMeetings"
   allowedQueryParams:
   - "$select"

@@ -546,6 +546,58 @@ endpoints:
         type: "array"
         items:
           $ref: "#/definitions/Chat"
+- pathTemplate: "/v1.0/users/{userId}/chats/getAllMessages"
+  allowedQueryParams:
+  - "$top"
+  - "$skiptoken"
+  - "$filter"
+  augments:
+  - !<textDigest>
+    jsonPaths:
+    - "$..body.content"
+  transforms:
+  - !<pseudonymize>
+    jsonPaths:
+    - "$..emailAddress"
+    - "$..email"
+    - "$..phone.id"
+  - !<pseudonymize>
+    jsonPaths:
+    - "$..user.id"
+    - "$..guest.id"
+    - "$..userId"
+    - "$..eventDetail.members[*].id"
+    - "$..eventDetail.conversationMemberUser.id"
+    - "$..onPremises.id"
+  - !<pseudonymize>
+    jsonPaths:
+    - "$..chatId"
+    includeEncrypted: true
+  - !<pseudonymizeRegexMatches>
+    jsonPaths:
+    - "$.['@odata.nextLink', '@odata.prevLink', 'sessions@odata.nextLink']"
+    includeEncrypted: true
+    regex: "^https://graph.microsoft.com/v1.0/users(?:\\('|/)([a-zA-Z0-9_-]+)(?:'\\\
+      ))?/chats/.*$"
+  - !<redact>
+    jsonPaths:
+    - "$..body.content"
+  pathParameterSchemas:
+    userId:
+      pattern: "^p~[a-zA-Z0-9_-]+$"
+  responseSchema:
+    type: "object"
+    properties:
+      '@microsoft.graph.hasMoreData':
+        type: "boolean"
+      '@odata.deltaLink':
+        type: "string"
+      '@odata.nextLink':
+        type: "string"
+      value:
+        type: "array"
+        items:
+          $ref: "#/definitions/ChatMessage"
 - pathTemplate: "/v1.0/users/{userId}/onlineMeetings"
   transforms:
   - !<pseudonymize>
