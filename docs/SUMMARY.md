@@ -127,4 +127,6 @@
   * [Zoom](sources/zoom/README.md)
 
 * [FAQ](faq-security.md)
+* [Security](security/quantum-readiness.md)
+  * [Quantum Readiness](security/quantum-readiness.md)
 * [Release Notes](https://github.com/Worklytics/psoxy/releases)

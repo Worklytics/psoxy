@@ -19,6 +19,9 @@ resource "time_rotating" "rotation" {
 }
 
 # done with external as Terraform docs suggest
+# local-cert.sh generates an RSA-3072 key. The proxy signs the client assertion as RS256 unless
+# CLIENT_ASSERTION_ALGORITHM is PS384 or RS384. RSA and ECDSA are not quantum-resistant at any
+# size. This module stays deprecated in favor of azuread-federated-credentials.
 
 data "external" "certificate" {
   program = ["${path.module}/local-cert.sh", var.certificate_subject, var.cert_expiration_days]

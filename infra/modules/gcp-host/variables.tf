@@ -234,7 +234,7 @@ variable "webhook_collectors" {
     rules_file = string
     provision_auth_key = optional(object({                           # whether to provision auth keys for webhook collector; if not provided, will not provision any
       rotation_days = optional(number, null)                         # null means no rotation; if > 0, will rotate every N days
-      key_spec      = optional(string, "RSA_SIGN_PKCS1_2048_SHA256") # see https://cloud.google.com/kms/docs/reference/rest/v1/CryptoKeyVersionAlgorithm
+      key_spec      = optional(string, "RSA_SIGN_PKCS1_3072_SHA256") # see https://cloud.google.com/kms/docs/reference/rest/v1/CryptoKeyVersionAlgorithm ; new keys default to RSA-3072. Existing key versions are not replaced.
     }), null)
     auth_public_keys                   = optional(list(string), [])    # list of public keys to use for verifying webhook signatures; if empty AND no auth keys provision, no app-level auth will be done
     allow_origins                      = optional(list(string), ["*"]) # list of origins to allow for CORS, eg 'https://my-app.com'; if you want to allow all origins, use ['*'] (the default)

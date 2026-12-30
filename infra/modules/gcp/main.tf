@@ -173,9 +173,30 @@ resource "google_secret_manager_secret" "pseudonymization_key" {
   ]
 }
 
+# Fresh installs draw 44 characters from the default alphabet (letters, digits, and the
+# default special set). That is more than 256 bits of entropy. The proxy derives an AES-256
+# key from it with PBKDF2-HMAC-SHA256. `length` is characters, not bits.
+# An existing install keeps the value already in state. Ignoring length and the character
+# policy stops this change from regenerating a key that is already stored. The secret
+# version below also ignores secret_data, so a value changed outside Terraform stays put.
 resource "random_password" "pseudonym_encryption_key" {
-  length  = 32
+  length  = 44
   special = true
+
+  lifecycle {
+    ignore_changes = [
+      length,
+      special,
+      override_special,
+      lower,
+      upper,
+      numeric,
+      min_lower,
+      min_upper,
+      min_numeric,
+      min_special,
+    ]
+  }
 }
 
 resource "google_secret_manager_secret_version" "pseudonym_encryption_key_initial_version" {

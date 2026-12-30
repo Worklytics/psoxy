@@ -74,6 +74,11 @@ import lombok.extern.java.Log;
  *   <li>{@code aws_wif} — AWS IAM role → GCP WIF, then {@code signJwt}</li>
  * </ul>
  *
+ * <p>{@code signJwt} does not accept an algorithm or a key size. Google signs with the service
+ * account's managed key. RSA and ECDSA are not quantum-resistant at any size. This class does
+ * not warn, because customers cannot select the key here and there is no stronger choice on
+ * this API today. It is the supported way to avoid a downloaded key.
+ *
  * @see GoogleCloudPlatformServiceAccountKeyAuthStrategy key-based DWD (createDelegated)
  * @see <a href="https://knowledge.workspace.google.com/admin/apps/domain-wide-delegation-best-practices">Workspace DWD best practices</a>
  */
