@@ -1,5 +1,16 @@
 ---
 endpoints:
+- pathTemplate: "/v1.0/chats/{chatId}"
+  allowedQueryParams: []
+  responseSchema:
+    type: "object"
+    properties:
+      chatType:
+        type: "string"
+      id:
+        type: "string"
+      tenantId:
+        type: "string"
 - pathTemplate: "/v1.0/chats/{chatId}/messages"
   allowedQueryParams:
   - "$select"

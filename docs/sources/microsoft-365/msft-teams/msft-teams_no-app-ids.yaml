@@ -1,5 +1,24 @@
 ---
 endpoints:
+- pathTemplate: "/v1.0/chats/{chatId}"
+  allowedQueryParams: []
+  transforms:
+  - !<pseudonymize>
+    jsonPaths:
+    - "$.id"
+    includeEncrypted: true
+  pathParameterSchemas:
+    chatId:
+      pattern: "^p~[a-zA-Z0-9_-]+$"
+  responseSchema:
+    type: "object"
+    properties:
+      chatType:
+        type: "string"
+      id:
+        type: "string"
+      tenantId:
+        type: "string"
 - pathTemplate: "/v1.0/chats/{chatId}/messages"
   augments:
   - !<textDigest>

@@ -80,6 +80,26 @@ public class Teams_NoAppIds_Tests extends JavaRulesTestBaseCase {
     }
 
     @Test
+    @Description("Test endpoint: " + MsftTestPaths.MS_TEAMS_PATH_TEMPLATES_CHATS)
+    public void chats_get() {
+        String endpoint = "https://graph.microsoft.com/v1.0/chats/p~bWr_bA0wnI4CDi2z8MuXG2vEmijbgJ9-MX1hsrnF20ik1FwGIGIQ_uMj2B_4LQV7U7F8XPs4Nx_URHgdx-pukZu2Hb6QzmB24IBvBInSdwA";
+        String jsonResponse = asJson("Chats_get_v1.0.json");
+
+        String sanitized = sanitize(endpoint, jsonResponse);
+        assertNotSanitized(sanitized, "6a425d0d-58f2-4e36-8689-10002b2ec567", "oneOnOne");
+        assertRedacted(sanitized,
+                // 1:1 chat id embeds both users' ids
+                "8b081ef6-4792-4def-b2c9-c363a1bf41d5",
+                "5fb7ef7c-2e1a-4e1d-a7f8-27a6c4b1e6a3",
+                "Q3 budget with Megan",
+                "megan@contoso.com"
+        );
+        assertUrlBlocked(endpoint + "?$expand=members");
+        // chat id must be a pseudonym
+        assertUrlBlocked("https://graph.microsoft.com/v1.0/chats/19:8b081ef6-4792-4def-b2c9-c363a1bf41d5_5fb7ef7c-2e1a-4e1d-a7f8-27a6c4b1e6a3@unq.gbl.spaces");
+    }
+
+    @Test
     @Description("Test endpoint: " + MsftTestPaths.MS_TEAMS_PATH_TEMPLATES_USERS_CHATS_GET_ALL_MESSAGES)
     public void users_chats_getAllMessages() {
         String userId = "p~SIoJOpeSgYF7YUPQ28IWZexVuHyN9A80SJXrbfawKpDRcddGnKI4QDKyjQI9KtjJZDb8FZ27UE_toS68FyWz7Y22fnQYLP91SHJGVwQiN3E";
@@ -378,6 +398,7 @@ public class Teams_NoAppIds_Tests extends JavaRulesTestBaseCase {
                 // /teams/{id}/channels/{id}/messages/delta - with all allowed query params
                 InvocationExample.of(baseEndpoint + "/teams/fbe2bf47-16c8-47cf-b4a5-4b9b187c508b/channels/19:4a95f7d8db4c4e7fae857bcebe0623e6@thread.tacv2/messages/delta?$select=id,body&$top=50&$skiptoken=abcXYZ123&$expand=replies&$deltatoken=someToken&$filter=lastModifiedDateTime%20gt%202015-01-01T00:00:00Z", "Teams_channels_messages_delta_" + "v1.0" + ".json"),
                 InvocationExample.of(baseEndpoint + "/chats/p~bWr_bA0wnI4CDi2z8MuXG2vEmijbgJ9-MX1hsrnF20ik1FwGIGIQ_uMj2B_4LQV7U7F8XPs4Nx_URHgdx-pukZu2Hb6QzmB24IBvBInSdwA/messages", "Chats_messages_" + "v1.0" + ".json"),
+                InvocationExample.of(baseEndpoint + "/chats/p~bWr_bA0wnI4CDi2z8MuXG2vEmijbgJ9-MX1hsrnF20ik1FwGIGIQ_uMj2B_4LQV7U7F8XPs4Nx_URHgdx-pukZu2Hb6QzmB24IBvBInSdwA", "Chats_get_v1.0.json"),
                 InvocationExample.of(baseEndpoint + "/users/p~SIoJOpeSgYF7YUPQ28IWZexVuHyN9A80SJXrbfawKpDRcddGnKI4QDKyjQI9KtjJZDb8FZ27UE_toS68FyWz7Y22fnQYLP91SHJGVwQiN3E/chats/getAllMessages?$top=250&$filter=lastModifiedDateTime%20gt%202015-01-01T00:00:00Z%20and%20lastModifiedDateTime%20lt%202015-06-01T00:00:00Z", "Users_chats_getAllMessages_v1.0.json"),
                 // /chats/{id}/messages - allowedQueryParams is "*" (unrestricted); proves an arbitrary/unlisted param is still allowed
                 InvocationExample.of(baseEndpoint + "/chats/p~bWr_bA0wnI4CDi2z8MuXG2vEmijbgJ9-MX1hsrnF20ik1FwGIGIQ_uMj2B_4LQV7U7F8XPs4Nx_URHgdx-pukZu2Hb6QzmB24IBvBInSdwA/messages?arbitraryTestParam=shouldBeAllowed", "Chats_messages_" + "v1.0" + ".json"),
