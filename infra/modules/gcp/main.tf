@@ -479,6 +479,16 @@ resource "google_service_account_iam_member" "tf_runner_act_as_compute_default" 
   role               = "roles/iam.serviceAccountUser"
 }
 
+# Functions build as the builder SA (build_service_account), which likewise requires the terraform
+# principal to act as it. Granted on this SA only, not project-wide.
+resource "google_service_account_iam_member" "tf_runner_act_as_builder" {
+  count = var.provision_project_level_iam && var.builder_sa_email == null ? 1 : 0
+
+  service_account_id = google_service_account.proxy_builder_sa[0].name
+  member             = var.tf_runner_iam_principal
+  role               = "roles/iam.serviceAccountUser"
+}
+
 # q: is this needed????
 # doubt is, without it, what is allowing the scheduler to generate OIDC tokens on behalf of the webhook_batch_invoker SA?
 # but admittedly, I'm unclear if it's this SA that needs the grant, or if  instead granting `roles/iam.serviceAccountUser`

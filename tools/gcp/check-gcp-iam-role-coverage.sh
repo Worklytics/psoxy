@@ -46,8 +46,14 @@ PAIRS=(
 # Permissions listed for custom roles that the role groups intentionally don't grant.
 #  - cloudfunctions.functions.setIamPolicy: psoxy sets invoker IAM on the Cloud Run service (run.admin),
 #    not the function. TODO(0.8): drop it from required_gcp_perms_to_provision_host(_core).
+#  - iam.serviceAccounts.actAs: granting it through a project role would let the principal act as every
+#    service account in the project. Instead psoxy grants the terraform principal Service Account User
+#    on each service account it deploys as (tf_runner_act_as* in modules/gcp, gcp-proxy-api, ...),
+#    which Service Account Admin (iam.serviceAccounts.setIamPolicy) allows. A custom role built from the
+#    permission list gets it project-wide; that's the list's choice, not something the roles need.
 KNOWN_UNCOVERED=(
   "cloudfunctions.functions.setIamPolicy"
+  "iam.serviceAccounts.actAs"
 )
 
 OUTPUTS_JSON=""

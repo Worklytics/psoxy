@@ -568,12 +568,6 @@ locals {
       display_name    = "Artifact Registry Editor",
       description_url = "https://cloud.google.com/iam/docs/roles-permissions/artifactregistry#artifactregistry.editor"
     },
-    # iam.serviceAccounts.actAs on the proxy's service accounts, to deploy Cloud Functions/Run that
-    # run as them. Added in 0.7.5: the roles above never granted it, though the permission list did.
-    "roles/iam.serviceAccountUser" = {
-      display_name    = "Service Account User",
-      description_url = "https://cloud.google.com/iam/docs/roles-permissions/iam#iam.serviceAccountUser"
-    },
   }
 
   # unchanged for backwards compatibility: core + the Pub/Sub/Cloud Scheduler roles historically bundled in.
