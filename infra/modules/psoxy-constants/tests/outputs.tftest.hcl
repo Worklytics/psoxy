@@ -39,7 +39,8 @@ run "gcp_host_requirements_unchanged" {
   command = plan
 
   assert {
-    condition = toset(keys(output.required_gcp_roles_to_provision_host)) == toset([
+    # v0.7.4 roles must all still be there; roles may only be added (0.7.5 adds roles/iam.serviceAccountUser).
+    condition = length(setsubtract(toset([
       "roles/artifactregistry.editor",
       "roles/cloudfunctions.developer",
       "roles/cloudscheduler.admin",
@@ -52,8 +53,13 @@ run "gcp_host_requirements_unchanged" {
       "roles/secretmanager.admin",
       "roles/serviceusage.serviceUsageAdmin",
       "roles/storage.admin",
-    ])
-    error_message = "required_gcp_roles_to_provision_host changed vs v0.7.4; that is a breaking change for callers granting these roles."
+    ]), keys(output.required_gcp_roles_to_provision_host))) == 0
+    error_message = "required_gcp_roles_to_provision_host dropped a role it had in v0.7.4; that is a breaking change for callers granting these roles."
+  }
+
+  assert {
+    condition     = contains(keys(output.required_gcp_roles_to_provision_host), "roles/iam.serviceAccountUser")
+    error_message = "required_gcp_roles_to_provision_host must grant iam.serviceAccounts.actAs (roles/iam.serviceAccountUser) to deploy functions running as the proxy's service accounts."
   }
 
   assert {
