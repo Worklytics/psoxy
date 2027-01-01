@@ -15,7 +15,7 @@ fail() {
   exit 1
 }
 
-printf 'roles/a\tx.y.get\nroles/a\tx.y.list\nroles/b\tz.w.create\n' > "${WORK}/role-perms.tsv"
+printf 'roles/a\tx.y.get\nroles/a\tx.y.list\nroles/b\tz.googleapis.com/w.create\n' > "${WORK}/role-perms.tsv"
 
 cat > "${WORK}/ok.json" <<'JSON'
 {

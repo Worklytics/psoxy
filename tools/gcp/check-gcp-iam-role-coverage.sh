@@ -118,8 +118,12 @@ for pair in "${PAIRS[@]}"; do
   jq -r --arg r "$roles_output" --arg b "${base_output:-}" \
     '(.[$r].value), (if $b == "" then {} else (.[$b].value // {}) end) | keys[]' "$OUTPUTS_JSON" | sort -u > "${WORK}/roles"
   jq -r --arg o "$perms_output" '.[$o].value[]' "$OUTPUTS_JSON" | sort -u > "${WORK}/wanted"
+  # Some predefined roles list permissions under the newer "SERVICE.googleapis.com/resource.verb"
+  # name (eg iam.googleapis.com/workloadIdentityPools.create); the constants use the equivalent
+  # "SERVICE.resource.verb" (iam.workloadIdentityPools.create). Compare on the latter.
   awk -F '\t' 'NR == FNR { roles[$1] = 1; next } ($1 in roles) { print $2 }' \
-    "${WORK}/roles" "$ROLE_PERMS_FILE" | sort -u > "${WORK}/granted"
+    "${WORK}/roles" "$ROLE_PERMS_FILE" \
+    | sed -E 's|^([a-z0-9]+)\.googleapis\.com/|\1.|' | sort -u > "${WORK}/granted"
   printf '%s\n' "${KNOWN_UNCOVERED[@]}" | sort -u > "${WORK}/known"
   comm -23 "${WORK}/wanted" "${WORK}/granted" | comm -23 - "${WORK}/known" > "${WORK}/missing" || true
   checked=$((checked + 1))
