@@ -3,12 +3,9 @@ endpoints:
   - pathTemplate: "/admin/v1/orgs/{orgId}/events"
     allowedQueryParams:
       - "cursor"
-      - "q"
       - "from"
       - "to"
       - "action"
-      - "actor"
-      - "ip"
       - "product"
       - "location"
       - "limit"
@@ -298,6 +295,10 @@ endpoints:
             $ref: "#/definitions/DirectoryUser"
         links:
           $ref: "#/definitions/Links"
+    queryParamSchemas:
+      accountIds:
+        type: "string"
+        format: "reversible-pseudonym"
 definitions:
   Actor:
     type: "object"
