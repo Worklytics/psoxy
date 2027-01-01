@@ -1,4 +1,4 @@
-package co.worklytics.psoxy.rules.cursor;
+package co.worklytics.psoxy.rules.grokbuild;
 
 import co.worklytics.psoxy.rules.JavaRulesTestBaseCase;
 import co.worklytics.psoxy.rules.RESTRules;
@@ -8,9 +8,9 @@ import org.junit.jupiter.api.Test;
 import java.util.stream.Stream;
 
 @Getter
-public class CursorTests extends JavaRulesTestBaseCase {
+public class GrokBuildTests extends JavaRulesTestBaseCase {
 
-    final RESTRules rulesUnderTest = PrebuiltSanitizerRules.CURSOR;
+    final RESTRules rulesUnderTest = PrebuiltSanitizerRules.GROK_BUILD;
 
     final RulesTestSpec rulesTestSpec = RulesTestSpec.builder()
         .defaultScopeId("cursor")
