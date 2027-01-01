@@ -108,9 +108,9 @@ public class PrebuiltSanitizerRules {
                             .jsonPath("$.items[*].events[*].parameters[?(@.name == 'ip_address')].value")
                             .build())
                     .transform(Transform.Redact.builder()
-                            .jsonPath("$.items[*].events[*].parameters[?(!(@.name =~ /^" +
+                            .jsonPath("$.items[*].events[*].parameters[?(!(@.name =~ /^(" +
                                     String.join("|", GOOGLE_CHAT_EVENT_PARAMETERS_ALLOWED) +
-                                    "$/i))]")
+                                    ")$/i))]")
                             .build())
                     .build())
             .build();
@@ -340,12 +340,15 @@ public class PrebuiltSanitizerRules {
                     .transform(Transform.Redact.builder()
                             // this build a negated JsonPath predicate for all allowed event parameters, so anything other
                             // than expected headers will be redacted. Important to keep ".*$" at the end.
-                            .jsonPath("$.items[*].events[*].parameters[?(!(@.name =~ /^" +
+                            .jsonPath("$.items[*].events[*].parameters[?(!(@.name =~ /^(" +
                                     String.join("|", GOOGLE_MEET_EVENT_PARAMETERS_ALLOWED) +
-                                    "$/i))]")
+                                    ")$/i))]")
                             .build())
                     .build())
             .build();
+
+    static final RESTRules GDRIVE_LOG =
+        Rules2.load("sources/google-workspace/gdrive-log/gdrive-log.yaml");
 
     static final  RESTRules GEMINI_IN_WORKSPACE_APPS =
         Rules2.load("sources/google-workspace/gemini-in-workspace-apps/gemini-in-workspace-apps.yaml");
@@ -357,6 +360,7 @@ public class PrebuiltSanitizerRules {
             .put("gdirectory", GDIRECTORY)
             .put("gdirectory" + ConfigRulesModule.NO_APP_IDS_SUFFIX, GDIRECTORY_WITHOUT_GOOGLE_IDS)
             .put("gdrive", GDRIVE)
+            .put("gdrive-log", GDRIVE_LOG)
             .put("gmail", GMAIL)
             .put("google-chat", GOOGLE_CHAT)
             .put("google-meet", GOOGLE_MEET)

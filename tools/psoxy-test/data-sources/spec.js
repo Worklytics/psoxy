@@ -332,6 +332,16 @@ export default {
       },
     ],
   },
+  'gdrive-log': {
+    name: 'Google Drive Audit Log',
+    endpoints: [
+      {
+        name: 'Drive activities',
+        path: '/admin/reports/v1/activity/users/all/applications/drive',
+        params: { maxResults: 10 },
+      },
+    ],
+  },
   'google-chat': {
     name: 'Google Chat',
     endpoints: [

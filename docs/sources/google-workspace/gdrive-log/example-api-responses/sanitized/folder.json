@@ -1,0 +1,20 @@
+{
+  "kind":"drive#file",
+  "id":"0BfolderParentIdxyz",
+  "mimeType":"application/vnd.google-apps.folder",
+  "parents":[
+    "0ANsharedDriveRoot"
+  ],
+  "createdTime":"2020-01-15T10:00:00.000Z",
+  "modifiedTime":"2021-10-01T09:00:00.000Z",
+  "owners":[
+    {
+      "kind":"drive#user",
+      "emailAddress":"p~Do-T3xcuUa7QxSL1V4Qb5V_qsNZRzd_eGGUB1n8AsBLVHqcqXf6u_qEnhqzL26tN@acme.com",
+      "permissionId":"5684956821"
+    }
+  ],
+  "shared":true,
+  "trashed":false,
+  "driveId":"0ANsharedDriveId"
+}

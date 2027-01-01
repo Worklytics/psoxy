@@ -36,4 +36,4 @@ Example API call path parameters: YAML `{mailboxId}` is `me` in the generated ex
 
 ---
 Google Workspace&trade; and related marks are trademarks of Google LLC.
-Worklytics&trade; is a trademark of Worklytics, Corp.
+Worklytics&trade; is a trademark of Worklytics, Co.

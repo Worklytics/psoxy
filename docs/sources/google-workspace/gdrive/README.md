@@ -2,9 +2,11 @@
 
 **Connector ID:** `gdrive`
 
-**Availability:** GA
+**Availability:** Deprecated - prefer [`gdrive-log`](../gdrive-log/README.md) (Drive audit log + metadata) for new deployments.
 
 Please review the [Google Workspace&trade; README](../README.md) for general information applicable to all Google Workspace connectors.
+
+This connector uses the Drive files API. For Drive events from the Workspace audit log, see [`gdrive-log`](../gdrive-log/README.md).
 
 ## Required OAuth Scopes
 
@@ -65,4 +67,4 @@ See more examples in the `docs/sources/google-workspace/gdrive/example-api-respo
 
 ---
 Google Workspace&trade; and related marks are trademarks of Google LLC.
-Worklytics&trade; is a trademark of Worklytics, Corp.
+Worklytics&trade; is a trademark of Worklytics, Co.
