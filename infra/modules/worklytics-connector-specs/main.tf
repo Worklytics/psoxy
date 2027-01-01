@@ -968,15 +968,17 @@ EOT
   - `salesforce_domain`. This is the [domain](https://help.salesforce.com/s/articleView?id=sf.faq_domain_name_what.htm&type=5) your instance is using.
   - `salesforce_example_account_id`: An Account Id (`{ANY_ACCOUNT_ID}`) used only in example test calls (`GET .../composite/sobjects/Account?ids={ANY_ACCOUNT_ID}`).
 
-  1. Create a [Salesforce external application](https://help.salesforce.com/s/articleView?id=xcloud.create_a_local_external_client_app.htm&type=5):
+  1. Create a [Salesforce local external client app](https://help.salesforce.com/s/articleView?id=xcloud.create_a_local_external_client_app.htm&type=5):
+     - The app is only used within your own Salesforce org, so its "Distribution State" MUST be Local
      - Ensure "Enable OAuth" is checked
      - "Callback URL" MUST be filled; can be anything as not required in this flow, but required to be set by Salesforce. Something dummy like `http://localhost` will work
      - Select following OAuth scopes:
       - Manage user data via APIs (`api`)
       - Access Connect REST API resources (`chatter_api`)
-      - Perform requests at any time (`refresh_token`, `offline_access`)
       - Access content resources (`content`)
       - Perform ANSI SQL queries on Customer Data Platform data (`cdp_query_api`)
+     - Perform requests at any time (`refresh_token`, `offline_access`) is NOT required: the proxy uses the Client Credentials flow
+       and only stores a short-lived access token. No refresh token is requested or stored.
 
      Apart from Salesforce instructions above, please review the following:
 
@@ -984,9 +986,13 @@ EOT
      - You MUST assign a user for Client Credentials. A user with a valid `Salesforce License` should be enough. Also, user should have a [Permission Set](https://help.salesforce.com/s/articleView?id=platform.perm_sets_overview.htm&type=5) with following permissions:
        - `Access Activities`: For reading Tasks, Events, Calendar and Emails.
        - `View All Users`: For reading Users information.
+     - In the "Security" section, leave the required controls checked (PKCE, Refresh Token Rotation, Idle Refresh Token TTL of 30 days).
+       They do not affect the proxy, as it does not use refresh tokens.
 
   2. Once created, edit the application.
      - In Policies tab, ensure "Enable Client Credentials Flow" is checked with the user assigned.
+     - In Settings, `OAuth Settings` > `Security`, check "Enforce Refresh Token IP Allowlist" (no IP address is needed, as the proxy
+       never requests a refresh token) and click `Confirm` in the "Confirm and Lock Security Controls" dialog.
      - In Settings, go to `OAuth Settings` and click on `Consumer Key and Consumer Secret` link to get the values required for the next step.
   3. Update the content of `PSOXY_SALESFORCE_CLIENT_ID` from Consumer Key	and `PSOXY_SALESFORCE_CLIENT_SECRET` from Consumer Secret
   4. Finally, we recommend to run `test-salesforce` script with all the queries in the example to ensure the expected information covered by rules can be obtained from Salesforce API.
