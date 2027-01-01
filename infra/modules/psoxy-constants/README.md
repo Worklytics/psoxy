@@ -7,6 +7,8 @@ bootstrap stuff needed for provisioning.
 
 `tools/gcp/check-gcp-iam-permissions.sh` reads the GCP permission outputs from this module and checks each ID with `gcloud iam list-testable-permissions`. Those are the permissions Google allows in a custom role. CI runs that check in `.github/workflows/ci-gcp-iam-permissions.yaml`.
 
+`tools/gcp/check-gcp-iam-role-coverage.sh` checks that each role output grants the permissions in its matching permissions output (e.g. `required_gcp_roles_to_provision_host` covers `required_gcp_perms_to_provision_host`), using `gcloud iam roles describe`, so granting the roles and granting a custom role built from the permissions both work. Feature groups (webhook, async, ALB) are checked together with the host core roles they are added to. The same CI workflow runs it.
+
 ## Usage
 
 Use this to bootstrap roles that a service account needs to provision Psoxy in GCP:

@@ -1,7 +1,8 @@
 name: CI - GCP IAM permission constants
 
 # Confirms permission IDs exported by infra/modules/psoxy-constants are permissions
-# Google allows in a custom role. Uses gcloud against the project of the
+# Google allows in a custom role, and that each role group grants the permissions listed
+# for the same purpose. Uses gcloud against the project of the
 # Workload Identity service account.
 #
 # Required GitHub secrets (same as Publish GCP Bundle):
@@ -66,3 +67,6 @@ jobs:
 
       - name: Check psoxy-constants permission IDs
         run: ./tools/gcp/check-gcp-iam-permissions.sh
+
+      - name: Check psoxy-constants roles grant their listed permissions
+        run: ./tools/gcp/check-gcp-iam-role-coverage.sh
