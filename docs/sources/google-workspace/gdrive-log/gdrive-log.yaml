@@ -123,7 +123,7 @@ endpoints:
       trashed:
         type: "boolean"
       version:
-        type: "integer"
+        type: "string"
 - pathTemplate: "/drive/v3/drives/{driveId}"
   allowedMethods:
   - "GET"

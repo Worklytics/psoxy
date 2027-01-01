@@ -34,6 +34,21 @@ warn() {
   printf "  ${WARN}%s${NC}\n" "$1"
 }
 
+# Right-hand side of an HCL `name = value` line, without trailing `#` / `//` comments: a quoted
+# value is what's between its quotes; an unquoted one (null, true, numbers) is trimmed.
+hcl_scalar() {
+  local raw="$1"
+  raw="${raw#"${raw%%[![:space:]]*}"}"
+  if [ "${raw:0:1}" = '"' ]; then
+    raw="${raw#\"}"
+    printf '%s' "${raw%%\"*}"
+  else
+    raw="${raw%%#*}"
+    raw="${raw%%//*}"
+    printf '%s' "$raw" | xargs
+  fi
+}
+
 # Uncommented terraform.tfvars assignment, first match; empty if missing.
 tfvar_value() {
   local name="$1"
@@ -42,19 +57,7 @@ tfvar_value() {
   if [ -z "$line" ]; then
     return 0
   fi
-  local raw
-  raw="$(printf '%s' "$line" | cut -d'=' -f2-)"
-  raw="${raw#"${raw%%[![:space:]]*}"}"
-  if [ "${raw:0:1}" = '"' ]; then
-    # quoted: value is what's between the quotes, so a trailing `# comment` is ignored
-    raw="${raw#\"}"
-    printf '%s' "${raw%%\"*}"
-  else
-    # unquoted (null, true, numbers): drop trailing `#` / `//` comments
-    raw="${raw%%#*}"
-    raw="${raw%%//*}"
-    printf '%s' "$raw" | xargs
-  fi
+  hcl_scalar "$(printf '%s' "$line" | cut -d'=' -f2-)"
 }
 
 tfvar_set() {
@@ -79,8 +82,10 @@ backend_attr_from_tf() {
     printf ''
     return 0
   fi
-  sed -n '/^[[:space:]]*backend "/,/^[[:space:]]*}/p' backend.tf 2>/dev/null \
-    | grep -E "^[[:space:]]*${attr}[[:space:]]*=" | head -1 | cut -d'=' -f2- | tr -d ' "' || true
+  local rhs
+  rhs="$(sed -n '/^[[:space:]]*backend "/,/^[[:space:]]*}/p' backend.tf 2>/dev/null \
+    | grep -E "^[[:space:]]*${attr}[[:space:]]*=" | head -1 | cut -d'=' -f2- || true)"
+  hcl_scalar "$rhs"
 }
 
 initialized_backend_type() {
@@ -159,7 +164,9 @@ if [ -n "$BACKEND_TF" ] && [ -n "$INIT_BACKEND" ] && [ "$BACKEND_TF" != "$INIT_B
 fi
 
 # same backend type is not enough: a different bucket / prefix (key) is different shared state
-if [ -n "$BACKEND_TF" ] && [ "$BACKEND_TF" = "$INIT_BACKEND" ]; then
+if [ -n "$BACKEND_TF" ] && [ "$BACKEND_TF" = "$INIT_BACKEND" ] && ! command -v python3 >/dev/null 2>&1; then
+  warn "python3 not found; cannot read the initialized backend's bucket / prefix, so not comparing them with backend.tf."
+elif [ -n "$BACKEND_TF" ] && [ "$BACKEND_TF" = "$INIT_BACKEND" ]; then
   TF_BUCKET="$(backend_attr_from_tf bucket)"
   TF_PREFIX="$(backend_attr_from_tf prefix)"
   if [ -z "$TF_PREFIX" ]; then
