@@ -1,10 +1,10 @@
 {
   "bomFormat" : "CycloneDX",
   "specVersion" : "1.5",
-  "serialNumber" : "urn:uuid:dc18d4fc-c72c-38d6-9c7e-b36df51599b8",
+  "serialNumber" : "urn:uuid:840e5e74-7822-35e1-afe0-5869b6e07a55",
   "version" : 1,
   "metadata" : {
-    "timestamp" : "2026-12-14T21:38:23Z",
+    "timestamp" : "2027-01-01T21:10:02Z",
     "lifecycles" : [
       {
         "phase" : "build"
@@ -58,11 +58,11 @@
     },
     "component" : {
       "type" : "library",
-      "bom-ref" : "pkg:maven/co.worklytics.psoxy/psoxy-aws@0.7.4?type=jar",
+      "bom-ref" : "pkg:maven/co.worklytics.psoxy/psoxy-aws@0.7.5?type=jar",
       "group" : "co.worklytics.psoxy",
       "name" : "psoxy-aws",
-      "version" : "0.7.4",
-      "purl" : "pkg:maven/co.worklytics.psoxy/psoxy-aws@0.7.4?type=jar",
+      "version" : "0.7.5",
+      "purl" : "pkg:maven/co.worklytics.psoxy/psoxy-aws@0.7.5?type=jar",
       "externalReferences" : [
         {
           "type" : "distribution-intake",
@@ -84,43 +84,43 @@
   "components" : [
     {
       "type" : "library",
-      "bom-ref" : "pkg:maven/co.worklytics.psoxy/psoxy-core@0.7.4?type=jar",
+      "bom-ref" : "pkg:maven/co.worklytics.psoxy/psoxy-core@0.7.5?type=jar",
       "group" : "co.worklytics.psoxy",
       "name" : "psoxy-core",
-      "version" : "0.7.4",
+      "version" : "0.7.5",
       "scope" : "required",
       "hashes" : [
         {
           "alg" : "MD5",
-          "content" : "c3214401145a23b3f963a5e888b47502"
+          "content" : "e584f0ce0ab4693621071d66814e9e50"
         },
         {
           "alg" : "SHA-1",
-          "content" : "b489df63ab1302191695476e7d8809a6f2d6b7a8"
+          "content" : "8ed755620d5ed444c1996916c1252e1d0a0ff539"
         },
         {
           "alg" : "SHA-256",
-          "content" : "18a93730631022aef7d1c49dfbfbc17b7474daeac043856ef3332acc8e8300a9"
+          "content" : "637a77e9d1bc7106fcf04658f89f92f1db5389d81839b50847740871c5feeed6"
         },
         {
           "alg" : "SHA-512",
-          "content" : "a61b7f45d90eb57a5f30b987b7707b038fc79cc596dfd5829e2723045a65ef88d238f08dd6624d06d1d648f21642dc4814ec1db6951002972388e818a7291b7e"
+          "content" : "b48afb150e6e28cb5f8df75ce6ef82b9f6fb9f61a9097a2ee28959fa26c779427e8aef4f985f56b5ba9615790c1b7efad50350f7eea29d5c1528c68295dd22de"
         },
         {
           "alg" : "SHA-384",
-          "content" : "e370d87feba25e62966e45b20024d3cbdf4a2ca3810790a5b5d15a04437d52af015416423d39b1d874cff803f046e669"
+          "content" : "e7681d285b503b7cbc02238e4734320f13f5701d8aaf19222cd270f04d7c5195a95e897182945d37eaa62a6ceac65742"
         },
         {
           "alg" : "SHA3-384",
-          "content" : "ccb8b1df56caa653613bda51fe6a110ae3e9a6ad892e3fb5157cb7d38899f30162079aa5466e3951e96302552c3f9803"
+          "content" : "319562467b037d7264c0009273e752bf8da3bd48c037ac35c41b14bb402313d750b6154c66c20085f13820d65abdf77d"
         },
         {
           "alg" : "SHA3-256",
-          "content" : "ff4f8ed06bfc0a44d35e9773579a91c332e6a273e67558311a90f3fc05e3b9a5"
+          "content" : "dc29ef12fc5f067073a6ed18bae918e4b4cf2aeeaec1d63b2980d39fdbfc525b"
         },
         {
           "alg" : "SHA3-512",
-          "content" : "7f35ffc091f10a2560f16d213d05c7babe03b38abefbdbc7f509cbf0ae90c0cd4992d7dbcecb163dc4a066d8613eef44c841896ccc26f8c759cf0ecd9e8f76dc"
+          "content" : "06e341ff7d06df6d46fdc6bd35c77664c48d1f54487d6af91d6d41179157c469943ebd2636297c10f50d400fad1bc4004d821b6f076bc1e21a7f9de1c0207842"
         }
       ],
       "licenses" : [
@@ -131,47 +131,47 @@
           }
         }
       ],
-      "purl" : "pkg:maven/co.worklytics.psoxy/psoxy-core@0.7.4?type=jar"
+      "purl" : "pkg:maven/co.worklytics.psoxy/psoxy-core@0.7.5?type=jar"
     },
     {
       "type" : "library",
-      "bom-ref" : "pkg:maven/com.avaulta.gateway/gateway-core@0.7.4?type=jar",
+      "bom-ref" : "pkg:maven/com.avaulta.gateway/gateway-core@0.7.5?type=jar",
       "group" : "com.avaulta.gateway",
       "name" : "gateway-core",
-      "version" : "0.7.4",
+      "version" : "0.7.5",
       "scope" : "required",
       "hashes" : [
         {
           "alg" : "MD5",
-          "content" : "a05515eafbbe4da7f943bf3b1928ecc3"
+          "content" : "56682b1cf91bb3444f8b9ae65df1bcd8"
         },
         {
           "alg" : "SHA-1",
-          "content" : "4e4bb07626904ce883df09f137d5695e1090448e"
+          "content" : "6763d7fd4d716baabe01800eb3fa059dda882e0d"
         },
         {
           "alg" : "SHA-256",
-          "content" : "6803d3082ae8541bbccbbd30ca7129749d1973d81305f01f92fd5d3d349e57bc"
+          "content" : "b8bd1b6e6d29df0d1c2120b42227a518753e507c7cdc3a26071d400d5cee10e9"
         },
         {
           "alg" : "SHA-512",
-          "content" : "c4eaa99ad051340e19ef04599c37fcdadedf4e9dd78d2b0cb919c9cdf60ad455655c0a494968a939f48df54cd992150217e3e0a29cf5749db40fca6dfbb36d00"
+          "content" : "5487231bbb4a096f860d2d9ecfcd2aaacf5efae790941da301abb12eedfa73b84f6d4a8758449a2981eeb2930eb33e9eb21bcb3e42c66a466383c3af7e09e908"
         },
         {
           "alg" : "SHA-384",
-          "content" : "2246e78bd3a85681043817068cce9aadc2a50d92b5595bb3cc3e104ab2d35f1057a427fc35688b6bc5c849980c40fd54"
+          "content" : "e5fc9465c659cab5b29adc60929ce09ea34da6644b87fd79aec550f4fc1af31c1e5dde2d7b47655f4c34b036652a1613"
         },
         {
           "alg" : "SHA3-384",
-          "content" : "246b892a633c10e5a0389c08d81afe343f378ed2fb527bd2fa38acceaed90bf0e2cb707079dc6d45e73127559a48c895"
+          "content" : "675316813dd620824d2031ce65d35d94e7a88ad74f5c033c2d49ac32c1a3bd0830a215e6cd4f4ab784196ca4a9068038"
         },
         {
           "alg" : "SHA3-256",
-          "content" : "67af05467b404674054a47b8d3625b3ed73f565ddb6dbccd05d1039242973db6"
+          "content" : "978399ce5b37ec021cfacf12dd4b933735ad151dad0608f6c2ed83717335cf2e"
         },
         {
           "alg" : "SHA3-512",
-          "content" : "dcd1799244bb0798e51616ca6cfabf9cdc87175f840b37717b43d5c5a37599cd114a7b5292e30bbe2658239289751adbb8563c439a6f5cc42820840f6530cc48"
+          "content" : "6d83d4a6bfbbdf7e132f05bc650b347ab4499ade8edeeea942ad436e6f3b9ee53dbd31086d2ad50c7b3a10bfbefb11c5e709476bb52f42ebac84b3d1f9dda934"
         }
       ],
       "licenses" : [
@@ -182,7 +182,7 @@
           }
         }
       ],
-      "purl" : "pkg:maven/com.avaulta.gateway/gateway-core@0.7.4?type=jar"
+      "purl" : "pkg:maven/com.avaulta.gateway/gateway-core@0.7.5?type=jar"
     },
     {
       "type" : "library",
@@ -270,45 +270,45 @@
     },
     {
       "type" : "library",
-      "bom-ref" : "pkg:maven/com.fasterxml.jackson.datatype/jackson-datatype-jsr310@2.22.4?type=jar",
+      "bom-ref" : "pkg:maven/com.fasterxml.jackson.datatype/jackson-datatype-jsr310@2.23.1?type=jar",
       "publisher" : "FasterXML",
       "group" : "com.fasterxml.jackson.datatype",
       "name" : "jackson-datatype-jsr310",
-      "version" : "2.22.4",
+      "version" : "2.23.1",
       "description" : "Add-on module to support JSR-310 (Java 8 Date & Time API) data types.",
       "scope" : "required",
       "hashes" : [
         {
           "alg" : "MD5",
-          "content" : "018b80dead759e6648c1ab231ccdc55c"
+          "content" : "31a1320c60541896bac68a819de359d4"
         },
         {
           "alg" : "SHA-1",
-          "content" : "28d6410e4fc5285752da6981fffa7fed845c0b43"
+          "content" : "c060cb6e9bfda29a65450c531413d79d11d86b1b"
         },
         {
           "alg" : "SHA-256",
-          "content" : "ec961697cbd631935b6fb6f673406861c75243521fb67fec10b59f1412ac50f7"
+          "content" : "fbc23ad6b34329ca7a7722e0f6d8a646d619e0f561f5b102ff36f8a99a8ad2c5"
         },
         {
           "alg" : "SHA-512",
-          "content" : "98a8f359e042528ee83157b4ce5139d066b3c393a5c9eb625a0ba4bb93a8f4acfb2312927c0f290b210ca7c34907ce437ee3f7b33dea2ab83182a8e71ac96087"
+          "content" : "8133c82f27a7c01ee635e9588b5deca8077a4f3c3a58f6a6276fd03684d103fbfd0b867d22d6dfdf48e3d9ab242f88a1ed3e3770ae87e19b9e0b2982ad24bdab"
         },
         {
           "alg" : "SHA-384",
-          "content" : "22c2a5ccb2d1034da2b94f9d51602907f2d42cea2cb08a3b34b6807d25fc3fc0e15a93bff111da9725be45ecd02de115"
+          "content" : "e9e72700fae6a8b6f7f55a051dcda5d79c31025028a6c64c2dd8f555dc554fd17502540117b81be2a164ef2cd60b810f"
         },
         {
           "alg" : "SHA3-384",
-          "content" : "c47f240073ac55ccf3f9ec7f7621d36d09368a14c23f830fad1e4665e0c2bc49777b866e8e3dc8888a17931cc30f3743"
+          "content" : "25e44c1bd3d8c6fdd0e72009cdb27be5a97ef367b077fef138a0f178913c31c998714afb084dc8d756dbbd23e0a0dc98"
         },
         {
           "alg" : "SHA3-256",
-          "content" : "d822e5eb74ea006f0bc9718bb2cf8997dc551fae3f3d86689e245f52033a483f"
+          "content" : "b2aae7c05c1f4213761c2d57dae085b347960cf18fd420feb9fc42120fa0beca"
         },
         {
           "alg" : "SHA3-512",
-          "content" : "7a9c6c06359f74ad2ac413000dcaa60aae210aac3664d9bbe6fe4d7e402ac72ec37af09386d08f568e4bfe55660f7dbf78e29327cc545a2c181a9184948eb3e9"
+          "content" : "0445a232e85267a4b035a3e8413e37e5c0f67861a3d9300b96d73dd3d0223863cb8bda20facc8f4dc9f84ed4a5782bdadc52db8d433bc50aec8c6d3b703aa440"
         }
       ],
       "licenses" : [
@@ -323,7 +323,7 @@
           }
         }
       ],
-      "purl" : "pkg:maven/com.fasterxml.jackson.datatype/jackson-datatype-jsr310@2.22.4?type=jar",
+      "purl" : "pkg:maven/com.fasterxml.jackson.datatype/jackson-datatype-jsr310@2.23.1?type=jar",
       "externalReferences" : [
         {
           "type" : "website",
@@ -489,45 +489,45 @@
     },
     {
       "type" : "library",
-      "bom-ref" : "pkg:maven/tools.jackson.core/jackson-databind@3.3.0?type=jar",
+      "bom-ref" : "pkg:maven/tools.jackson.core/jackson-databind@3.3.1?type=jar",
       "publisher" : "FasterXML",
       "group" : "tools.jackson.core",
       "name" : "jackson-databind",
-      "version" : "3.3.0",
+      "version" : "3.3.1",
       "description" : "General data-binding functionality for Jackson: works on core streaming API",
       "scope" : "required",
       "hashes" : [
         {
           "alg" : "MD5",
-          "content" : "bb4fc49acb822827f3ded051f7f1e6da"
+          "content" : "c483bd3b057eff6d44d477c126290f54"
         },
         {
           "alg" : "SHA-1",
-          "content" : "03adf043af5f653a88e92473895771e0d701d982"
+          "content" : "d92d239c3527d84c574981aa88af47b67203a660"
         },
         {
           "alg" : "SHA-256",
-          "content" : "856b7348bd08efe5791cf617cc3bed21f5f4a02569507c61e946666d13c33ba4"
+          "content" : "da2c7a89502cec02cbfaa725a27ea7fe7b3668f01040f1fd8be0de739b7994a0"
         },
         {
           "alg" : "SHA-512",
-          "content" : "212b06338a352fd11cc226aff03cb9fc2fc131c1652343d7089af7db7432258c4242221858d28a8ac661026b148d31367ed858f14e19f85daf07eb9b41d78609"
+          "content" : "145b9e419c5e7a6607580b2c507763c67a109b65b46538ccd10d846070d8f4ebf9bea2ef1b1814211d4e9b88669a65fd5820d6f421675bff37acc72d3e7963fe"
         },
         {
           "alg" : "SHA-384",
-          "content" : "f44b20547faa17f499508fc8bae97baa18c726c6d677cb1632d35edd33b473a7dd7ea6aae404d96f650d0d1694a8aefc"
+          "content" : "fffb802b58222dcf618a58cde817a085ba178c3e43d51162a9187adfcb66fa36fcca888478fd194bfda0afbb8bdd14d8"
         },
         {
           "alg" : "SHA3-384",
-          "content" : "b4b6ee6f9940bd8ee238a63d29f5c7c25269a464dcd3c85ef7919c5e651d3b5593dc02ee6fc3217672ffc9f97c0e6390"
+          "content" : "3e2d912f9ff46b3bf097e20d9cfc3207a85189c965a22cbfe4522e393f1278a3bd0d905de23998a4675d1d53ec5b99e5"
         },
         {
           "alg" : "SHA3-256",
-          "content" : "8556b7d4146197ad850b987abd688c3bfbffab813adee8f6fd656950ec25a589"
+          "content" : "dee1b021f7d6113eb320860cf159172d0f149769c67e7a02e0df4b348f62ff45"
         },
         {
           "alg" : "SHA3-512",
-          "content" : "0bdac4872de74802afb7209340dde3579b984cfa7113ab591837ae9d94fad8b8f915a6cbc97fada1ec9f1adda8dc52f2534eb149c8db8064e8eec1323ccf6413"
+          "content" : "99c21a62647dff1deb7ac97cc916a76caaefb80d4a86973dd89adf49b05168aa51c0c39c46350c901eae556cc362f23a0433792100143df6561f52a1991cb639"
         }
       ],
       "licenses" : [
@@ -542,7 +542,7 @@
           }
         }
       ],
-      "purl" : "pkg:maven/tools.jackson.core/jackson-databind@3.3.0?type=jar",
+      "purl" : "pkg:maven/tools.jackson.core/jackson-databind@3.3.1?type=jar",
       "externalReferences" : [
         {
           "type" : "website",
@@ -564,45 +564,45 @@
     },
     {
       "type" : "library",
-      "bom-ref" : "pkg:maven/tools.jackson.core/jackson-core@3.3.0?type=jar",
+      "bom-ref" : "pkg:maven/tools.jackson.core/jackson-core@3.3.1?type=jar",
       "publisher" : "FasterXML",
       "group" : "tools.jackson.core",
       "name" : "jackson-core",
-      "version" : "3.3.0",
+      "version" : "3.3.1",
       "description" : "Core Jackson processing abstractions (aka Streaming API), implementation for JSON",
       "scope" : "required",
       "hashes" : [
         {
           "alg" : "MD5",
-          "content" : "53850566791686fc3c6c5b1e6476b812"
+          "content" : "1dda3900fafde4f7fc654a8e2304982e"
         },
         {
           "alg" : "SHA-1",
-          "content" : "f5be074915f20d6ba1f25a7cc1ce9d24595720f4"
+          "content" : "c61f4bc21f2b9bf130ab2b48a6f8747ddc2d0985"
         },
         {
           "alg" : "SHA-256",
-          "content" : "1496eda4c353276416bd4f672fb3f98be95fb4c86707e8ffcebe04425d63aa63"
+          "content" : "8a5fb3771f8ead7123bde52b5cf8d704e2e528547f0a67a1cf12b459971226eb"
         },
         {
           "alg" : "SHA-512",
-          "content" : "a11be3ca10043c9470381bd5800c11d21fd6c90942f2ebf27c128088bd3e4d4546bec51c3c6e67c1a4805dccccf20b0d18daf3381266ce7ebc18889821caed9d"
+          "content" : "345209bcb6d57d0ac1c92278e354013ce7c943bbfa08d8989636648265489a96d05d432a563c70db8aad1df83b581e9126f11348a6273c1f5925b7898ce30e6c"
         },
         {
           "alg" : "SHA-384",
-          "content" : "36b58a7988f4aa64f66ebf88bbe209b34c882d9bdef26b9f9ba6db646c1597556921e10c7ad0591a2ddfc21a09ec63d2"
+          "content" : "4a9bb58c8cf47383c594914e9de970e54c49a735cdf10a038248b32fba76a509f5e06529a7f983f7ce3163d2106d2e5d"
         },
         {
           "alg" : "SHA3-384",
-          "content" : "4f4a3d1b667e0855ce6a627451903b3b5f24b6cecb232aa15069afa2becb28ba9ccba770f27b8638bc07b9a89fdd591e"
+          "content" : "63bf66d8a6b087505efe1cb4efbc78247e56c00db0c9f3ac656f89d13973cc7a5a06d142582e2e3130d72ae9fd608108"
         },
         {
           "alg" : "SHA3-256",
-          "content" : "0e5e80bb52176dd9f33052ae69c00e740b8bb3063dbfeeddb85503c667ea86c9"
+          "content" : "487667f2c2caf4dcc2050c15a8cb823053748fbd3bf7bccc3a043e2743de0752"
         },
         {
           "alg" : "SHA3-512",
-          "content" : "551d93f34ecb29f504b368e132a9dfb49ead4be5a94e2ba45c49dd25dca7060703a831a57c78b259875156df47e850cb064f27a067b95728a6387196e814ab7e"
+          "content" : "1e6a440c5f2d5b5c2b3b29a73575f9bc4d3770cf7d54cb501b0b0fddbab77ca5b75bc72f4cc18e608017c8581b727ede40d0bbc37a66ce8c86174ddc348d8889"
         }
       ],
       "licenses" : [
@@ -617,7 +617,7 @@
           }
         }
       ],
-      "purl" : "pkg:maven/tools.jackson.core/jackson-core@3.3.0?type=jar",
+      "purl" : "pkg:maven/tools.jackson.core/jackson-core@3.3.1?type=jar",
       "externalReferences" : [
         {
           "type" : "website",
@@ -2803,45 +2803,45 @@
     },
     {
       "type" : "library",
-      "bom-ref" : "pkg:maven/com.fasterxml.jackson.core/jackson-core@2.22.4?type=jar",
+      "bom-ref" : "pkg:maven/com.fasterxml.jackson.core/jackson-core@2.23.1?type=jar",
       "publisher" : "FasterXML",
       "group" : "com.fasterxml.jackson.core",
       "name" : "jackson-core",
-      "version" : "2.22.4",
+      "version" : "2.23.1",
       "description" : "Core Jackson processing abstractions (aka Streaming API), implementation for JSON",
       "scope" : "required",
       "hashes" : [
         {
           "alg" : "MD5",
-          "content" : "fa9ba32880026c653cc151bed0c28498"
+          "content" : "116e2833a25412f06df3583b196f3bb8"
         },
         {
           "alg" : "SHA-1",
-          "content" : "d753ae59bae7dcb183f856da541c5b27272088ce"
+          "content" : "9470184a9accb0f69632df10f3fc39dd49b53b8a"
         },
         {
           "alg" : "SHA-256",
-          "content" : "2d30c375cddea9657a1e1ef97547a2694b663b355facb4de53a097782b312d1a"
+          "content" : "1c12e69c46a89eef0d503b7e34bf9c9571e7e1d1b01e700b64bfea6f09c9b0c2"
         },
         {
           "alg" : "SHA-512",
-          "content" : "3b0d500043699ce40fc6befc04c9dbf3e8067de453098fba53d1891793bd3da80955e44536d113fac6fc8fb58264e47b265ab3466b3c6fd4bca111487ac24700"
+          "content" : "3a5e8d260e427cd10f3742a7c895aa7597d0dcffbed796b81a1e8f0638e537cfc93cf9d904793bee094c85180b6724b58f02566af664719ea5965f6cff9cc0b1"
         },
         {
           "alg" : "SHA-384",
-          "content" : "8b3beecfc5464c704601fe9cfe90ccabb7090381676da9d7514b27c979c4580baa1a343c9724146fc86c0568cad6d53c"
+          "content" : "d6941154a118d3218fbe7231ca37c34e5b107ce15b508e11d9a4c9cb0ee04221bbaf270be92bd589b18739c9a7a069c4"
         },
         {
           "alg" : "SHA3-384",
-          "content" : "30e3394466b713fa98b37e6d98948d38b26e2be090f35902f3416fa93c69c78d7d5e69d035a8403d720bb7106f29e716"
+          "content" : "89ba0d4d5716969a5e91d702278fd20125c3c6a2b4eef915f7601e7c83688b879d1a5f11a600fb545901caabacb980f0"
         },
         {
           "alg" : "SHA3-256",
-          "content" : "edc5681da0d239439298ed33621f4aa1991aeca9a29be0c1d6ba76036dd8dfdc"
+          "content" : "65ffd96546ce33df9fdd822d44011e6c4fa9ff0820ea35aa831a37b3c8e48730"
         },
         {
           "alg" : "SHA3-512",
-          "content" : "9e9e02839c0cbe5c5aafb5af23d25db2bc71754a10c18998aee1fe7d216fdf7dd6602859480d5e76991f9393587ac215633f9a1740329715db40904532aaf483"
+          "content" : "387581571af796a714986d5cb577de1f6391e430df6bd571931d2bee1b2a6abbbca6b62f95923aa6f40aba1ce62dc9445628314f6e29db504a56d58c9a337d48"
         }
       ],
       "licenses" : [
@@ -2856,7 +2856,7 @@
           }
         }
       ],
-      "purl" : "pkg:maven/com.fasterxml.jackson.core/jackson-core@2.22.4?type=jar",
+      "purl" : "pkg:maven/com.fasterxml.jackson.core/jackson-core@2.23.1?type=jar",
       "externalReferences" : [
         {
           "type" : "website",
@@ -2878,45 +2878,45 @@
     },
     {
       "type" : "library",
-      "bom-ref" : "pkg:maven/com.fasterxml.jackson.core/jackson-annotations@2.22?type=jar",
+      "bom-ref" : "pkg:maven/com.fasterxml.jackson.core/jackson-annotations@2.23?type=jar",
       "publisher" : "FasterXML",
       "group" : "com.fasterxml.jackson.core",
       "name" : "jackson-annotations",
-      "version" : "2.22",
+      "version" : "2.23",
       "description" : "Core annotations used for value types, used by Jackson data binding package.",
       "scope" : "required",
       "hashes" : [
         {
           "alg" : "MD5",
-          "content" : "04c11c456fd1e21b9a21c25c665109cc"
+          "content" : "78850750b7547966b8257217f9bd163d"
         },
         {
           "alg" : "SHA-1",
-          "content" : "15c67f9498d6934cff9510fc70c5a12e52290457"
+          "content" : "cce49304a57c900364a727847c98993ca332b7d5"
         },
         {
           "alg" : "SHA-256",
-          "content" : "21ddb598807d3a51a876704eb979d9296e1c6a6f47ab1826ff88c6d6a127a2d0"
+          "content" : "e5b60c3088e0887b290ff9226394354589a1dad583743944b7f5538661056b4c"
         },
         {
           "alg" : "SHA-512",
-          "content" : "63b597ec02b4e31c57266d9b96f05f301f217bc12ffb7ba046a5658d2829728930a559947b98eb6c3cc448413a96b4939427aa669ae1e2dc3597ab5d5d287f9f"
+          "content" : "7c804e37df49c6485e84b5887d1a3173a11db53267aa29668b07537a901cc86882047552350e2e3457baf096783501bbd15ea4ffdab13cf57396d6f6d14d0d98"
         },
         {
           "alg" : "SHA-384",
-          "content" : "35b6fe651afeed54d1e6f7a39ac6cf6fdbafacdf2e3bdff7b29b965ccb79a0c53342a56bf0ecea4d6c4c4651b1d6aa19"
+          "content" : "5df8857d35b2453f46662ed43b18967fb19f6d98ba6c8877b1ccc031fd5fac223f086bdf4e855ab1d42bd1176a1ae8e0"
         },
         {
           "alg" : "SHA3-384",
-          "content" : "72267dc54c4175c42ca0dd430a87b12cc68619a8777be2048e1d2f0747db884a568b5c346c77c9c8c0714ab96018f5f7"
+          "content" : "a0ee4a4b27433b7d55064f8f249ddbd5fd9cfddfdec37b3b54476925472107dd20bd0bf3d2beaf23c4226be63f40ae46"
         },
         {
           "alg" : "SHA3-256",
-          "content" : "6bfc7b4ba70779fe5f0b1e2af585abab982f7929a68beb2c0e62ea2e2a321de0"
+          "content" : "89e30ffbe2ffac2f3bb874eee515acfdfe132f553a728b57952bd6e4fb943d1c"
         },
         {
           "alg" : "SHA3-512",
-          "content" : "3f1bdfa32f7df76ac14cd2a3e689b65066fa0a6a760a9b8b1121773bb1b043a44587d4148c67f361dc6c630e6b31f29b2691a57d47caabea5ca23ae44af34a5e"
+          "content" : "b37733585b940b93806105598f7e4c613c9a0c534c5c38c47f4e45624a30f7803c9c5116405ff8a845bcacda1b5a2f44a4fde8441c03c001bc36b842f9e0601c"
         }
       ],
       "licenses" : [
@@ -2931,7 +2931,7 @@
           }
         }
       ],
-      "purl" : "pkg:maven/com.fasterxml.jackson.core/jackson-annotations@2.22?type=jar",
+      "purl" : "pkg:maven/com.fasterxml.jackson.core/jackson-annotations@2.23?type=jar",
       "externalReferences" : [
         {
           "type" : "website",
@@ -2953,45 +2953,45 @@
     },
     {
       "type" : "library",
-      "bom-ref" : "pkg:maven/com.fasterxml.jackson.core/jackson-databind@2.22.4?type=jar",
+      "bom-ref" : "pkg:maven/com.fasterxml.jackson.core/jackson-databind@2.23.1?type=jar",
       "publisher" : "FasterXML",
       "group" : "com.fasterxml.jackson.core",
       "name" : "jackson-databind",
-      "version" : "2.22.4",
+      "version" : "2.23.1",
       "description" : "General data-binding functionality for Jackson: works on core streaming API",
       "scope" : "required",
       "hashes" : [
         {
           "alg" : "MD5",
-          "content" : "e782b43929d9cb465924a105bdbf2db8"
+          "content" : "9bca38d0633c04781d5f184587f3d6fa"
         },
         {
           "alg" : "SHA-1",
-          "content" : "1ff5a55d62432f57e8044394976e598af0c5b3b8"
+          "content" : "8296bc46fd86d986e0242fe396f07a9663fb8073"
         },
         {
           "alg" : "SHA-256",
-          "content" : "d4cbf8947087f305869826801913abdc50735a1fab2074a1993e7bc67ca974a3"
+          "content" : "cf26cec378c03dd1608031508327240b1c639d12d0a9d1570120ce4c5e3cfb14"
         },
         {
           "alg" : "SHA-512",
-          "content" : "688ee3a248895070623288bbbd1050e1c14f54d24ddac9be1e624e264eed8d88a6ca07ae90af6056bed1e5f1d0c9ac9db503cbcaaa45db7ba8ca213d3387dde6"
+          "content" : "47a83d07193ecb8e4b8be4769bae1e984983a8673f51843fadeb33db2eddc8c381abbc08dda3ed4cd0cd0b34c25f680950e08415c97f9e92950b1723378cf8ae"
         },
         {
           "alg" : "SHA-384",
-          "content" : "82b6ee17013047935bf6da141a1084a625200883c04984c6d07b65ea41925b7eeee1674aeffcef37d1e724e6727951a6"
+          "content" : "72fadae18f3d91102ea9033dcb45d53ae1ffa964c323c68f7cc2bfd87c8aacf104df1cd7485e135b8910d9a165c65db5"
         },
         {
           "alg" : "SHA3-384",
-          "content" : "39acae150a64e2fead35eecc17bd17f3fae8c003ff493899da4e540cd6af292e883b5d71102066efff91b83c256fcc27"
+          "content" : "d6f61eb3b70498d0ecc243d807a5859dd7fd6893501ce19b6caab3d5e748d1d581a898dc6d351a785a87a3cf1b444fcf"
         },
         {
           "alg" : "SHA3-256",
-          "content" : "a7729d3990f1a7ca650383073604455f172d267b0152465880ad5bc0efa6741f"
+          "content" : "c2aa5d4fc4da52e32268d20a4740c57defe102299126f81344c2fdb691b3341b"
         },
         {
           "alg" : "SHA3-512",
-          "content" : "8f01016a09ec87f9d182f006026d3c14d7098b3548aa34501db40a3b823c933ac278b7148c96606c8c441a746ea63f0f8ceb6fa7067546649816c678ab4a5962"
+          "content" : "8ba9fa0f37f56f7dd5ecc0db93c18621761a48cc7793e45e738772fa8b2c28d8e881593956ebf144806add4d42a1cbb808a65d451431d3eacfb32e8a30c3cd5b"
         }
       ],
       "licenses" : [
@@ -3006,7 +3006,7 @@
           }
         }
       ],
-      "purl" : "pkg:maven/com.fasterxml.jackson.core/jackson-databind@2.22.4?type=jar",
+      "purl" : "pkg:maven/com.fasterxml.jackson.core/jackson-databind@2.23.1?type=jar",
       "externalReferences" : [
         {
           "type" : "website",
@@ -3028,45 +3028,45 @@
     },
     {
       "type" : "library",
-      "bom-ref" : "pkg:maven/com.fasterxml.jackson.dataformat/jackson-dataformat-yaml@2.22.4?type=jar",
+      "bom-ref" : "pkg:maven/com.fasterxml.jackson.dataformat/jackson-dataformat-yaml@2.23.1?type=jar",
       "publisher" : "FasterXML",
       "group" : "com.fasterxml.jackson.dataformat",
       "name" : "jackson-dataformat-yaml",
-      "version" : "2.22.4",
+      "version" : "2.23.1",
       "description" : "Support for reading and writing YAML-encoded data via Jackson abstractions.",
       "scope" : "required",
       "hashes" : [
         {
           "alg" : "MD5",
-          "content" : "ec05ad0e0416f0b380d75d84176f6f91"
+          "content" : "9673f152dabae2a27bea8726c43413ee"
         },
         {
           "alg" : "SHA-1",
-          "content" : "ca03cc73f60b521973613e03acab671230e5802a"
+          "content" : "63335cbf4eabceab10c879d5b3742749269d1a18"
         },
         {
           "alg" : "SHA-256",
-          "content" : "2f55e2b864f6354b24d4bcccd488f7c4a3fce4977f8c8dbad07242a68e11dde9"
+          "content" : "4859c885aa21d9b2ef973861070d29415de0e3c173a87ddc5405a2f3a63cd117"
         },
         {
           "alg" : "SHA-512",
-          "content" : "310245b9f1a29ebcb18c46fee339c9c296a0b1d2c1bde6a862091ac195b3605a60cc6915af975475036fb4c52cbc9e1f47e2270b9c176f50c39d3bf267556148"
+          "content" : "6226f4ce1ee89b286de57d4be769093251d59733b77ab24d8b2789bb71b5b728b49fe3d93769798a76864530e3be942c595316a6d5766ad48999bfc94df60726"
         },
         {
           "alg" : "SHA-384",
-          "content" : "a0727abff1c4ed9be07a360e7ec8cde1d79aaa76edec38fffd28be95d12d56f7220cde168ceff3f9e2951a7ec93b795c"
+          "content" : "8adb75b52bb47274e15b99f70ef5a332b8e3e11fd99273a94a811cc1eca2c94d9ee30eb59589877b6b56debea596af03"
         },
         {
           "alg" : "SHA3-384",
-          "content" : "1035c0e7491756a79b4e4437b0d3c68346f6c6de2733bcec5212fa666d66349ee8ec732aff05b854499d4fa2b45601bf"
+          "content" : "5c238dfaebbe6610cdf9bf8c1eb7b3310e33926c6a3f1921242036ab997469e7aa139707564193ed51b0e0f47afc1324"
         },
         {
           "alg" : "SHA3-256",
-          "content" : "67bcd45a6bbcdbe449935510a78ca9c82fc6b81c1c646d03c60c3c6ceccb293e"
+          "content" : "22f87b7519a5d125b52ed578c1960042d8ba606d2eaefe5bfa5291746ea4cc94"
         },
         {
           "alg" : "SHA3-512",
-          "content" : "2db23ea476f39c503887eb8277fb83f825b67629ab855fe1e3b7f63d846964401c14170e8ac1834b8837b9f128ef015ec6bf30ae4e2a601ffac2b03e082ef8ba"
+          "content" : "963ee42f08ab97740ca7b85e757b3b9b926ce17658232d996b6aea6d0d41a22f1a6e204afd2a41d795689407db4a94480c33768f7a09f129ffa49d9612410ccb"
         }
       ],
       "licenses" : [
@@ -3081,7 +3081,7 @@
           }
         }
       ],
-      "purl" : "pkg:maven/com.fasterxml.jackson.dataformat/jackson-dataformat-yaml@2.22.4?type=jar",
+      "purl" : "pkg:maven/com.fasterxml.jackson.dataformat/jackson-dataformat-yaml@2.23.1?type=jar",
       "externalReferences" : [
         {
           "type" : "website",
@@ -3173,45 +3173,45 @@
     },
     {
       "type" : "library",
-      "bom-ref" : "pkg:maven/com.fasterxml.jackson.datatype/jackson-datatype-jdk8@2.22.4?type=jar",
+      "bom-ref" : "pkg:maven/com.fasterxml.jackson.datatype/jackson-datatype-jdk8@2.23.1?type=jar",
       "publisher" : "FasterXML",
       "group" : "com.fasterxml.jackson.datatype",
       "name" : "jackson-datatype-jdk8",
-      "version" : "2.22.4",
+      "version" : "2.23.1",
       "description" : "Add-on module for Jackson (https://github.com/FasterXML/jackson) to support JDK 8 data types.",
       "scope" : "required",
       "hashes" : [
         {
           "alg" : "MD5",
-          "content" : "1c1aa3b776de0c6bf94924f4872f3f4e"
+          "content" : "be51ebdac8bcac88aaa381530f68e813"
         },
         {
           "alg" : "SHA-1",
-          "content" : "b275669577c62255f5ae12cedb834ebbf6d40be1"
+          "content" : "22973507d73763ccd64ba59ab3626c236e6d8cc9"
         },
         {
           "alg" : "SHA-256",
-          "content" : "2dea0c4f0a5dafaf1bd8b5e694090fe0043c29ba04367dbd38ec0869aca2bce9"
+          "content" : "58f757702c3a9bb97a6ea5d2f5699be30f7a10150e685504c2948f30a5d5bf26"
         },
         {
           "alg" : "SHA-512",
-          "content" : "f44b011dd09ac72968381b2cfc6b6fad7bff206e98ed60451b83fb11c215d871a334ba745470281847a161a87d11d325ede3fc4661c686c4f575b9c4ab82fd0d"
+          "content" : "0ae60d46299db98e55266107634a661381598668f82a93d8dfc6e1a7fb43b65d13cfe91c5945bcdfdff5f34c619070effbad4f025835791b9f62e71a4f9706de"
         },
         {
           "alg" : "SHA-384",
-          "content" : "3f68f8ffbde9ee4e0ee1e4a8d64b2ff8f0d4a5722ca2d2042959ac42b442369d94732675878644ea9aba5072bb94350d"
+          "content" : "62306402cfa57646626cadd045ffd8bf6eb6698ba454ea072c61a5ff7f2db38d17316155349973b7eed1693da5ad9a59"
         },
         {
           "alg" : "SHA3-384",
-          "content" : "0eb6030c393b581fb02692ba332011f283f9fb387cf2aea34e0f9221004db9ac02a8678c45b0434a2b7dc21da09bc21d"
+          "content" : "3060d4aa1310deeb04ce25fca2ef79d6cadd962ac97f9aaf97a7202a575af5d34ee52190972a18e3c805d217acc67897"
         },
         {
           "alg" : "SHA3-256",
-          "content" : "88bf2ff6c985507a72d08774c1a6c31477218a706ab6ae2a366ea150c4d6e53f"
+          "content" : "4076787bd3a1395f97f5e62bceb7eb3fb5c2e0bf474292e5bf9b5d5d1d1fffe5"
         },
         {
           "alg" : "SHA3-512",
-          "content" : "0f6affba3bbd9814c310104f643c1fa5ba107768325f6578644908d8d775b6919752df6390be8487383993b217b30c141f9092df7e7160249a87ee6e3a8c653c"
+          "content" : "d4fb4ba1932ce1da5fd8161e7f8987acddff063a92aeb01ffe0712cafaad66ee1fc583f9e5c6c9b127c9c8b9a108b21e3830abce983e2a2a736a880b2cd1ecc4"
         }
       ],
       "licenses" : [
@@ -3226,7 +3226,7 @@
           }
         }
       ],
-      "purl" : "pkg:maven/com.fasterxml.jackson.datatype/jackson-datatype-jdk8@2.22.4?type=jar",
+      "purl" : "pkg:maven/com.fasterxml.jackson.datatype/jackson-datatype-jdk8@2.23.1?type=jar",
       "externalReferences" : [
         {
           "type" : "website",
@@ -4273,44 +4273,44 @@
     },
     {
       "type" : "library",
-      "bom-ref" : "pkg:maven/org.bouncycastle/bcprov-jdk18on@1.86?type=jar",
+      "bom-ref" : "pkg:maven/org.bouncycastle/bcprov-jdk18on@1.87?type=jar",
       "group" : "org.bouncycastle",
       "name" : "bcprov-jdk18on",
-      "version" : "1.86",
-      "description" : "The Bouncy Castle Crypto package is a Java implementation of cryptographic algorithms. This jar contains the JCA/JCE provider and low-level API for the BC Java version 1.86 for Java 1.8 and later.",
+      "version" : "1.87",
+      "description" : "The Bouncy Castle Crypto package is a Java implementation of cryptographic algorithms. This jar contains the JCA/JCE provider and low-level API for the BC Java version 1.87 for Java 1.8 and later.",
       "scope" : "required",
       "hashes" : [
         {
           "alg" : "MD5",
-          "content" : "be1401108af4f440b82b47194c72506b"
+          "content" : "a92e20542c707afd3274a229bbee3e23"
         },
         {
           "alg" : "SHA-1",
-          "content" : "830c8467bed8e4c1148262386b09fc42aedcf262"
+          "content" : "3cf2bbc1280a743fd3d4d7d556883c13e5d28be5"
         },
         {
           "alg" : "SHA-256",
-          "content" : "2af190b300cbb0b35e248ccf5f4a06b6072030aeb3da7a98ec73abe5b4cb371f"
+          "content" : "12d2d3dd82a9ec15e92ec7c7943ee64f6097c6dc12c07e984f1693b77565b9aa"
         },
         {
           "alg" : "SHA-512",
-          "content" : "4502851281929ef645316ae96ad7d6db6a54d11ce024a66bec654c2eef62b80f174b67a2a15de86b2698f33b696459e21ecfec4a846350f4297394e9a331c43b"
+          "content" : "fec4187f2d152ec10dcbb6928407bfa6dacea393d716bd024cbed907251d181e4eeda389501792435d6b5dac13a468b2f230c2fac80dd6382b9c0a6e4d85ff71"
         },
         {
           "alg" : "SHA-384",
-          "content" : "57247c80abb35a29f4f4e0b6d21fd842635a37be2275bb2759e5a10095a9864ee30310fe4b630e22ff786f325fb9d8d6"
+          "content" : "15c760de2553442f7ffadb8ce11d588322591d944ce4aa564b5585032c951b0e3184873842df9be6740930bae86e31a5"
         },
         {
           "alg" : "SHA3-384",
-          "content" : "202f0933e870819363c1f189f5afe122ea5308994d2b8b5ce737fd5fd80880339eec4bb99579145b505728fda75a353e"
+          "content" : "c6f023a95268fa9092d201b8225e7c2c8934f18d44d5eb13daa9d780215bcf4eaf46e5fafabc5b0e7554e34689641421"
         },
         {
           "alg" : "SHA3-256",
-          "content" : "0719f22928c6193425cb53e335dae9bf103c49425276aad6833f8e7131b615e1"
+          "content" : "8c05defb10b3b6f03127fef3b45f1553b75d57a26e43910cc9dd10a3d20f9d08"
         },
         {
           "alg" : "SHA3-512",
-          "content" : "a77e4e6333032744f390c63a0a48c366bc1e0bcd4b5755f4ba18549be761af8ebe37e6fd2c7bec0f0c85fd235150fb7d4c57f3518b500dbd079749646ed3654f"
+          "content" : "775a7cad19e9792b4b9553e665f8f1d7540acec39984162406219d6b2dccf9272ef871f6c068cf46dfcc462383c3810b10e49bda087b7344e17eab4bbecdedc8"
         }
       ],
       "licenses" : [
@@ -4321,7 +4321,7 @@
           }
         }
       ],
-      "purl" : "pkg:maven/org.bouncycastle/bcprov-jdk18on@1.86?type=jar",
+      "purl" : "pkg:maven/org.bouncycastle/bcprov-jdk18on@1.87?type=jar",
       "externalReferences" : [
         {
           "type" : "website",
@@ -4339,44 +4339,44 @@
     },
     {
       "type" : "library",
-      "bom-ref" : "pkg:maven/org.bouncycastle/bcpkix-jdk18on@1.86?type=jar",
+      "bom-ref" : "pkg:maven/org.bouncycastle/bcpkix-jdk18on@1.87?type=jar",
       "group" : "org.bouncycastle",
       "name" : "bcpkix-jdk18on",
-      "version" : "1.86",
+      "version" : "1.87",
       "description" : "The Bouncy Castle Java APIs for CMS, PKCS, EAC, TSP, CMP, CRMF, OCSP, and certificate generation. This jar contains APIs for Java 1.8 and later. The APIs are designed primarily to be used in conjunction with the BC Java provider but may also be used with other providers providing cryptographic services.",
       "scope" : "required",
       "hashes" : [
         {
           "alg" : "MD5",
-          "content" : "f99f3ee0907b890a9c87411fd5a696db"
+          "content" : "2fd22a2a694b2f0b1b2f285d1625bb6f"
         },
         {
           "alg" : "SHA-1",
-          "content" : "fb5ea65959db10fe5d61148bb2b77f6e231455b1"
+          "content" : "ce798f0dafb058963024bbe1096f77192cf3edd7"
         },
         {
           "alg" : "SHA-256",
-          "content" : "8d8b41a4b149bdae8d331f059a578870954d1e3ff29f8269a9eb3ee19a7e4ef7"
+          "content" : "a44be2660d72ed88673372b8cc2d53a25a5aaf27122fb803ed93f07147536aa1"
         },
         {
           "alg" : "SHA-512",
-          "content" : "2923c0da3848b47d1953bdba3ae50441f3a3416f3646a26244c080414f31fbde875e4e50619a0ef34670c877367a45438a346260fc8b047e753b553debd40b37"
+          "content" : "2536343dc1593cc0f6f80a71ea2ef2ea56460bbca4a6a301f306e5e144d5baaa633ae448a5e431fbb0483a6c902c5a56ca7e10fe98a0bd69dbaf5e504a481436"
         },
         {
           "alg" : "SHA-384",
-          "content" : "a176fbe121a322d83017263c5e9e0d53383ad58a0c46dbd9e52c4862f2114f1f85db2b8b5f093ef6b0c00d8dea4578da"
+          "content" : "a64726259b2c3622c9d8fda1eee14339be5ab54c336f6385ed80dd1df38bc6251573f0ce3e209c9433a233001f368120"
         },
         {
           "alg" : "SHA3-384",
-          "content" : "7525c6ff2f539fecc61f380113bb1480d2bdf6de70786001f0641057b3328312f75246bc8faccd96fe5c048fb6943de2"
+          "content" : "05c094a0b1781d314da49061d3c0bc232cf2b48378bc3108fb4ed644c05581e5b930cf2773dd15bf7685a17feb3373d8"
         },
         {
           "alg" : "SHA3-256",
-          "content" : "2784ec8965c90cb2c8da5669017f006be339972bda47c20921740159ce1eed16"
+          "content" : "586c9a5b17b2441fe3d46797b7cd8e02d6c1ea59288b218b23937e060ec75711"
         },
         {
           "alg" : "SHA3-512",
-          "content" : "7ac8aa04c956d7066b8161f177378c71cf3be58d35624d6567ffc7efb80a61365f0c02f1480861b7e25b818d823d184c9dfa23c0f3b94a5b81e0b087f69de7bd"
+          "content" : "c47eeedf3c94d3de956ac703b0df07c27a9a9d1d63c7a479546dc7e5ef4405c7cac819742d29e8fea037c5178ad0dc3fa9989d7f6107235d1804eff8362a36c5"
         }
       ],
       "licenses" : [
@@ -4387,7 +4387,7 @@
           }
         }
       ],
-      "purl" : "pkg:maven/org.bouncycastle/bcpkix-jdk18on@1.86?type=jar",
+      "purl" : "pkg:maven/org.bouncycastle/bcpkix-jdk18on@1.87?type=jar",
       "externalReferences" : [
         {
           "type" : "website",
@@ -4405,44 +4405,44 @@
     },
     {
       "type" : "library",
-      "bom-ref" : "pkg:maven/org.bouncycastle/bcutil-jdk18on@1.86?type=jar",
+      "bom-ref" : "pkg:maven/org.bouncycastle/bcutil-jdk18on@1.87?type=jar",
       "group" : "org.bouncycastle",
       "name" : "bcutil-jdk18on",
-      "version" : "1.86",
+      "version" : "1.87",
       "description" : "The Bouncy Castle Java APIs for ASN.1 extension and utility APIs used to support bcpkix and bctls. This jar contains APIs for Java 1.8 and later.",
       "scope" : "required",
       "hashes" : [
         {
           "alg" : "MD5",
-          "content" : "c409099f16278109e7545aad128cc029"
+          "content" : "73d8aa1ab4f4d35867cac98195006d8a"
         },
         {
           "alg" : "SHA-1",
-          "content" : "2c8e77f5601c2b84c8773af4caf403a34daca357"
+          "content" : "90400832bd1c3395f354775c0a3f18bd552fccff"
         },
         {
           "alg" : "SHA-256",
-          "content" : "1c268e15f785aafb1e4670d8d6e5f856f69475e96c162dadcd1ff9b350e9139f"
+          "content" : "af46dd381553fdc466cd0c18f8bf2144c7dbcb7337eee3e16cab15e96613ddf0"
         },
         {
           "alg" : "SHA-512",
-          "content" : "aeb9138f96d5c48491974974534bb3b07931a18d36ccbed828940ae0361f5ef8f5b0ad6c776a1aebb4d2c0416edf8b7d143d821bfe7136d7948c4e5807b1c426"
+          "content" : "bc24b3c837e2a8acd80a587be5e61c886ac36ad2a7a27d63496a7e28c8cc92d429605daf3999a6da208f27f1fa101d880f368c2bcddc298a2781191f49897669"
         },
         {
           "alg" : "SHA-384",
-          "content" : "2f4ceb52be9fd05b578257258042aa6ba00e61f4e1e665e1823db85b19adb34d7e20fbee9941aec7ab861cb512c8295b"
+          "content" : "fde5913e37b6d7aa0e513648d97f1aa3c97839c0502aa6f21fa310e00004cb9b9e3faae0873f74c18854c3aa6324cee6"
         },
         {
           "alg" : "SHA3-384",
-          "content" : "8feb7bc4f93aa8c2f1f4fd0c869720c97f146d272830cbe20472ca4f6daaccc03b5ae5ab20ee7ee24b8a0dfa8e48bb4c"
+          "content" : "320660aa1fbfd91768832da85dd331aaa2d82d309ad71f02f6fe3815b6ffb02e9fb05ad227475aa2f073ecbf678466ff"
         },
         {
           "alg" : "SHA3-256",
-          "content" : "5409b4b49308f8cc6b45e368d2dde5486c92d76706a0428d2987e30e7e86e20e"
+          "content" : "90b9eb308847f88810fe1a6a05b1fb7948cc78ad4f6bf21b1eb55629a05eb285"
         },
         {
           "alg" : "SHA3-512",
-          "content" : "d4443dba282b4d01c04e10df23c9d7be8b896d20cf70adbbffdf065307b40a30ab4e21617f890f7d4a64e261617fa0a2091fa3a1461e73921411c42133df6134"
+          "content" : "14660d9351e62a7bceac9e7ca3037cb4e724f59b8ce3b161195201488a13a6e3ae83cbc721d60f5e9c184708d43cc294894d440652e50b9715c6b0c16e20aa31"
         }
       ],
       "licenses" : [
@@ -4453,7 +4453,7 @@
           }
         }
       ],
-      "purl" : "pkg:maven/org.bouncycastle/bcutil-jdk18on@1.86?type=jar",
+      "purl" : "pkg:maven/org.bouncycastle/bcutil-jdk18on@1.87?type=jar",
       "externalReferences" : [
         {
           "type" : "website",
@@ -10349,44 +10349,44 @@
     },
     {
       "type" : "library",
-      "bom-ref" : "pkg:maven/com.newrelic.opentracing/newrelic-java-lambda@2.2.5?type=jar",
+      "bom-ref" : "pkg:maven/com.newrelic.opentracing/newrelic-java-lambda@2.3.0?type=jar",
       "group" : "com.newrelic.opentracing",
       "name" : "newrelic-java-lambda",
-      "version" : "2.2.5",
+      "version" : "2.3.0",
       "description" : "New Relic OpenTracing Tracer implementation for instrumenting AWS Lambda functions.",
       "scope" : "required",
       "hashes" : [
         {
           "alg" : "MD5",
-          "content" : "e9c180f66400e0fdb2636e8e08851e0e"
+          "content" : "00efba4e2ecaa6ef5a7f70dd95a5396c"
         },
         {
           "alg" : "SHA-1",
-          "content" : "1f25bc48ae369212e103c9982648831a6b735837"
+          "content" : "f92c6248538b6f9675b5284fde35e40653610583"
         },
         {
           "alg" : "SHA-256",
-          "content" : "cb65a9ca4160e66d1f621b74a53791b0ff52dc871f89e935384c5c8df6bb35f4"
+          "content" : "309233318f8cb8298cd1216bc333e29f47ebae3f0b1a6532e43f2b62b2c56463"
         },
         {
           "alg" : "SHA-512",
-          "content" : "6cad212cc1ab20a9871a2ab9fef894fe44fcd02789418a7fff9a86af68a12bfa98ada008d08ac96f01dafb240df53da0e13b194f9534267e19d56a02f79058d8"
+          "content" : "901301a1c0003debdd9a650ddd1f80807837c75fe1c2bff433a644ebc850588e42a05cf6ace237869064bf0c7ebddbf82b8b5a22a8bc818d407d696a5d71585c"
         },
         {
           "alg" : "SHA-384",
-          "content" : "8aff15615af3ae8b48098aab6c01b5e9aca63f3ee553deb85c97e800a8b0801bfa1373b9c0378320fab60b0a67ac4e6b"
+          "content" : "ce26ad49199813b214de0824aff844e279041fabb49b262879228b9b7d5515f9597c06d41d8a4c0abc0809f4ec1734b7"
         },
         {
           "alg" : "SHA3-384",
-          "content" : "f73b56c9bbce5bd838d11868c0fbcadefd575a02c881d0efda4385cd06d0dcb7bdf2c0894c4d9470eb8392cb19d1873c"
+          "content" : "33ff0853a4b18edb8f8223caa1dbfed05156dc040630adcb7173e7f021f008129c7523cd56883aad1cadb30585480fe3"
         },
         {
           "alg" : "SHA3-256",
-          "content" : "7d68b6881f82ae74aea6d0a69b683dbe0548c5a38ac364d67c32bb28922b97c7"
+          "content" : "f744e4c1cd51dcdf019e6b2b9bcaced99460a110fd21d3fe3b85d3dc417a039d"
         },
         {
           "alg" : "SHA3-512",
-          "content" : "9475dce2c091419bcb0a1bd34303e2e6e6e96bdb1be09bceaab54be6d3f34b0116c219295fa55f4772d6ca041354f2ea1c849bd719a713c92525626a8f9907bd"
+          "content" : "4f8a843dd3ac3507a3ac9bc166b9f531416ff11f3dbd95535eb7620c8773faedb6179d90cebb57fec2fbca3c392b7699f3b34d3a6acb7ec9ae06fbb96af3db6f"
         }
       ],
       "licenses" : [
@@ -10401,7 +10401,7 @@
           }
         }
       ],
-      "purl" : "pkg:maven/com.newrelic.opentracing/newrelic-java-lambda@2.2.5?type=jar",
+      "purl" : "pkg:maven/com.newrelic.opentracing/newrelic-java-lambda@2.3.0?type=jar",
       "externalReferences" : [
         {
           "type" : "website",
@@ -10553,9 +10553,9 @@
   ],
   "dependencies" : [
     {
-      "ref" : "pkg:maven/co.worklytics.psoxy/psoxy-aws@0.7.4?type=jar",
+      "ref" : "pkg:maven/co.worklytics.psoxy/psoxy-aws@0.7.5?type=jar",
       "dependsOn" : [
-        "pkg:maven/co.worklytics.psoxy/psoxy-core@0.7.4?type=jar",
+        "pkg:maven/co.worklytics.psoxy/psoxy-core@0.7.5?type=jar",
         "pkg:maven/org.projectlombok/lombok@1.18.48?type=jar",
         "pkg:maven/com.google.dagger/dagger-compiler@2.60.1?type=jar",
         "pkg:maven/com.google.dagger/dagger@2.60.1?type=jar",
@@ -10571,14 +10571,14 @@
         "pkg:maven/software.amazon.awssdk/kms@2.57.10?type=jar",
         "pkg:maven/dev.langchain4j/langchain4j-bedrock@1.22.0?type=jar",
         "pkg:maven/com.newrelic.opentracing/java-aws-lambda@3.5.0?type=jar",
-        "pkg:maven/com.newrelic.opentracing/newrelic-java-lambda@2.2.5?type=jar",
+        "pkg:maven/com.newrelic.opentracing/newrelic-java-lambda@2.3.0?type=jar",
         "pkg:maven/io.opentracing/opentracing-util@0.33.0?type=jar"
       ]
     },
     {
-      "ref" : "pkg:maven/co.worklytics.psoxy/psoxy-core@0.7.4?type=jar",
+      "ref" : "pkg:maven/co.worklytics.psoxy/psoxy-core@0.7.5?type=jar",
       "dependsOn" : [
-        "pkg:maven/com.avaulta.gateway/gateway-core@0.7.4?type=jar",
+        "pkg:maven/com.avaulta.gateway/gateway-core@0.7.5?type=jar",
         "pkg:maven/org.apache.commons/commons-lang3@3.21.0?type=jar",
         "pkg:maven/org.apache.commons/commons-csv@1.14.1?type=jar",
         "pkg:maven/commons-io/commons-io@2.22.0?type=jar",
@@ -10589,31 +10589,31 @@
         "pkg:maven/javax.inject/javax.inject@1?type=jar",
         "pkg:maven/com.google.dagger/dagger@2.60.1?type=jar",
         "pkg:maven/com.jayway.jsonpath/json-path@3.0.0?type=jar",
-        "pkg:maven/com.fasterxml.jackson.core/jackson-core@2.22.4?type=jar",
-        "pkg:maven/com.fasterxml.jackson.core/jackson-annotations@2.22?type=jar",
-        "pkg:maven/com.fasterxml.jackson.core/jackson-databind@2.22.4?type=jar",
-        "pkg:maven/com.fasterxml.jackson.dataformat/jackson-dataformat-yaml@2.22.4?type=jar",
-        "pkg:maven/com.fasterxml.jackson.datatype/jackson-datatype-jdk8@2.22.4?type=jar",
+        "pkg:maven/com.fasterxml.jackson.core/jackson-core@2.23.1?type=jar",
+        "pkg:maven/com.fasterxml.jackson.core/jackson-annotations@2.23?type=jar",
+        "pkg:maven/com.fasterxml.jackson.core/jackson-databind@2.23.1?type=jar",
+        "pkg:maven/com.fasterxml.jackson.dataformat/jackson-dataformat-yaml@2.23.1?type=jar",
+        "pkg:maven/com.fasterxml.jackson.datatype/jackson-datatype-jdk8@2.23.1?type=jar",
         "pkg:maven/com.google.http-client/google-http-client@2.2.0?type=jar",
         "pkg:maven/com.google.auth/google-auth-library-oauth2-http@1.58.0?type=jar",
         "pkg:maven/org.apache.httpcomponents.core5/httpcore5@5.4.4?type=jar",
-        "pkg:maven/org.bouncycastle/bcprov-jdk18on@1.86?type=jar",
-        "pkg:maven/org.bouncycastle/bcpkix-jdk18on@1.86?type=jar",
+        "pkg:maven/org.bouncycastle/bcprov-jdk18on@1.87?type=jar",
+        "pkg:maven/org.bouncycastle/bcpkix-jdk18on@1.87?type=jar",
         "pkg:maven/com.nimbusds/nimbus-jose-jwt@10.10?type=jar",
         "pkg:maven/dev.langchain4j/langchain4j@1.22.0?type=jar"
       ]
     },
     {
-      "ref" : "pkg:maven/com.avaulta.gateway/gateway-core@0.7.4?type=jar",
+      "ref" : "pkg:maven/com.avaulta.gateway/gateway-core@0.7.5?type=jar",
       "dependsOn" : [
         "pkg:maven/org.apache.commons/commons-lang3@3.21.0?type=jar",
         "pkg:maven/org.apache.commons/commons-csv@1.14.1?type=jar",
         "pkg:maven/commons-codec/commons-codec@1.23.0?type=jar",
-        "pkg:maven/com.fasterxml.jackson.core/jackson-core@2.22.4?type=jar",
-        "pkg:maven/com.fasterxml.jackson.core/jackson-annotations@2.22?type=jar",
-        "pkg:maven/com.fasterxml.jackson.core/jackson-databind@2.22.4?type=jar",
-        "pkg:maven/com.fasterxml.jackson.dataformat/jackson-dataformat-yaml@2.22.4?type=jar",
-        "pkg:maven/com.fasterxml.jackson.datatype/jackson-datatype-jsr310@2.22.4?type=jar",
+        "pkg:maven/com.fasterxml.jackson.core/jackson-core@2.23.1?type=jar",
+        "pkg:maven/com.fasterxml.jackson.core/jackson-annotations@2.23?type=jar",
+        "pkg:maven/com.fasterxml.jackson.core/jackson-databind@2.23.1?type=jar",
+        "pkg:maven/com.fasterxml.jackson.dataformat/jackson-dataformat-yaml@2.23.1?type=jar",
+        "pkg:maven/com.fasterxml.jackson.datatype/jackson-datatype-jsr310@2.23.1?type=jar",
         "pkg:maven/com.networknt/json-schema-validator@3.0.8?type=jar",
         "pkg:maven/com.google.guava/guava@33.8.0-jre?type=jar",
         "pkg:maven/org.apache.httpcomponents.client5/httpclient5@5.6.5?type=jar",
@@ -10640,26 +10640,26 @@
       "dependsOn" : [ ]
     },
     {
-      "ref" : "pkg:maven/com.fasterxml.jackson.core/jackson-core@2.22.4?type=jar",
+      "ref" : "pkg:maven/com.fasterxml.jackson.core/jackson-core@2.23.1?type=jar",
       "dependsOn" : [ ]
     },
     {
-      "ref" : "pkg:maven/com.fasterxml.jackson.core/jackson-annotations@2.22?type=jar",
+      "ref" : "pkg:maven/com.fasterxml.jackson.core/jackson-annotations@2.23?type=jar",
       "dependsOn" : [ ]
     },
     {
-      "ref" : "pkg:maven/com.fasterxml.jackson.core/jackson-databind@2.22.4?type=jar",
+      "ref" : "pkg:maven/com.fasterxml.jackson.core/jackson-databind@2.23.1?type=jar",
       "dependsOn" : [
-        "pkg:maven/com.fasterxml.jackson.core/jackson-annotations@2.22?type=jar",
-        "pkg:maven/com.fasterxml.jackson.core/jackson-core@2.22.4?type=jar"
+        "pkg:maven/com.fasterxml.jackson.core/jackson-annotations@2.23?type=jar",
+        "pkg:maven/com.fasterxml.jackson.core/jackson-core@2.23.1?type=jar"
       ]
     },
     {
-      "ref" : "pkg:maven/com.fasterxml.jackson.dataformat/jackson-dataformat-yaml@2.22.4?type=jar",
+      "ref" : "pkg:maven/com.fasterxml.jackson.dataformat/jackson-dataformat-yaml@2.23.1?type=jar",
       "dependsOn" : [
-        "pkg:maven/com.fasterxml.jackson.core/jackson-databind@2.22.4?type=jar",
+        "pkg:maven/com.fasterxml.jackson.core/jackson-databind@2.23.1?type=jar",
         "pkg:maven/org.yaml/snakeyaml@2.5?type=jar",
-        "pkg:maven/com.fasterxml.jackson.core/jackson-core@2.22.4?type=jar"
+        "pkg:maven/com.fasterxml.jackson.core/jackson-core@2.23.1?type=jar"
       ]
     },
     {
@@ -10667,18 +10667,18 @@
       "dependsOn" : [ ]
     },
     {
-      "ref" : "pkg:maven/com.fasterxml.jackson.datatype/jackson-datatype-jsr310@2.22.4?type=jar",
+      "ref" : "pkg:maven/com.fasterxml.jackson.datatype/jackson-datatype-jsr310@2.23.1?type=jar",
       "dependsOn" : [
-        "pkg:maven/com.fasterxml.jackson.core/jackson-annotations@2.22?type=jar",
-        "pkg:maven/com.fasterxml.jackson.core/jackson-core@2.22.4?type=jar",
-        "pkg:maven/com.fasterxml.jackson.core/jackson-databind@2.22.4?type=jar"
+        "pkg:maven/com.fasterxml.jackson.core/jackson-annotations@2.23?type=jar",
+        "pkg:maven/com.fasterxml.jackson.core/jackson-core@2.23.1?type=jar",
+        "pkg:maven/com.fasterxml.jackson.core/jackson-databind@2.23.1?type=jar"
       ]
     },
     {
       "ref" : "pkg:maven/com.networknt/json-schema-validator@3.0.8?type=jar",
       "dependsOn" : [
         "pkg:maven/com.ethlo.time/itu@1.14.0?type=jar",
-        "pkg:maven/tools.jackson.core/jackson-databind@3.3.0?type=jar",
+        "pkg:maven/tools.jackson.core/jackson-databind@3.3.1?type=jar",
         "pkg:maven/tools.jackson.dataformat/jackson-dataformat-yaml@3.2.1?type=jar",
         "pkg:maven/org.slf4j/slf4j-api@2.0.18?type=jar"
       ]
@@ -10688,21 +10688,21 @@
       "dependsOn" : [ ]
     },
     {
-      "ref" : "pkg:maven/tools.jackson.core/jackson-databind@3.3.0?type=jar",
+      "ref" : "pkg:maven/tools.jackson.core/jackson-databind@3.3.1?type=jar",
       "dependsOn" : [
-        "pkg:maven/com.fasterxml.jackson.core/jackson-annotations@2.22?type=jar",
-        "pkg:maven/tools.jackson.core/jackson-core@3.3.0?type=jar"
+        "pkg:maven/com.fasterxml.jackson.core/jackson-annotations@2.23?type=jar",
+        "pkg:maven/tools.jackson.core/jackson-core@3.3.1?type=jar"
       ]
     },
     {
-      "ref" : "pkg:maven/tools.jackson.core/jackson-core@3.3.0?type=jar",
+      "ref" : "pkg:maven/tools.jackson.core/jackson-core@3.3.1?type=jar",
       "dependsOn" : [ ]
     },
     {
       "ref" : "pkg:maven/tools.jackson.dataformat/jackson-dataformat-yaml@3.2.1?type=jar",
       "dependsOn" : [
-        "pkg:maven/tools.jackson.core/jackson-core@3.3.0?type=jar",
-        "pkg:maven/tools.jackson.core/jackson-databind@3.3.0?type=jar",
+        "pkg:maven/tools.jackson.core/jackson-core@3.3.1?type=jar",
+        "pkg:maven/tools.jackson.core/jackson-databind@3.3.1?type=jar",
         "pkg:maven/org.snakeyaml/snakeyaml-engine@3.0.1?type=jar"
       ]
     },
@@ -10885,10 +10885,10 @@
       "dependsOn" : [ ]
     },
     {
-      "ref" : "pkg:maven/com.fasterxml.jackson.datatype/jackson-datatype-jdk8@2.22.4?type=jar",
+      "ref" : "pkg:maven/com.fasterxml.jackson.datatype/jackson-datatype-jdk8@2.23.1?type=jar",
       "dependsOn" : [
-        "pkg:maven/com.fasterxml.jackson.core/jackson-core@2.22.4?type=jar",
-        "pkg:maven/com.fasterxml.jackson.core/jackson-databind@2.22.4?type=jar"
+        "pkg:maven/com.fasterxml.jackson.core/jackson-core@2.23.1?type=jar",
+        "pkg:maven/com.fasterxml.jackson.core/jackson-databind@2.23.1?type=jar"
       ]
     },
     {
@@ -10991,19 +10991,19 @@
       ]
     },
     {
-      "ref" : "pkg:maven/org.bouncycastle/bcprov-jdk18on@1.86?type=jar",
+      "ref" : "pkg:maven/org.bouncycastle/bcprov-jdk18on@1.87?type=jar",
       "dependsOn" : [ ]
     },
     {
-      "ref" : "pkg:maven/org.bouncycastle/bcpkix-jdk18on@1.86?type=jar",
+      "ref" : "pkg:maven/org.bouncycastle/bcpkix-jdk18on@1.87?type=jar",
       "dependsOn" : [
-        "pkg:maven/org.bouncycastle/bcutil-jdk18on@1.86?type=jar"
+        "pkg:maven/org.bouncycastle/bcutil-jdk18on@1.87?type=jar"
       ]
     },
     {
-      "ref" : "pkg:maven/org.bouncycastle/bcutil-jdk18on@1.86?type=jar",
+      "ref" : "pkg:maven/org.bouncycastle/bcutil-jdk18on@1.87?type=jar",
       "dependsOn" : [
-        "pkg:maven/org.bouncycastle/bcprov-jdk18on@1.86?type=jar"
+        "pkg:maven/org.bouncycastle/bcprov-jdk18on@1.87?type=jar"
       ]
     },
     {
@@ -11014,9 +11014,9 @@
       "ref" : "pkg:maven/dev.langchain4j/langchain4j@1.22.0?type=jar",
       "dependsOn" : [
         "pkg:maven/dev.langchain4j/langchain4j-core@1.22.0?type=jar",
-        "pkg:maven/com.fasterxml.jackson.core/jackson-annotations@2.22?type=jar",
-        "pkg:maven/com.fasterxml.jackson.core/jackson-core@2.22.4?type=jar",
-        "pkg:maven/com.fasterxml.jackson.core/jackson-databind@2.22.4?type=jar",
+        "pkg:maven/com.fasterxml.jackson.core/jackson-annotations@2.23?type=jar",
+        "pkg:maven/com.fasterxml.jackson.core/jackson-core@2.23.1?type=jar",
+        "pkg:maven/com.fasterxml.jackson.core/jackson-databind@2.23.1?type=jar",
         "pkg:maven/org.apache.opennlp/opennlp-tools@2.5.12?type=jar",
         "pkg:maven/org.slf4j/slf4j-api@2.0.18?type=jar",
         "pkg:maven/io.smallrye.reactive/mutiny-zero@1.3.1?type=jar"
@@ -11025,9 +11025,9 @@
     {
       "ref" : "pkg:maven/dev.langchain4j/langchain4j-core@1.22.0?type=jar",
       "dependsOn" : [
-        "pkg:maven/com.fasterxml.jackson.core/jackson-annotations@2.22?type=jar",
-        "pkg:maven/com.fasterxml.jackson.core/jackson-core@2.22.4?type=jar",
-        "pkg:maven/com.fasterxml.jackson.core/jackson-databind@2.22.4?type=jar",
+        "pkg:maven/com.fasterxml.jackson.core/jackson-annotations@2.23?type=jar",
+        "pkg:maven/com.fasterxml.jackson.core/jackson-core@2.23.1?type=jar",
+        "pkg:maven/com.fasterxml.jackson.core/jackson-databind@2.23.1?type=jar",
         "pkg:maven/org.slf4j/slf4j-api@2.0.18?type=jar",
         "pkg:maven/org.jspecify/jspecify@1.0.0?type=jar"
       ]
@@ -11721,7 +11721,7 @@
         "pkg:maven/dev.langchain4j/langchain4j-reactive-streaming@1.22.0-beta32?type=jar",
         "pkg:maven/software.amazon.awssdk/bedrockruntime@2.57.10?type=jar",
         "pkg:maven/io.smallrye.reactive/mutiny-zero@1.3.1?type=jar",
-        "pkg:maven/com.fasterxml.jackson.core/jackson-annotations@2.22?type=jar",
+        "pkg:maven/com.fasterxml.jackson.core/jackson-annotations@2.23?type=jar",
         "pkg:maven/org.slf4j/slf4j-api@2.0.18?type=jar"
       ]
     },
@@ -11803,7 +11803,7 @@
       ]
     },
     {
-      "ref" : "pkg:maven/com.newrelic.opentracing/newrelic-java-lambda@2.2.5?type=jar",
+      "ref" : "pkg:maven/com.newrelic.opentracing/newrelic-java-lambda@2.3.0?type=jar",
       "dependsOn" : [
         "pkg:maven/io.opentracing/opentracing-api@0.33.0?type=jar",
         "pkg:maven/io.opentracing/opentracing-util@0.33.0?type=jar",
