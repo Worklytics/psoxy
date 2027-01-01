@@ -9,7 +9,7 @@ all Google Workspace connectors.
 
 This connector pulls Drive events from the Google Workspace audit log (Reports API), rather than listing files, revisions, and permissions via the Drive files API as the [`gdrive`](../gdrive/README.md) connector does.
 
-It also reads **metadata** (`files.get`, `drives.get`) for the files, folders, and shared drives that appear in the audit log, to get their type and their folder / shared drive containment. It never reads file content, revisions, permissions, or comments.
+It also reads **metadata** (`files.get`) for the files and folders that appear in the audit log, to get their type and their folder / shared drive containment. It never reads file content, revisions, permissions, or comments, and it does not list files or shared drives: everything it reads is referenced by an audit-log event.
 
 ## Caveats
 
@@ -24,7 +24,7 @@ See Google's [Drive activity report](https://developers.google.com/workspace/adm
 ## Required OAuth Scopes
 
 - `admin.reports.audit.readonly` - Drive events from the audit log
-- `drive.metadata.readonly` - metadata of the files, folders, and shared drives referenced by those events
+- `drive.metadata.readonly` - metadata of the files and folders referenced by those events
 
 For Domain-wide Delegation in the Google Workspace Admin console, paste the following comma-separated list into the **Scopes** field:
 
@@ -43,7 +43,6 @@ Enable the following APIs in the GCP project where you provision the OAuth clien
 
 - Audit log: user emails and Google account ids are pseudonymized; event parameters outside an allow-list, document titles, labels, and display names are redacted; client IPs are hashed. Actor and owner emails are pseudonymized reversibly, so that Worklytics can request file metadata as those users through the proxy.
 - File / folder metadata (`GET /drive/v3/files/{fileId}`): names, descriptions, user display names and photos, and embedded permissions are redacted; user emails are pseudonymized (reversibly, as above).
-- Shared drive metadata (`GET /drive/v3/drives/{driveId}`): names and background images are redacted.
 
 ## Examples
 
@@ -55,8 +54,6 @@ Enable the following APIs in the GCP project where you provision the OAuth clien
     [sanitized/file.json](example-api-responses/sanitized/file.json)
   - [original/folder.json](example-api-responses/original/folder.json) |
     [sanitized/folder.json](example-api-responses/sanitized/folder.json)
-  - [original/drive.json](example-api-responses/original/drive.json) |
-    [sanitized/drive.json](example-api-responses/sanitized/drive.json)
 
 
 ---

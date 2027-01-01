@@ -124,14 +124,3 @@ endpoints:
         type: "boolean"
       version:
         type: "string"
-- pathTemplate: "/drive/v3/drives/{driveId}"
-  allowedMethods:
-  - "GET"
-  allowedQueryParams:
-  - "fields"
-  transforms:
-  - !<redact>
-    jsonPaths:
-    - "$..name"
-    - "$..backgroundImageLink"
-    - "$..backgroundImageFile"

@@ -138,7 +138,7 @@ locals {
       target_host : "www.googleapis.com"
       oauth_scopes_needed : [
         "https://www.googleapis.com/auth/admin.reports.audit.readonly",
-        # files.get / drives.get snapshots of files, folders, and shared drives seen in the log
+        # files.get metadata of files and folders seen in the log
         "https://www.googleapis.com/auth/drive.metadata.readonly"
       ]
       environment_variables : {}

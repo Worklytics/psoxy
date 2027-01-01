@@ -133,24 +133,10 @@ class GDriveLogTests extends JavaRulesTestBaseCase {
         assertUrlBlocked("https://www.googleapis.com/drive/v3/files/1DWuYM3ot_sAyEQqOz0xWJ9bVMSYzOmRNeBqbgtSwuK8/revisions");
         assertUrlBlocked("https://www.googleapis.com/drive/v3/files/1DWuYM3ot_sAyEQqOz0xWJ9bVMSYzOmRNeBqbgtSwuK8/permissions");
         assertUrlBlocked("https://www.googleapis.com/drive/v3/files/1DWuYM3ot_sAyEQqOz0xWJ9bVMSYzOmRNeBqbgtSwuK8/comments");
-    }
-
-    @SneakyThrows
-    @Test
-    void drive() {
-        String endpoint = "https://www.googleapis.com/drive/v3/drives/0ANsharedDriveId";
-        String jsonString = asJson("drive.json");
-
-        assertNotSanitized(jsonString, "Engineering Shared Drive");
-
-        String sanitized = sanitizer.sanitize("GET", new URL(endpoint), jsonString);
-
-        assertRedacted(sanitized, "Engineering Shared Drive");
-        assertNotSanitized(sanitized, "0ANsharedDriveId");
-
-        assertUrlAllowed(endpoint + "?fields=id,name");
-        assertUrlWithQueryParamsBlocked(endpoint);
+        // shared drives: drives.get needs drive.readonly, beyond this connector's scopes; no listing either
+        assertUrlBlocked("https://www.googleapis.com/drive/v3/drives/0ANsharedDriveId");
         assertUrlBlocked("https://www.googleapis.com/drive/v3/drives");
+        assertUrlBlocked("https://www.googleapis.com/drive/v3/files");
     }
 
     @Override
@@ -158,8 +144,7 @@ class GDriveLogTests extends JavaRulesTestBaseCase {
         return Stream.of(
             InvocationExample.of("https://admin.googleapis.com/admin/reports/v1/activity/users/all/applications/drive", "drive-activities.json"),
             InvocationExample.of("https://www.googleapis.com/drive/v3/files/1DWuYM3ot_sAyEQqOz0xWJ9bVMSYzOmRNeBqbgtSwuK8", "file.json"),
-            InvocationExample.of("https://www.googleapis.com/drive/v3/files/0BfolderParentIdxyz", "folder.json"),
-            InvocationExample.of("https://www.googleapis.com/drive/v3/drives/0ANsharedDriveId", "drive.json")
+            InvocationExample.of("https://www.googleapis.com/drive/v3/files/0BfolderParentIdxyz", "folder.json")
         );
     }
 }
