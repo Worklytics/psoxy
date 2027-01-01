@@ -20,7 +20,7 @@ To add a source, add its Connector ID to the `enabled_connectors` list in your `
 | `codex-enterprise-analytics` | [Codex Enterprise Analytics](codex-enterprise-analytics/README.md)        | API  | DEPRECATED   |
 | `confluence-cloud`         | [Confluence Cloud (deprecated)](atlassian/confluence/README.md#deprecated-confluence-cloud-3lo) | API  | DEPRECATED   |
 | `confluence-cloud-service-account` | [Confluence Cloud](atlassian/confluence/README.md) | API  | BETA         |
-| `cursor`                   | [Cursor](cursor/README.md)                                                  | API  | BETA         |
+| `cursor`                   | [Grok Build (formerly Cursor)](cursor/README.md)                                               | API  | BETA         |
 | `dropbox-business`         | [Dropbox Business](dropbox-business/README.md)                              | API  | DEPRECATED   |
 | `gcal`                     | [Google Calendar](google-workspace/calendar/README.md)                      | API  | GA           |
 | `gdirectory`               | [Google Directory](google-workspace/directory/README.md)                    | API  | GA           |
