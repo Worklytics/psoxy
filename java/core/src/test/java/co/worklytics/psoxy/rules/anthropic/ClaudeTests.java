@@ -29,7 +29,7 @@ public class ClaudeTests extends JavaRulesTestBaseCase {
             InvocationExample.of("https://api.anthropic.com/v1/compliance/activities?limit=100", "activities-response.json"),
             InvocationExample.of("https://api.anthropic.com/v1/compliance/activities?after_id=act_123&limit=50", "activities-response.json"),
             InvocationExample.of("https://api.anthropic.com/v1/compliance/activities?before_id=act_456&limit=50", "activities-response.json"),
-            InvocationExample.of("https://api.anthropic.com/v1/compliance/activities?organization_ids[]=org_1&actor_ids[]=user_1&created_at.gte=2024-01-01T00:00:00Z", "activities-response.json"),
+            InvocationExample.of("https://api.anthropic.com/v1/compliance/activities?organization_ids[]=org_1&created_at.gte=2024-01-01T00:00:00Z", "activities-response.json"),
             InvocationExample.of("https://api.anthropic.com/v1/compliance/activities?activity_types[]=claude_chat_created&created_at.gt=2024-01-01T00:00:00Z&created_at.lte=2024-12-31T00:00:00Z", "activities-response.json"),
             // mutually exclusive with activity_types[]
             InvocationExample.of("https://api.anthropic.com/v1/compliance/activities?exclude_activity_types[]=claude_user_role_changed&limit=50", "activities-response.json"),
@@ -40,7 +40,7 @@ public class ClaudeTests extends JavaRulesTestBaseCase {
             InvocationExample.of("https://api.anthropic.com/v1/compliance/apps/chats?limit=50", "chats-response.json"),
             InvocationExample.of("https://api.anthropic.com/v1/compliance/apps/chats?after_id=chat_123&organization_ids[]=org_1", "chats-response.json"),
             InvocationExample.of("https://api.anthropic.com/v1/compliance/apps/chats?before_id=chat_456&limit=25", "chats-response.json"),
-            InvocationExample.of("https://api.anthropic.com/v1/compliance/apps/chats?project_ids[]=proj_1&user_ids[]=user_1&created_at.gte=2024-01-01T00:00:00Z&updated_at.lte=2024-12-31T00:00:00Z", "chats-response.json"),
+            InvocationExample.of("https://api.anthropic.com/v1/compliance/apps/chats?project_ids[]=proj_1&user_ids[]=p~IAUEqSLLtP3EjjkzslH-S1ULJZRLQnH9hT54jiI1gbN_fPDYrPH3aBnAoR5-ec6f&created_at.gte=2024-01-01T00:00:00Z&updated_at.lte=2024-12-31T00:00:00Z", "chats-response.json"),
             InvocationExample.of("https://api.anthropic.com/v1/compliance/apps/chats?created_at.gt=2024-01-01T00:00:00Z&created_at.lt=2024-12-31T00:00:00Z", "chats-response.json"),
             InvocationExample.of("https://api.anthropic.com/v1/compliance/apps/chats?updated_at.gte=2024-01-01T00:00:00Z&updated_at.gt=2024-01-01T00:00:00Z", "chats-response.json"),
             // org-wide incremental-by-update-time discovery: order_by=updated_at, no user_ids[] (see deprecation notice on this endpoint)
@@ -88,7 +88,7 @@ public class ClaudeTests extends JavaRulesTestBaseCase {
             InvocationExample.of("https://api.anthropic.com/v1/compliance/apps/sessions/remote?limit=100", "remote-sessions-response.json"),
             InvocationExample.of("https://api.anthropic.com/v1/compliance/apps/sessions/remote?page=page_ghi789", "remote-sessions-response.json"),
             InvocationExample.of("https://api.anthropic.com/v1/compliance/apps/sessions/remote?organization_ids[]=org_1", "remote-sessions-response.json"),
-            InvocationExample.of("https://api.anthropic.com/v1/compliance/apps/sessions/remote?user_ids[]=user_1", "remote-sessions-response.json"),
+            InvocationExample.of("https://api.anthropic.com/v1/compliance/apps/sessions/remote?user_ids[]=p~IAUEqSLLtP3EjjkzslH-S1ULJZRLQnH9hT54jiI1gbN_fPDYrPH3aBnAoR5-ec6f", "remote-sessions-response.json"),
             InvocationExample.of("https://api.anthropic.com/v1/compliance/apps/sessions/remote?created_at.gte=2024-01-01T00:00:00Z&created_at.lte=2024-12-31T00:00:00Z", "remote-sessions-response.json"),
             InvocationExample.of("https://api.anthropic.com/v1/compliance/apps/sessions/remote?created_at.gt=2024-01-01T00:00:00Z&created_at.lt=2024-12-31T00:00:00Z", "remote-sessions-response.json"),
 

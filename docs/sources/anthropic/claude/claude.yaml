@@ -1,12 +1,13 @@
 ---
 endpoints:
 - pathTemplate: "/v1/compliance/activities"
+  allowedMethods:
+  - "GET"
   allowedQueryParams:
   - "after_id"
   - "before_id"
   - "limit"
   - "organization_ids[]"
-  - "actor_ids[]"
   - "activity_types[]"
   - "exclude_activity_types[]"
   - "created_at.gte"
@@ -167,6 +168,8 @@ endpoints:
       next_page:
         type: "string"
 - pathTemplate: "/v1/compliance/apps/chats"
+  allowedMethods:
+  - "GET"
   allowedQueryParams:
   - "after_id"
   - "limit"
@@ -332,7 +335,13 @@ endpoints:
         type: "string"
       next_page:
         type: "string"
+  queryParamSchemas:
+    "user_ids[]":
+      type: "string"
+      format: "reversible-pseudonym"
 - pathTemplate: "/v1/compliance/apps/chats/{chatId}/messages"
+  allowedMethods:
+  - "GET"
   allowedQueryParams:
   - "after_id"
   - "before_id"
@@ -522,6 +531,8 @@ endpoints:
       user:
         $ref: "#/definitions/User"
 - pathTemplate: "/v1/compliance/apps/sessions/local"
+  allowedMethods:
+  - "GET"
   allowedQueryParams:
   - "created_at.gte"
   - "created_at.lt"
@@ -550,6 +561,8 @@ endpoints:
       next_page:
         type: "string"
 - pathTemplate: "/v1/compliance/apps/sessions/local/{localSessionId}/messages"
+  allowedMethods:
+  - "GET"
   allowedQueryParams:
   - "limit"
   - "order"
@@ -710,6 +723,8 @@ endpoints:
       session:
         $ref: "#/definitions/Session"
 - pathTemplate: "/v1/compliance/apps/sessions/remote"
+  allowedMethods:
+  - "GET"
   allowedQueryParams:
   - "created_at.gt"
   - "created_at.gte"
@@ -741,7 +756,13 @@ endpoints:
         type: "string"
       next_page:
         type: "string"
+  queryParamSchemas:
+    "user_ids[]":
+      type: "string"
+      format: "reversible-pseudonym"
 - pathTemplate: "/v1/compliance/apps/sessions/remote/{claudeRemoteSessionId}/messages"
+  allowedMethods:
+  - "GET"
   allowedQueryParams:
   - "limit"
   - "order"
@@ -904,6 +925,8 @@ endpoints:
       session:
         $ref: "#/definitions/Session"
 - pathTemplate: "/v1/compliance/organizations"
+  allowedMethods:
+  - "GET"
   allowedQueryParams:
   - "limit"
   - "page"
@@ -925,6 +948,8 @@ endpoints:
       next_page:
         type: "string"
 - pathTemplate: "/v1/compliance/organizations/{organizationUuid}/users"
+  allowedMethods:
+  - "GET"
   allowedQueryParams:
   - "page"
   - "limit"

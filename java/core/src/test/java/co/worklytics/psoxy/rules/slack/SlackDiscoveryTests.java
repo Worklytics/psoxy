@@ -42,7 +42,7 @@ public class SlackDiscoveryTests extends JavaRulesTestBaseCase {
         "https://slack.com/api/discovery.conversations.history",
         "https://slack.com/api/discovery.conversations.history?channel=X&limit=10",
         "https://slack.com/api/discovery.conversations.recent?team=X&limit=10&latest=123",
-        "https://slack.com/api/discovery.user.conversations?include_historical=true&user=X&limit=10&offset=40",
+        "https://slack.com/api/discovery.user.conversations?include_historical=true&user=p~IAUEqSLLtP3EjjkzslH-S1ULJZRLQnH9hT54jiI1gbN_fPDYrPH3aBnAoR5-ec6f&limit=10&offset=40",
         "https://slack.com/api/discovery.users.list",
         "https://slack.com/api/discovery.users.list?limit=20&include_deleted=true&offset=120",
     })

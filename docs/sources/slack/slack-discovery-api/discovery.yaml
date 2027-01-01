@@ -150,6 +150,15 @@ endpoints:
         type: "string"
       ok:
         type: "boolean"
+  queryParamSchemas:
+    user:
+      type: "string"
+      anyOf:
+      - type: "string"
+        format: "reversible-pseudonym"
+      - type: "string"
+        enum:
+        - "USLACKBOT"
 - pathTemplate: "/api/discovery.users.list"
   allowedQueryParams:
   - "limit"
